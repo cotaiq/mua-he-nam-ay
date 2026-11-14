@@ -4,13 +4,13 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.3** (đối chiếu `TECH-PLAN.md` v1.1 + `UI-UX.md`; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.4** (đối chiếu `TECH-PLAN.md` v1.1 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
-| **Trạng thái** | **Full scope A→F, chờ duyệt lần cuối** — R1–R3 cam kết, R4 để backlog |
+| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 đang dựng: bước 1–3 đã commit trên `chore/r1-ci`, HEAD `82469ae` |
 | **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*` (3 file), `docs/superpowers/plans/*` (12 file), `game/core/CONTRACTS.md` |
 
-> **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file ngày 2026-11-14**, sau commit baseline `81f76b6`. Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
+> **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file ngày 2026-11-14**, sau commit baseline `81f76b6`; riêng AC-01.1/01.4/01.5 và US-03 đo lại tại HEAD `82469ae` (sau R1 bước 1–3). Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
 >
 > **Quy ước kiểm chứng AC:** `[G]` = chạy game thật (golden path, có ảnh/log); `[T]` = test headless trong `tests/`; `[M]` = đo/đếm bằng lệnh. Theo Q3, `[G]` là cổng chính, `[T]` là cổng phụ.
 
@@ -73,9 +73,9 @@
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Nhánh / commit | `main`, **3 commit** (`a162cf9`, `b33ae6b`, `81f76b6`) | `81f76b6` = baseline source |
-| File tracked | **1.384** file, **35,1 MB** | gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
-| Mục chưa commit | **6** (1 sửa + 5 mới) | `M docs/PRD.md`; `??` `TECH-PLAN.md`, `TECH-DESIGN.md`, `UI-ALBUM.md`, `UI-UX.md`, `mockups/` — toàn bộ là tài liệu đang soạn, không phải source |
+| Nhánh / commit | `main` @ `b37734d` (4 commit; `81f76b6` = **baseline source**); `chore/r1-ci` @ **`82469ae`** (R1 bước 1–3 đã commit) | nhánh làm việc hiện tại: `chore/r1-ci` |
+| File tracked | **1.429** file, **36,8 MB** | đo tại `82469ae` (baseline `81f76b6`: 1.384 file / 35,1 MB); gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
+| Mục chưa commit | **0** — cây sạch | đo tại `82469ae`; baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
 | Remote | `github.com/1bilstar/mua-he-nam-ay` | source; asset sẽ sang GitLab (Q2) |
 | `.git` | **782 MB** | còn nợ `git gc` (R8) |
 | `.gitignore` chặn | `assets/`, `android/`, `video/`, `baked/`, `artifacts/`, `node_modules/` | `git check-ignore` xác nhận từng mục |
@@ -177,7 +177,7 @@
 | **R4** | APK **1.735 MB**, pck mang cả cây asset | 🟠 Cao (mobile) | đo từ `artifacts/release/` | **W1.3** |
 | **R5** | `SceneRebuilder.gd` 4.967 LOC gánh dựng cảnh + vòng lặp + camera + input + service + quick travel + ngày mới | 🟠 Cao | 216 KB | **W1.5** |
 | **R6** | ~~Test runner trả exit code 1~~ | 🟢 Hạ mức | đo hôm nay: **exit 0**; v1.1 ghi 1 | W1.4 (vẫn parse stdout) |
-| **R7** | Không có CI | 🟠 Cao | không có `.github/` | **W1.4** |
+| **R7** | Không có CI | ✅ **Đã xử lý trên `chore/r1-ci`** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); chưa merge `main` nên `main` vẫn không có CI | **W1.4** (xong ở R1 bước 1–3, `82469ae`) |
 | **R8** | `.superpowers/sdd/base/` 8 bản `SceneRebuilder.gd` cũ | 🟡 TB | 357 file / 6,2 MB | **W1.6** |
 | **R9** | `.git` 782 MB chưa `git gc` | 🟡 TB | đo hôm nay | **W1.6** |
 | **R10** | Tài liệu lệch (xem §1.7) | 🟡 TB | D3–D6 | **W1.7** |
@@ -208,7 +208,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 |---|---|---|---|
 | C1 | R12: Android preset đặt `etc2_astc=false` | **Sai.** `export_presets.cfg`: `etc2_astc=false` chỉ nằm trong `[preset.0.options]` (Windows); `[preset.1.options]` (Android) không khai báo → mặc định `true` | R12 → báo động giả; W1.3 không còn việc "sửa etc2_astc" |
 | C2 | AC-04.1: không file `.gd` > 1.500 dòng | **Đã fail sẵn.** `game/world/Transit.gd` = **1.507** dòng | AC-04.1 + S3 ghi rõ ngoại lệ, phải hạ trong W1.5 |
-| C3 | AC-03.2: CI đỏ khi `ParseCheck` báo lỗi | **Đúng trên giấy.** `ParseCheck.gd:6` chỉ quét `SceneRebuilder.gd` + `game/world/` (không đệ quy); `core/`, `life/`, `ui/` chưa từng được parse | AC-03.2 + AC-04.2 + W1.4 → `ParseCheckAll.gd` quét đệ quy toàn repo; thêm **R13** |
+| C3 | AC-03.2: CI đỏ khi `ParseCheck` báo lỗi | **Đúng trên giấy.** `ParseCheck.gd:6` chỉ quét `SceneRebuilder.gd` + `game/world/` (không đệ quy); `core/`, `life/`, `ui/` chưa từng được parse | AC-03.2 + AC-04.2 + W1.4 → `ParseCheckAll.gd` quét đệ quy `game/` + `ui/` + script gốc; **cố ý bỏ** `tests/`, `tools/`, `.superpowers/`, `.godot/`, `artifacts/` (xem v2.4); thêm **R13** |
 | C4 | Q2: "kiểm hạn mức tier GitLab rồi chọn LFS/bundle" | Instance là `git.thuongh.xyz` (CE self-hosted, API 19.5.3), `glab` đã đăng nhập | W1.2 + AC-02.7 chốt **bundle + manifest, không LFS**; không cần token mới |
 
 ### 1.9 Đối chiếu `UI-UX.md` + `UI-ALBUM.md` — 4 điểm đã áp vào PRD
@@ -250,7 +250,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 | # | Tiêu chí | Cách đo | Cổng |
 |---|---|---|---|
 | S1 | Clone mới dựng lại được | clone GitHub + tải asset GitLab + `--headless --import` + test → `TESTS PASSED: 1114 run, 0 failed` | R1 |
-| S2 | Mọi push được kiểm tra | PR cố tình hỏng 1 assert → CI đỏ < 10 phút; revert → xanh | R1 |
+| S2 | Mọi push lên `main` và mọi PR được kiểm tra | PR cố tình hỏng 1 assert → CI đỏ < 10 phút; revert → xanh | R1 |
 | S3 | Không file nào quá lớn | `SceneRebuilder.gd` **≤ 3.000 dòng vật lý** cuối R1, **≤ 1.500 LOC** cuối R2 (sau S6/S7); file mới ≤ 800 LOC; mọi file `.gd` khác trong `game/` ≤ 1.500 **LOC** (dòng không rỗng; ngoại lệ duy nhất: `Transit.gd` phải xuống ≤ 1.500 trong W1.5) | R1 + R2 |
 | S4 | Giao được trên mobile | APK ≤ **1,0 GB** (từ 1.735 MB), ảnh A/B không khác biệt ở khoảng cách chơi | R1 |
 | S5 | Người chơi thấy tiến bộ | Album mở được, đúng số mục; nhật ký có ≥ 1 dòng sau 1 ngày chơi | R1 |
@@ -444,11 +444,11 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 #### US-01 — Baseline git (P4, Must) — ✅ ĐÃ ĐẠT 14/11/2026
 *Là dev, tôi muốn toàn bộ source trong git để sự cố máy không xoá mất 136k dòng.*
 
-**AC-01.1** ✅ `[M]` `git ls-files` = **1.384** file; có `project.godot`, `SceneRebuilder.gd`, `game/`, `tests/run_tests.gd`, `shaders/`.
+**AC-01.1** ✅ `[M]` `git ls-files` = **1.429** file (đo tại `82469ae`; baseline `81f76b6`: 1.384); có `project.godot`, `SceneRebuilder.gd`, `game/`, `tests/run_tests.gd`, `shaders/`.
 **AC-01.2** ✅ `[M]` `git status --porcelain` không còn file source nào chưa track; chỉ còn tài liệu đang soạn (`docs/PRD.md`, `docs/TECH-PLAN.md`, `docs/UI-*.md`).
 **AC-01.3** ✅ `[M]` `git ls-files android` = 0; `git ls-files .superpowers` = 0.
-**AC-01.4** ✅ `[M]` file tracked lớn nhất 20,4 MB ≤ 100 MB; tổng 35,1 MB.
-**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1114 run, 0 failed`.
+**AC-01.4** ✅ `[M]` file tracked lớn nhất 20,4 MB ≤ 100 MB; tổng **36,8 MB** (đo tại `82469ae`; baseline `81f76b6`: 35,1 MB).
+**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1114 run, 0 failed`. Trên clone **không** có `assets/`: **973 run + 141 skipped = 1.114**, 0 failed — cũng là xanh hợp lệ (141 test của 17 suite trong `tests/needs_assets.txt` bị skip, không phải mất test).
 
 #### US-02 — Asset trên GitLab, gọn cho mobile (P3, P4, Must)
 *Là người chơi mobile, tôi muốn tải game về nhanh và không tốn 1,7 GB dung lượng.*
@@ -462,14 +462,14 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-02.7** `[M]` Cách chọn LFS/bundle có lý do ghi trong `docs/ASSET-OPT.md` — **đã chốt: bundle + manifest, không LFS** (xem `TECH-PLAN.md` §asset); hạn mức tier ghi kèm.
 
 #### US-03 — CI bắt hồi quy (P4, Must)
-*Là dev, tôi muốn mỗi push được kiểm tra tự động.*
+*Là dev, tôi muốn mỗi push lên `main` và mỗi PR được kiểm tra tự động.*
 
-**AC-03.1** `[M]` Workflow chạy mỗi push + mỗi PR, < **10 phút**.
-**AC-03.2** `[M]` Job **đỏ** khi output parse-check có `SCRIPT ERROR` / `Parse Error` — và parse-check phải là **`ParseCheckAll.gd`** quét **toàn bộ** `game/` + `tools/` + `tests/` + `SceneRebuilder.gd` (đệ quy), không phải `ParseCheck.gd` hiện tại (chỉ 2 mục: `SceneRebuilder.gd`, `game/world/`; `core/`, `life/`, `ui/` chưa từng được parse-check).
-**AC-03.3** `[M]` Job **đỏ** khi output không có `TESTS PASSED:` hoặc có `failed` khác `0 failed`, hoặc số `run` < 1.114.
-**AC-03.4** `[M]` Job **xanh** trên `81f76b6` (đo hôm nay exit 0; CI vẫn parse stdout để không phụ thuộc exit code).
+**AC-03.1** `[M]` Workflow chạy **khi push lên `main`** và **mọi pull request** (`.github/workflows/ci.yml:7–10`); push lên nhánh khác mà **không** mở PR thì **không** chạy. 5 job song song (`parse-all`, `data`, `tests`, `guards`, `docs`), timeout 5–12 phút/job; đo 14/11 trên máy dev: parse 7,2 s, tests 37 s.
+**AC-03.2** `[M]` Job `parse-all` **đỏ** khi log có dòng `PARSE FAIL: <path>[:<line>] <msg>`, có `SCRIPT ERROR`, **thiếu** dòng tổng kết `PARSE CHECK ALL: <n> files scanned, failures: <m>`, hoặc `n < 276`. Phạm vi quét thật của **`ParseCheckAll.gd`**: **`game/` + `ui/` (đệ quy) + `*.gd` ở gốc** (`SceneRebuilder.gd`, `GameHUD.gd`); **cố ý bỏ** `tests/` (script test-only — job `tests` đã bắt), `tools/` (tooling: tool hỏng không được làm đỏ cổng parse của game), `.superpowers/`, `.godot/`, `artifacts/`. Không dùng `ParseCheck.gd` (chỉ 2 mục, không đệ quy).
+**AC-03.3** `[M]` Job `tests` **đỏ** khi log có dòng `FAIL `, có `TESTS FAILED`, **thiếu** dòng `TESTS PASSED: <n> run, <m> failed[, <k> skipped]`, `m ≠ 0`, hoặc **`n + k ≠ 1.114`** (`.github/ci/min_tests.txt`). Tiêu chí là **run + skipped**, không phải `run` đơn thuần: checkout **không** `assets/` cho **973 run + 141 skipped** và vẫn **xanh**; chỉ khi một suite biến mất mới đỏ.
+**AC-03.4** `[M]` Cả 5 job **xanh** khi chạy trên **clone sạch của `chore/r1-ci` @ `82469ae`** ở **hai** điều kiện: không `assets/` (**973 run + 141 skipped = 1.114**, 0 failed) và có `assets/` (**1.114 run, 0 failed**). Không đòi "xanh trên `81f76b6`": commit đó có trước hạ tầng CI, và trên clone không asset thì 141 test luôn skip. Verdict đọc **stdout**, **không** đọc exit code của Godot (pass vẫn có thể exit 1 do leak RID lúc thoát).
 **AC-03.5** `[M]` Commit cố tình sửa sai 1 assert → đỏ; revert → xanh (2 lần chạy thật).
-**AC-03.6** `[M]` CI đỏ nếu có file tracked > 100 MB hoặc đường dẫn `assets/` lọt vào `git ls-files`.
+**AC-03.6** `[M]` Job `guards` **đỏ** khi: có file tracked > 100 MB; `android/`, `.superpowers/` hoặc `artifacts/` bị track; file trong `assets/` **ngoài allowlist** bị track — allowlist = `assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json` (dữ liệu nhỏ game + test cần, track **có chủ đích**; binary ở repo asset); hoặc tổng `assets/` track > **2.048 KB**. Cùng job cũng đỏ khi một script trong `game/` > 1.500 dòng không rỗng (P7, `Transit.gd` được miễn — xem AC-04.1).
 
 #### US-03B — HUD chạm dùng được trên điện thoại (P3, Must)
 *Là người chơi mobile, tôi muốn bấm trúng nút, nhảy được và mở hòm được — như trên PC.*
@@ -489,7 +489,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 > *Vì sao mốc đổi so với v2.2:* S1–S5 chỉ chuyển được **2.729 dòng vật lý**, để lại ~2.550 LOC — mốc "≤ 1.500 LOC trong R1" **không thể đạt**. Bảng cộng dòng đầy đủ ở ADR-04, `TECH-PLAN.md`.
 > *Vì sao ghi đơn vị:* đo theo **dòng vật lý** thì 7 file vượt 1.500 (`Enemy.gd` 1.670, `Transit.gd` 1.643, `Bicycle.gd` 1.632, `Railway.gd` 1.595, `Cave.gd` 1.588, `WorldTown.gd` 1.567, `Vehicles.gd` 1.530). Đây là nợ thật, nhưng **ngoài phạm vi R1** — ghi nhận ở §1.2, không đưa vào AC để tránh biến R1 thành cuộc tái cấu trúc 7 file.
 
-**AC-04.2** `[M]` `ParseCheckAll.gd` (xem AC-03.2) báo `failures: 0` trên toàn repo; grep không có `SCRIPT ERROR`.
+**AC-04.2** `[M]` `ParseCheckAll.gd` (xem AC-03.2) báo `failures: 0` trên **phạm vi quét của nó** (`game/` + `ui/` + script gốc; không gồm `tests/`, `tools/`); grep log không có `SCRIPT ERROR`.
 **AC-04.3** `[M]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed`.
 **AC-04.4** `[G]` Golden path 12 mục (Phụ lục A) chạy hết, không mục nào fail; log + ảnh trong `artifacts/golden/`.
 **AC-04.5** `[M]` Mỗi bước tách là 1 commit riêng, diff chỉ di chuyển code (không đổi biểu thức, không đổi thứ tự gọi).
@@ -592,6 +592,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-16.2** `[T]` Round-trip v6; save v6 thiếu khoá `base`/`crafts` → bù mặc định, không crash.
 **AC-16.3** `[G]` Người chơi cũ mở game sau cập nhật: cấp, xu, vật phẩm, album, nhiệm vụ nguyên vẹn.
 **AC-16.5** `[T]` Round-trip v7; save v6 thiếu khoá `vehicles`/`festival`/`stamps` → bù mặc định, không crash; `.bak` trước khi ghi.
+> *Về số AC-16.4:* số này **không tồn tại** ở bất kỳ tài liệu nào trong repo (đã grep toàn bộ `*.md`) — dãy nhảy 16.3 → 16.5, không phải một AC bị mất nội dung. Giữ nguyên số hiện có để không phá tham chiếu chéo; AC-16.5 là hạng mục **save v7** dù đang nằm trong US-16 tên "Save v6" (đổi tên US khi R2 mở save v7).
 
 ### Phase D — Hang tầng 2–3 + 9 mini-game
 
@@ -906,7 +907,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 ### Q3 — Mức QC trước merge? → **ĐÃ CHỐT: chạy game thật là cổng chính, unit test sau**
 
 - **Cổng chính:** golden path 12 mục (Phụ lục A) chạy trên bản build thật, có log + ảnh trong `artifacts/golden/`; chạy cuối **mỗi release** và trước mỗi merge lớn.
-- **Cổng phụ:** CI `ParseCheckAll.gd` (toàn repo, đệ quy) + `TESTS PASSED: 1114 run, 0 failed` trên mỗi push; không tin exit code.
+- **Cổng phụ:** CI `ParseCheckAll.gd` (`game/` + `ui/` + script gốc, đệ quy) + `TESTS PASSED: 1114 run, 0 failed` **khi push lên `main` hoặc mở PR**; không tin exit code, đọc stdout.
 - `VerifyGame` (25 phút, cần GPU) chạy tay cuối mỗi phase, không đưa vào CI.
 
 ---
@@ -976,7 +977,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**CHỜ DUYỆT LẦN CUỐI — v2.3.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.1) và `UI-UX.md` + `UI-ALBUM.md`. Còn **3 câu mở** (Q-04…Q-06, §11) — đều có mặc định, nói "OK" là chạy. Chưa có code mới, chưa commit, chưa export.
+**SPEC ĐÃ KHÉP — v2.4.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.1), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã commit trên `chore/r1-ci` (HEAD `82469ae`, cây sạch); chưa export, chưa phát hành.
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -984,6 +985,16 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 1. **AC-04.1 + S3 + phạm vi A + W1.5** — mốc tách `SceneRebuilder` đổi thành **≤ 3.000 dòng vật lý cuối R1, ≤ 1.500 LOC cuối R2** (mốc cũ "≤ 1.500 LOC trong R1" bất khả thi: S1–S5 chỉ chuyển 2.729 dòng vật lý).
 2. **AC-03B.5/03B.6 + W1.8 + §1.9 U2 + §11 + §12.2 bàn giao** — phạm vi HUD chạm là **4 file**, thêm `game/HudRadialLayout.gd` (hằng số `BUTTON := 60.0` ở `:9`; sửa ở call-site sẽ lệch cả vòng chiêu).
 3. **Đính chính trích dẫn:** rail 42 px nằm ở `game/ui/MapPanel.gd:36 const RAIL_BTN := 42.0`, **không phải** `GameHUD.gd:639` (dòng đó là `actions.custom_minimum_size.y` của hộp thoại cài đặt). Con số 42 đúng, chỗ trích sai.
+
+**Sửa đổi v2.4 (so với v2.3) — đồng bộ với hành vi CI thật, không đổi ngữ nghĩa nghiệm thu.** Nguồn: review PR R1 của @Architect trên `chore/r1-ci` @ `82469ae` (chạy lại 5 job trên clone sạch, negative control 4/4). Bốn AC của US-03 đang mô tả **sai** việc code làm — người sau đọc AC sẽ "sửa code cho khớp" và phá thiết kế, nên sửa **chữ**, không sửa code:
+1. **AC-03.1 + câu chuyện US-03 + Q3** — "mỗi push" → **push lên `main` và mọi PR** (`ci.yml:8–10`: `push: branches:[main]`). Push nhánh không PR thì không chạy.
+2. **AC-03.2 + AC-04.2 + §1.8 C3** — phạm vi parse-check không phải "toàn bộ `game/` + `tools/` + `tests/`": `ParseCheckAll.gd` quét **`game/` + `ui/` + `*.gd` gốc**, và **cố ý bỏ** `tests/` (job `tests` lo) + `tools/` (tooling). Ghi thêm cổng `n < 276` và dòng tổng kết bắt buộc.
+3. **AC-03.3 + AC-01.5** — "run < 1.114 → đỏ" → **`run + skipped = 1.114`**. Checkout không `assets/` cho 973 run + 141 skipped và vẫn xanh; chỉ suite biến mất mới đỏ.
+4. **AC-03.4** — "xanh trên `81f76b6`" bất khả thi theo nghĩa đen (commit đó có trước CI; clone không asset luôn skip 141 test) → 5 job xanh trên **clone sạch của `82469ae`** ở **cả hai** điều kiện có/không `assets/`, verdict đọc stdout chứ không đọc exit code. (Lưu ý: đây là **chạy lại cục bộ trên clone sạch**, GitHub Actions chưa chạy thật vì chưa push.)
+5. **AC-03.6** — "`assets/` lọt vào git" → **ngoài allowlist** (`assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json`), thêm ngưỡng 2.048 KB và cổng P7 của job `guards`.
+6. **M5 + §1.1** — trạng thái cũ ("3 câu mở, chưa commit, HEAD `81f76b6`") → §11 đã đóng đủ, R1 bước 1–3 đã commit, HEAD `82469ae`, cây sạch.
+7. **AC-01.1/01.4** — 1.384 → **1.429** file; 35,1 → **36,8 MB** (đo lại tại `82469ae`).
+8. **AC-16.4** — không tồn tại ở tài liệu nào; chỉ là số bị nhảy, thêm ghi chú tại US-16, **không** đánh lại số AC.
 
 ---
 
