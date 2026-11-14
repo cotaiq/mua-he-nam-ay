@@ -1,0 +1,403 @@
+{
+ "version": 1,
+ "quests": [
+  {
+   "id": "th_cao_ranh",
+   "title": "Đuổi cáo ranh",
+   "giver": "kiem_lam",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "fox",
+     "n": 3,
+     "text": "Đuổi 3 con cáo ngoài bãi cỏ và trên đồi"
+    },
+    {
+     "type": "talk",
+     "target": "kiem_lam",
+     "text": "Về báo chú kiểm lâm"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 90
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 100
+    },
+    {
+     "kind": "item",
+     "id": "da_cao",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "th_nai_huc",
+   "title": "Nai húc ở bãi cỏ",
+   "giver": "kiem_lam",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "stag",
+     "n": 2,
+     "text": "Làm 2 con nai húc phải chạy đi"
+    },
+    {
+     "type": "talk",
+     "target": "kiem_lam",
+     "text": "Về báo chú kiểm lâm"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 150
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 170
+    },
+    {
+     "kind": "item",
+     "id": "gac_nai",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "th_cho_nui",
+   "title": "Chó dữ chân núi",
+   "giver": "kiem_lam",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "dog",
+     "n": 3,
+     "text": "Đuổi 3 con chó dữ ở chân núi (chiều tối)"
+    },
+    {
+     "type": "talk",
+     "target": "kiem_lam",
+     "text": "Về báo chú kiểm lâm"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 120
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 140
+    }
+   ]
+  },
+  {
+   "id": "th_lan_rung",
+   "title": "Hái lan rừng",
+   "giver": "kiem_lam",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "collect",
+     "item": "lan_rung",
+     "n": 3,
+     "target": "kiem_lam",
+     "text": "Hái 3 cành lan rừng trên vách núi"
+    },
+    {
+     "type": "deliver",
+     "item": "lan_rung",
+     "n": 3,
+     "target": "kiem_lam",
+     "text": "Mang lan về trạm kiểm lâm"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 160
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "th_chuot_dong",
+   "title": "Dẹp chuột đồng",
+   "giver": "thu_y",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "field_rat",
+     "n": 8,
+     "text": "Đuổi 8 con chuột đồng ngoài ruộng"
+    },
+    {
+     "type": "talk",
+     "target": "thu_y",
+     "text": "Về báo cô thú y"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 70
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 80
+    },
+    {
+     "kind": "item",
+     "id": "banh_mi",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "id": "th_ran_nuoc",
+   "title": "Rắn nước ngoài ruộng",
+   "giver": "thu_y",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "snake",
+     "n": 4,
+     "text": "Đuổi 4 con rắn nước ngoài ruộng"
+    },
+    {
+     "type": "talk",
+     "target": "thu_y",
+     "text": "Về báo cô thú y"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 110
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 120
+    }
+   ]
+  },
+  {
+   "id": "th_cho_hoang",
+   "title": "Chó hoang quanh phố",
+   "giver": "cong_an",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "stray",
+     "n": 4,
+     "text": "Đuổi 4 con chó hoang quanh khu phố (chiều tối)"
+    },
+    {
+     "type": "talk",
+     "target": "cong_an",
+     "text": "Về báo chú công an"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 130
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 150
+    }
+   ]
+  },
+  {
+   "id": "th_ke_moc_tui",
+   "title": "Bắt kẻ móc túi đêm",
+   "giver": "cong_an",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": false,
+   "marker": "coarse",
+   "steps": [
+    {
+     "type": "subdue",
+     "kind": "thief",
+     "n": 2,
+     "text": "Bắt 2 kẻ móc túi ở thành phố (ban đêm)"
+    },
+    {
+     "type": "talk",
+     "target": "cong_an",
+     "text": "Về báo chú công an"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "",
+     "n": 200
+    },
+    {
+     "kind": "xp",
+     "id": "",
+     "n": 220
+    }
+   ]
+  },
+  {
+   "id": "th_cung",
+   "title": "Luyện cung mỗi ngày",
+   "giver": "bai_tap_cung",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": true,
+   "marker": "exact",
+   "steps": [
+    {
+     "type": "go_to",
+     "target": "bai_tap_cung",
+     "radius": 8,
+     "text": "Ra Bãi tập cung sau trường, cạnh dinh thự hoang"
+    },
+    {
+     "type": "win",
+     "target": "archery_any",
+     "text": "Hoàn thành một bài thi ở bảng kỷ lục"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "xu",
+     "n": 15
+    },
+    {
+     "kind": "xp",
+     "id": "xp",
+     "n": 20
+    }
+   ]
+  },
+  {
+   "id": "th_sung_son",
+   "title": "Trận súng sơn",
+   "giver": "san_sung_son",
+   "repeat": "daily",
+   "requires": {
+    "done": [
+     "nm_4"
+    ]
+   },
+   "auto": true,
+   "marker": "exact",
+   "steps": [
+    {
+     "type": "go_to",
+     "target": "cong_san_sung_son",
+     "radius": 6,
+     "text": "Ra cổng Chiến khu dinh thự, sân súng sơn bên dinh thự hoang"
+    },
+    {
+     "type": "win",
+     "target": "paintball_win",
+     "text": "Thắng một trận súng sơn (gặp chú trọng tài)"
+    }
+   ],
+   "rewards": [
+    {
+     "kind": "xu",
+     "id": "xu",
+     "n": 15
+    },
+    {
+     "kind": "xp",
+     "id": "xp",
+     "n": 25
+    }
+   ]
+  }
+ ]
+}

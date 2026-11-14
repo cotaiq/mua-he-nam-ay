@@ -1,0 +1,32 @@
+{
+	"version": 1,
+	"note": "Nhiệm vụ nhập môn (kế hoạch 3, Q6): bắt đầu tự động, nối nhau bằng requires.done. nm_2 kết thúc khi người chơi nhận việc đầu tiên ở bảng tin (QuestActions phát win nhan_viec), nm_3 khi một việc bảng tin xong (win xong_viec_bang_tin).",
+	"quests": [
+		{"id": "nm_1", "title": "Chào ông trưởng thôn", "giver": "me", "repeat": "once", "requires": {}, "auto": true, "marker": "exact",
+			"steps": [
+				{"type": "talk", "target": "me", "text": "Mẹ dặn sang chào ông trưởng thôn: nói chuyện với Mẹ"},
+				{"type": "talk", "target": "truong_thon", "text": "Sang nhà ông trưởng thôn chào ông"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 5}]},
+		{"id": "nm_2", "title": "Bảng tin đầu làng", "giver": "truong_thon", "repeat": "once", "requires": {"done": ["nm_1"]}, "auto": true, "marker": "exact",
+			"steps": [
+				{"type": "go_to", "target": "bang_tin", "radius": 4, "text": "Ra bảng tin đầu làng"},
+				{"type": "talk", "target": "bang_tin", "text": "Xem bảng tin (phím E)"},
+				{"type": "win", "target": "nhan_viec", "text": "Nhận một việc trên bảng tin"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 10}]},
+		{"id": "nm_3", "title": "Làm xong một việc", "giver": "truong_thon", "repeat": "once", "requires": {"done": ["nm_2"]}, "auto": true, "marker": "exact",
+			"steps": [
+				{"type": "win", "target": "xong_viec_bang_tin", "text": "Làm xong việc đã nhận ở bảng tin"},
+				{"type": "talk", "target": "truong_thon", "text": "Sang báo ông trưởng thôn"}
+			],
+			"rewards": [{"kind": "xp", "id": "", "n": 30}]},
+		{"id": "nm_4", "title": "Những người cần giúp", "giver": "truong_thon", "repeat": "once", "requires": {"done": ["nm_3"]}, "auto": true, "marker": "exact",
+			"steps": [
+				{"type": "talk", "target": "cong_an", "text": "Chào chú công an ở đồn"},
+				{"type": "talk", "target": "thu_y", "text": "Chào cô thú y ở trạm thú y"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 30}, {"kind": "xp", "id": "", "n": 60}],
+			"done_toast": "Ông trưởng thôn: \"Có gì chưa biết cứ sang hỏi ông.\""}
+	]
+}

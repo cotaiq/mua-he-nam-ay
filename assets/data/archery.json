@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "note": "Bãi tập cung (game/core/ArcheryRules.gd): medals = [đồng, bạc, vàng] score thresholds; rewards/xp paid once per medal reached (ArcheryActions).",
+ "challenges": {
+  "tinh": {"name": "Bia tĩnh", "shots": 10, "max": 100, "medals": [60, 75, 90]},
+  "lac": {"name": "Bia lắc", "shots": 10, "max": 100, "medals": [40, 60, 80]},
+  "bong": {"name": "Bóng bay", "balloons": 8, "time": 45, "max": 53, "medals": [6, 8, 20]},
+  "gio": {"name": "Bia gió", "shots": 10, "max": 100, "medals": [40, 60, 80]}
+ },
+ "rewards": {"dong": 10, "bac": 20, "vang": 40},
+ "xp": {"dong": 10, "bac": 20, "vang": 40}
+}

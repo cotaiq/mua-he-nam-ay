@@ -1,0 +1,256 @@
+name: CI
+
+# ADR-03 tier 1: every push and PR, no GPU, target under 10 minutes.
+# VerifyGame is deliberately not here (25 min, needs a display) - it runs by
+# hand before a merge that touches scene/player/camera/save/core.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+  # sha512 of Godot_v4.7.2-stable_linux.x86_64.zip, from the release's
+  # SHA512-SUMS.txt. Pinned on purpose: a silent engine change is a red build
+  # nobody can explain.
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+  GODOT_BIN: "/home/runner/godot/Godot_v4.7.2-stable_linux.x86_64"
+
+jobs:
+  # 1. Every script that ships compiles.
+  parse-all:
+    name: parse-all
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the engine
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum -c -
+          mkdir -p "$HOME/godot"
+          unzip -q /tmp/godot.zip -d "$HOME/godot"
+          chmod +x "$GODOT_BIN"
+
+      # A clean checkout has no .godot/ cache, so preload("res://ui/fonts/...")
+      # and the class_name registry do not exist yet and every such script would
+      # read as a parse error. Import once (~40 s) to build the cache; the exit
+      # code is recorded but never the verdict, and a missing project cursor
+      # ("ERROR: Resource file not found: res://assets/ui/cursor_48.png") is
+      # expected noise, not a gate failure.
+      - name: Import the project
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1
+          echo "exit=$?" >> import.log
+          tail -5 import.log
+
+      - name: Parse every script
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --script res://tools/ParseCheckAll.gd > parse.log 2>&1
+          echo "exit=$?" >> parse.log   # recorded, never used as the verdict
+          tail -5 parse.log
+
+      - name: Judge the log
+        run: python3 tools/ci/ci_check.py parse parse.log
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parse-log-${{ github.run_id }}
+          path: |
+            parse.log
+            import.log
+          retention-days: 14
+
+  # 2. assets/data is valid, on its own so a content mistake has its own check.
+  data:
+    name: data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the engine
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum -c -
+          mkdir -p "$HOME/godot"
+          unzip -q /tmp/godot.zip -d "$HOME/godot"
+          chmod +x "$GODOT_BIN"
+
+      # No import step here on purpose: CheckData preloads DataStore.gd by path
+      # and touches no res:// resource, so it runs green on a checkout with no
+      # .godot/ cache (measured on a fresh clone, 25 tables, 0 problems).
+      - name: DataStore.problems()
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --script res://tools/ci/CheckData.gd > data.log 2>&1
+          echo "exit=$?" >> data.log
+          tail -5 data.log
+
+      - name: Judge the log
+        run: python3 tools/ci/ci_check.py data data.log
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-log-${{ github.run_id }}
+          path: data.log
+          retention-days: 14
+
+  # 3. The unit suite, in 2 shards. 37 s on a dev machine; the runner is slower.
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache the engine
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Download Godot ${{ env.GODOT_VERSION }}
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          echo "${GODOT_SHA512}  /tmp/godot.zip" | sha512sum -c -
+          mkdir -p "$HOME/godot"
+          unzip -q /tmp/godot.zip -d "$HOME/godot"
+          chmod +x "$GODOT_BIN"
+
+      # Same import cache as parse-all: a suite that loads res://ui/ or a
+      # class_name cannot run before the project has been imported once.
+      - name: Import the project
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1
+          echo "exit=$?" >> import.log
+          tail -5 import.log
+
+      # Measured 2026-11-14 on the dev box: 4 shards flaked in 2 of 3 runs on
+      # test_enemy_mind::test_cost_of_a_busy_tick (25 ms budget, 28-36 ms under
+      # CPU contention); 2 shards and serial both ran 1114/0. On a 2-core
+      # runner, 2 is the honest number until that budget is relaxed.
+      - name: Unit tests (2 shards)
+        timeout-minutes: 9
+        run: |
+          set +e
+          python3 tools/test_parallel.py 2 > tests.log 2>&1
+          echo "exit=$?" >> tests.log
+          grep -E "^(shard|TESTS|FAIL)" tests.log | head -20
+
+      - name: Judge the log
+        run: python3 tools/ci/ci_check.py tests tests.log
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-log-${{ github.run_id }}
+          path: |
+            tests.log
+            import.log
+          retention-days: 14
+
+  # 4. Nothing generated or oversized slipped into the repo, and no script grew
+  #    past P7's 1500 lines. Transit.gd is exempt until W1.5 splits it.
+  guards:
+    name: guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generated output stays out of git
+        run: |
+          set -euo pipefail
+          if [ -n "$(git ls-files android .superpowers artifacts)" ]; then
+            echo "::error::generated output is tracked (android/, .superpowers/, artifacts/)"; exit 1
+          fi
+          # Only the small data the game and the tests load may be tracked;
+          # binaries stay in the asset repo (AC-01.5). W1.1, 2026-11-14.
+          bad=$(git ls-files assets | grep -vE '^(assets/data/|assets/cave2/|assets/places\.json$|assets/world/[^/]+\.json$)' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::binary assets are tracked - they belong in the asset repo (AC-01.5)"
+            echo "$bad"
+            exit 1
+          fi
+          kb=$(git ls-files assets | xargs -r du -k 2>/dev/null | awk '{s+=$1} END {print s+0}')
+          if [ "$kb" -gt 2048 ]; then
+            echo "::error::tracked assets are ${kb} KB, over the 2 MB data budget"
+            exit 1
+          fi
+
+      - name: No tracked file over 100 MB
+        run: |
+          set -euo pipefail
+          big=$(git ls-files -z | xargs -0 -r stat -c '%s' | awk '$1 > 104857600' | wc -l)
+          if [ "$big" -ne 0 ]; then
+            echo "::error::$big tracked file(s) over 100 MB"
+            git ls-files -z | xargs -0 -r stat -c '%s %n' | awk '$1 > 104857600'
+            exit 1
+          fi
+
+      - name: No script in game/ over 1500 lines (P7, Transit.gd exempt)
+        # Counts non-blank lines - the same measure that puts Transit.gd at
+        # 1.507, so the threshold means what the plan means by LOC.
+        run: |
+          set -euo pipefail
+          find game -name '*.gd' ! -name 'Transit.gd' -print0 \
+            | while IFS= read -r -d '' f; do
+                printf '%s %s\n' "$(grep -c -v '^[[:space:]]*$' "$f" || true)" "$f"
+              done | sort -nr > /tmp/loc.txt
+          over=$(awk '$1 > 1500 {print $2": "$1" non-blank lines"}' /tmp/loc.txt)
+          if [ -n "$over" ]; then
+            echo "::error::a script in game/ is over 1500 lines"
+            echo "$over"
+            exit 1
+          fi
+          echo "largest scripts:"; head -3 /tmp/loc.txt
+
+  # 5. README must not drift from the real test count.
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: README states the real test count
+        run: python3 tools/ci/check_docs.py

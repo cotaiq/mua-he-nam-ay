@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"lock_seconds": 60,
+	"chests": {
+		"c1": {"puzzle": "chuong_da", "tier": "thuong"},
+		"c2": {"puzzle": "khoa_so", "tier": "tot", "pages": {"dinh_than": 1}},
+		"c3": {"puzzle": "noi_ong", "tier": "tot", "pages": {"dinh_than": 1}},
+		"c4": {"puzzle": "canh_nhip", "tier": "thuong"},
+		"c5": {"puzzle": "noi_ong", "tier": "hiem", "pages": {"dinh_than": 1, "quat_ba_tieu": 1}}
+	}
+}

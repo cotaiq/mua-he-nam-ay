@@ -1,0 +1,59 @@
+{
+ "version": 1,
+ "note": "Sân súng sơn (game/core/PaintballRules.gd). time: s per match; hill_win: points to win Giữ đồi (1/s in the ring alone); respawn: s (Giữ đồi only). Rewards are paid for a win, at most daily_cap wins a day (PaintballActions). difficulty (the blue team; the player's friends always play vua): reaction s from seeing someone to the first ball, aim_sd the aim's spread (degrees, one standard deviation) once settled, settle s for the aim to settle on a new target (it starts three times wider), burst balls a peek, lead how much of a running target's motion it leads (0..1), cool s between balls, push how keen the pushers are to move up.",
+ "time": 180,
+ "hill_win": 60,
+ "respawn": 5,
+ "hits_max": 20,
+ "daily_cap": 3,
+ "modes": {
+  "loai": {
+   "name": "Loại trực tiếp",
+   "how": "Trúng một phát sơn là bị loại. Đội còn người là thắng."
+  },
+  "co": {
+   "name": "Cướp cờ",
+   "how": "Lấy lá cờ giữa sân mang về trại đối phương."
+  },
+  "doi": {
+   "name": "Giữ đồi",
+   "how": "Đứng một mình trong vòng giữa sân để tích điểm. Bị bắn thì 5 giây sau vào lại."
+  }
+ },
+ "rewards": {
+  "xu": 20,
+  "xp": 30
+ },
+ "difficulty": {
+  "de": {
+   "name": "Dễ",
+   "reaction": 1.0,
+   "aim_sd": 2.4,
+   "settle": 1.6,
+   "burst": 2,
+   "lead": 0.0,
+   "cool": 0.55,
+   "push": 0.6
+  },
+  "vua": {
+   "name": "Vừa",
+   "reaction": 0.6,
+   "aim_sd": 1.4,
+   "settle": 0.9,
+   "burst": 3,
+   "lead": 0.6,
+   "cool": 0.38,
+   "push": 0.8
+  },
+  "kho": {
+   "name": "Khó",
+   "reaction": 0.4,
+   "aim_sd": 0.9,
+   "settle": 0.6,
+   "burst": 4,
+   "lead": 1.0,
+   "cool": 0.3,
+   "push": 1.0
+  }
+ }
+}

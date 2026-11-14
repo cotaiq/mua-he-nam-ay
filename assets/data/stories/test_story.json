@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"test_only": true,
+	"id": "test_story",
+	"title": "Truyện thử",
+	"chapter": 1,
+	"requires": {"done_quests": [], "stories_done": []},
+	"steps": [
+		{"id": "ke", "kind": "bedtime", "scene": "sb_thu", "quest": null},
+		{"id": "hoi_me", "kind": "quest", "quest": {"title": "Hỏi Mẹ", "steps": [{"type": "talk", "target": "me", "text": "Hỏi Mẹ về chuyện cũ"}], "rewards": []}},
+		{"id": "ket", "kind": "cutscene", "scene": "cs_thu", "rewards": [{"kind": "xu", "id": "", "n": 5}]}
+	],
+	"dialogues": {},
+	"scenes": {
+		"sb_thu": {"type": "storybook", "pages": [{"art": "thu_1", "text": "Ngày xưa, ở làng có một gốc cây to."}], "narrator_end": "Người lớn kể lại, chậm rãi."},
+		"cs_thu": {"type": "cutscene", "shots": [{"cam": [0, 3, 8], "look": [0, 1, 0], "t": 3.0, "text": "Gió thổi qua sân.", "who": "narrator"}]}
+	}
+}

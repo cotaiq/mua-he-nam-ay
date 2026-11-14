@@ -1,0 +1,177 @@
+{
+ "version": 1,
+ "note": "How each enemy kind decides (game/core/EnemyMind.gd). courage = fear it takes to flee (99 = never); flee_hp = Li fraction under which it gets scared; fov = degrees it sees while calm (360 = all round); hearing = multiplier on stimulus radii; territory = metres round its home it defends; flight = metres a loud child may come before it bolts (half for a quiet one); standoff = metres a curious one keeps; pack = waits for its mates and joins their calls; call = radius of its alarm call; notice = seconds of full view it needs at the edge of its sight.",
+ "kinds": {
+  "dog": {
+   "stance": "hostile",
+   "courage": 1.3,
+   "flee_hp": 0.3,
+   "fov": 240,
+   "hearing": 1.2,
+   "pack": true,
+   "call": 26,
+   "notice": 0.5
+  },
+  "stray": {
+   "stance": "hostile",
+   "courage": 0.9,
+   "flee_hp": 0.35,
+   "fov": 240,
+   "hearing": 1.2,
+   "pack": true,
+   "call": 20,
+   "notice": 0.6
+  },
+  "fox": {
+   "stance": "sly",
+   "courage": 0.8,
+   "flee_hp": 0.4,
+   "fov": 260,
+   "hearing": 1.4,
+   "flight": 9,
+   "standoff": 5,
+   "notice": 0.6
+  },
+  "field_rat": {
+   "stance": "skittish",
+   "courage": 0.5,
+   "flee_hp": 0.5,
+   "fov": 300,
+   "hearing": 1.3,
+   "flight": 7,
+   "pack": true,
+   "call": 10,
+   "notice": 0.3
+  },
+  "stag": {
+   "stance": "territorial",
+   "courage": 1.6,
+   "flee_hp": 0.25,
+   "fov": 280,
+   "hearing": 1.1,
+   "territory": 9,
+   "notice": 0.8
+  },
+  "crab": {
+   "stance": "territorial",
+   "courage": 1.0,
+   "flee_hp": 0.3,
+   "fov": 200,
+   "hearing": 0.8,
+   "territory": 3.5,
+   "notice": 0.4
+  },
+  "snake": {
+   "stance": "territorial",
+   "courage": 1.2,
+   "flee_hp": 0.3,
+   "fov": 180,
+   "hearing": 1.0,
+   "territory": 4.5,
+   "notice": 0.3
+  },
+  "thief": {
+   "stance": "crook",
+   "courage": 1.0,
+   "fov": 150,
+   "hearing": 1.0,
+   "notice": 1.0
+  },
+  "ghost_crook": {
+   "stance": "crook",
+   "courage": 1.1,
+   "fov": 150,
+   "hearing": 1.0,
+   "notice": 1.0
+  },
+  "ghost": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 360,
+   "hearing": 1.0
+  },
+  "wisp": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 360,
+   "hearing": 0.8
+  },
+  "swarm": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 360,
+   "hearing": 1.0
+  },
+  "toilet": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 300,
+   "hearing": 1.0
+  },
+  "boss": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 360,
+   "hearing": 1.0
+  },
+  "wolf": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 300,
+   "hearing": 1.3,
+   "pack": true,
+   "call": 40
+  },
+  "wolf_alpha": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 360,
+   "hearing": 1.3,
+   "pack": true,
+   "call": 50
+  },
+  "treant": {
+   "stance": "territorial",
+   "courage": 2.2,
+   "flee_hp": 0.15,
+   "fov": 260,
+   "hearing": 1.0,
+   "territory": 14,
+   "notice": 1.4
+  },
+  "boar": {
+   "stance": "territorial",
+   "courage": 1.9,
+   "flee_hp": 0.2,
+   "fov": 250,
+   "hearing": 1.2,
+   "territory": 10,
+   "notice": 0.6
+  },
+  "snap_jaw": {
+   "stance": "hostile",
+   "courage": 99,
+   "fov": 300,
+   "hearing": 1.0,
+   "notice": 0.9
+  },
+  "wild_ox": {
+   "stance": "territorial",
+   "courage": 2.0,
+   "flee_hp": 0.18,
+   "fov": 240,
+   "hearing": 1.0,
+   "territory": 12,
+   "notice": 0.9
+  },
+  "bear": {
+   "stance": "territorial",
+   "courage": 2.4,
+   "flee_hp": 0.12,
+   "fov": 250,
+   "hearing": 1.3,
+   "territory": 16,
+   "notice": 1.2
+  }
+ }
+}

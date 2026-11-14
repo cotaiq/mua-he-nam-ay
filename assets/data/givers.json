@@ -1,0 +1,255 @@
+{
+	"version": 1,
+	"note": "Where quests are given (game/quest/Givers.gd). door = [x, z], where the sign hangs (default: pos). pos = [x, y, z], y 0 = snap to the ground: the board's foot, or where the staff member stands (also where a quest marker points). yaw = the way it faces (radians, 0 = +z, pi/2 = +x). sign = board over the door (null: none); sign_y = its height. npc = the adult at the door (model, anim, outfit) or null. A person with neither sign nor npc (me) is declared only: Home builds Mẹ.",
+	"givers": [
+		{
+			"id": "bang_tin",
+			"name": "Bảng tin",
+			"kind": "board",
+			"pos": [
+				3.5,
+				0.0,
+				19.0
+			],
+			"yaw": -1.5708,
+			"sign": null,
+			"npc": null,
+			"greet": "Hôm nay bảng tin chưa có việc mới. Mai quay lại xem nhé."
+		},
+		{
+			"id": "truong_thon",
+			"name": "Trưởng thôn",
+			"kind": "person",
+			"pos": [
+				-10.0,
+				0.0,
+				8.6
+			],
+			"door": [
+				-10.35,
+				8.6
+			],
+			"yaw": 0.0,
+			"sign_y": 2.8,
+			"sign_font": 46,
+			"sign": "NHÀ TRƯỞNG THÔN",
+			"npc": null,
+			"greet": "Cửa khép hờ. Trưởng thôn bảo: cháu cứ đi chơi cho khỏe, có việc bác gọi."
+		},
+		{
+			"id": "cong_an",
+			"name": "Chú công an",
+			"kind": "station",
+			"pos": [
+				-20.6,
+				0.0,
+				14.5
+			],
+			"door": [
+				-20.4,
+				12.0
+			],
+			"yaw": 0.0,
+			"sign_yaw": 1.5708,
+			"sign_y": 2.1,
+			"sign": "ĐỒN CÔNG AN",
+			"npc": {
+				"model": "00003_Person_003",
+				"anim": "Idle_FoldArms_Loop",
+				"cap": true,
+				"outfit": {
+					"female": false,
+					"shirt": "#5b6b3a",
+					"sleeve": 1.0,
+					"pants": "#2a2f22",
+					"pants_len": 1.0,
+					"scarf": false,
+					"hair": "#1d1a18"
+				}
+			},
+			"greet": "Chú công an gật đầu: làng mình yên ổn, cháu cứ vui chơi. Gặp kẻ xấu thì báo chú nhé."
+		},
+		{
+			"id": "thu_y",
+			"name": "Cô thú y",
+			"kind": "station",
+			"pos": [
+				-10.6,
+				0.0,
+				-12.6
+			],
+			"door": [
+				-12.0,
+				-12.6
+			],
+			"yaw": 0.0,
+			"sign": "TRẠM THÚ Y",
+			"npc": {
+				"model": "00002_Person_002",
+				"anim": "Idle",
+				"cap": false,
+				"outfit": {
+					"female": true,
+					"shirt": "#eeeeea",
+					"sleeve": 0.7,
+					"pants": "#3b4a5c",
+					"pants_len": 1.0,
+					"scarf": false,
+					"hair": "#1d1a18",
+					"hair_style": "Hair_Buns"
+				}
+			},
+			"greet": "Cô thú y cười: mấy con chó, con trâu trong làng đều khỏe cả. Cần gì cô nhờ cháu sau nhé."
+		},
+		{
+			"id": "kiem_lam",
+			"name": "Chú kiểm lâm",
+			"kind": "station",
+			"pos": [
+				-8.6,
+				0.0,
+				-31.8
+			],
+			"door": [
+				-10.0,
+				-31.8
+			],
+			"yaw": 0.0,
+			"sign": "TRẠM KIỂM LÂM",
+			"npc": {
+				"model": "00007_Person_007",
+				"anim": "Idle",
+				"cap": false,
+				"outfit": {
+					"female": false,
+					"shirt": "#2f4a2c",
+					"sleeve": 1.0,
+					"pants": "#3a3a2c",
+					"pants_len": 1.0,
+					"scarf": false,
+					"hair": "#1d1a18"
+				}
+			},
+			"greet": "Chú kiểm lâm dặn: lên núi nhớ đi đúng đường mòn và đừng bẻ cây nhé."
+		},
+		{
+			"id": "buu_dien",
+			"name": "Bác đưa thư",
+			"kind": "station",
+			"pos": [
+				-56.4,
+				0.0,
+				19.4
+			],
+			"door": [
+				-58.05,
+				19.4
+			],
+			"yaw": 0.0,
+			"sign": "BƯU ĐIỆN",
+			"npc": {
+				"model": "00009_Person_009",
+				"anim": "Idle",
+				"cap": false,
+				"outfit": {
+					"female": false,
+					"shirt": "#3c6ea3",
+					"sleeve": 0.5,
+					"pants": "#2c3448",
+					"pants_len": 1.0,
+					"scarf": false,
+					"hair": "#2a2522"
+				}
+			},
+			"greet": "Bác đưa thư nói: hôm nay chưa có thư nào gửi cho cháu đâu."
+		},
+		{
+			"id": "nha_van_hoa",
+			"name": "Nhà Văn Hóa",
+			"kind": "station",
+			"pos": [
+				-20.4,
+				0.0,
+				30.9
+			],
+			"door": [
+				-20.4,
+				30.9
+			],
+			"yaw": 3.1416,
+			"sign": "NHÀ VĂN HÓA",
+			"npc": null,
+			"greet": "Nhà Văn Hóa hôm nay vắng, chưa có hoạt động nào."
+		},
+		{
+			"id": "cho_tp",
+			"name": "Cô bán hàng ở chợ phố",
+			"kind": "person",
+			"pos": [
+				-3.7,
+				0.0,
+				-959.3
+			],
+			"yaw": 3.1416,
+			"sign": null,
+			"npc": {
+				"model": "00002_Person_002",
+				"anim": "Idle",
+				"cap": false,
+				"outfit": {
+					"female": true,
+					"shirt": "#b5523b",
+					"sleeve": 0.6,
+					"pants": "#2f3a4a",
+					"pants_len": 1.0,
+					"scarf": false,
+					"hair": "#1d1a18",
+					"hair_style": "Hair_Long"
+				}
+			},
+			"greet": "Cô bán hàng ở chợ phố cười: chào cháu, chợ đông lắm, cháu cứ đi xem đi."
+		},
+		{
+			"id": "me",
+			"name": "Mẹ",
+			"kind": "person",
+			"pos": [
+				-40.15,
+				0.0,
+				4.8
+			],
+			"yaw": -1.5708,
+			"sign": null,
+			"npc": null,
+			"greet": ""
+		},
+		{
+			"id": "bai_tap_cung",
+			"name": "Bãi tập cung",
+			"kind": "place",
+			"pos": [
+				54.0,
+				0.0,
+				-109.8
+			],
+			"yaw": 3.1416,
+			"sign": null,
+			"npc": null,
+			"greet": "Bảng kỷ lục Bãi tập cung: bấm E ở bảng để chọn bài thi."
+		},
+		{
+			"id": "san_sung_son",
+			"name": "Sân súng sơn",
+			"kind": "place",
+			"pos": [
+				50.2,
+				0.0,
+				-72.2
+			],
+			"yaw": 0.0,
+			"sign": null,
+			"npc": null,
+			"greet": "Chú trọng tài ở cổng sân: bấm E để vào trận súng sơn."
+		}
+	]
+}
