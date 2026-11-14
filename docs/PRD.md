@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.5** (đối chiếu `TECH-PLAN.md` v1.3 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.6** (đối chiếu `TECH-PLAN.md` v1.3 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
 | **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` đã push, CI chạy thật; đo tại `c9c9c0d` |
@@ -219,7 +219,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 |---|---|---|---|
 | U1 | AC-06.2 ("đúng 5 tab") mâu thuẫn AC-10.2 ("tab Ảnh của tôi") | **Đúng.** `UI-ALBUM.md` §0 chốt **6 tab dọc**: 5 nhóm sưu tầm + **Nhật ký**; "Tổng kết mùa" là **nút ở chân rail**, không phải tab | AC-06.2 → 6 tab; AC-10.2 → ảnh là **khối đầu tab Nhật ký**, tối đa 12 |
 | U2 | Nút chạm quá nhỏ trên điện thoại (21/29/30 dp) | **Đúng.** Rail 42 px: `game/ui/MapPanel.gd:36` `const RAIL_BTN := 42.0`; hotbar 58, nút hành động 60 (`game/HudRadialLayout.gd:9` `const BUTTON := 60.0`). Với `stretch canvas_items` + `aspect keep`, máy 20:9 (800×360 dp) cho scale **0,5** → 21/29/30 dp, dưới ngưỡng 44 dp. Đổi `aspect = expand` không cứu (vẫn khớp chiều cao) | Thêm **W1.8** + **US-03B**, ngưỡng **88 px logic (= 44 dp)**; chỉ sửa **4 file HUD** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`), không đổi `project.godot` |
-| U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → **bỏ hotbar trên touch** (vòng chiêu đã phủ 15 chiêu) |
+| U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` — nhưng 15 ô đó **chính là** vòng chiêu | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → **giữ 15 đĩa chiêu trên touch**, bàn phím ẩn (sửa 14/11/2026, xem AC-03B.3) |
 | U4 | Số đo tài liệu lệch: `UI-ALBUM.md` 910 dòng, `JournalPanel.gd` 426, `GameHUD.gd` 923 | **Đúng cả ba** (đo lại: 910 / 426 / 923) | §1.2, §1.4, §12.1 đã sửa; ghi thành D8–D10 ở §1.7 |
 
 **Ghi nhận thêm (không phải lỗi của UI):** `UI-ALBUM.md` §1.4 nêu đúng — `ui/` **không phải** thư mục script; các panel thật nằm ở `game/quest/JournalPanel.gd` và `game/ui/MapPanel.gd`. PRD từ v2.2 dùng đường dẫn thật.
@@ -357,7 +357,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 | W1.5 | **Tách `SceneRebuilder.gd`** (**5.605 dòng vật lý / 4.967 LOC**) theo ranh giới có sẵn: camera / quick travel / service wiring / new-day / dựng cảnh — vòng **S1–S5**; mục tiêu cuối R1 là **≤ 3.000 dòng vật lý** (vòng S6/S7 đưa xuống ≤ 1.500 LOC ở R2); **kèm hạ `Transit.gd` 1.507 → ≤ 1.500 LOC** | Chỉ di chuyển code, 1 commit/bước, test xanh mỗi bước |
 | W1.6 | **Dọn rác:** ✅ `git gc` xong tại `538dff6` (782 MB → 34,4 MB); còn: xoá `.superpowers/sdd/base` (357 file), xoá probe tạm | |
 | W1.7 | **Sửa doc drift D3–D6** | README 954 → 1.114; bỏ menu chất lượng; tick plan6 (0/16); thêm mục "tải asset" vào README |
-| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, bỏ hotbar trên touch, đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
+| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, giữ vòng chiêu 15 đĩa trên touch (bàn phím ẩn), đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
 
 ### 5.2 Phase B — Album & Nhật ký
 
@@ -475,9 +475,12 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi mobile, tôi muốn bấm trúng nút, nhảy được và mở hòm được — như trên PC.*
 
 **AC-03B.1** `[G]` Mọi nút chạm có vùng bấm ≥ **88 px logic** (= 44 dp ở scale 0,5); đo bằng rect thật trong Godot + ảnh chụp trên máy Android tham chiếu.
+> *Trạng thái 14/11/2026 — đo rect thật (headless, `get_global_rect()`):* nút **Nhảy** 88×88 @ `(890, 452)`, nút **E** 88×88 @ `(890, 560)`, rail bản đồ **88** → **đạt**. Nhưng **15 đĩa chiêu vẫn 44–50 px** (vùng bấm 42,7–48,5 px = **21–24 dp**) vì bán kính lấy từ `CombatHUD.RINGS` / `ORB_R`, còn `SLOT_SIDE := 88.0` là hằng số **chết** (không nơi nào đọc) → AC này **CHƯA đạt** cho 15 đĩa; cần một việc riêng (tăng bán kính / gập bớt wedge), **không** tính là xong trong W1.8.
 **AC-03B.2** `[G]` Trên touch có nút **Nhảy** và nút **E**, chỉ hiện khi `is_touch_needed()`; bấm E mở được hòm, bắt đầu hội thoại, lên xe (3 trường hợp chạy thật).
-**AC-03B.3** `[G]` Touch **không** hiện hotbar 15 ô (`GameHUD.gd:893` hiện đang ngược); vòng chiêu vẫn phủ đủ 15 chiêu.
+**AC-03B.3** `[G]` Touch **giữ** 15 đĩa chiêu quanh orb (đo: đủ 15 `HotbarSlot` trong hộp góc phải dưới), bàn phím **ẩn** vòng này (phím số mới có nghĩa). Không có hàng 15 ô riêng nào để ẩn.
+> *Chốt 14/11/2026 (phương án a) — sửa chữ, không sửa code.* Bản cũ ("touch **không** hiện hotbar 15 ô … vòng chiêu vẫn phủ đủ 15 chiêu") **tự mâu thuẫn**: `CombatHUD.hotbar` (tên `RadialSkills`) **chính là** 15 đĩa vòng chiêu, không phải một hàng 15 ô riêng — ẩn đi là mobile mất cả 15 chiêu và 13 test `test_skill_hud_access` đỏ. Mục đích gốc của AC ("không chiếm chỗ vô ích") đã đạt: vòng cung quanh orb không chiếm thêm chỗ. **Phương án loại (b)** — làm vòng wedge 5 chiêu + nút "…" gập 9 wedge ngoài rồi mới ẩn — là **thay đổi thiết kế** (thêm nút, thêm trạng thái, sửa 13 test), không phải lỗi parity, nên **không** vào W1.8; nếu cần thì mở việc riêng. Cái còn hở của vòng chiêu là **kích thước đĩa** — xem ghi chú AC-03B.1.
 **AC-03B.4** `[G]` Thanh đáy và joystick cách mép màn hình ≥ **48 dp** (ngoài vùng gesture hệ điều hành).
+> *Trạng thái 14/11/2026:* **chưa đạt** — `GAP := 24` px = **12 dp** cho cụm nút hành động; joystick theo toạ độ ảnh gốc cách đáy **33 px ≈ 16,6 dp**, cách trái **29,7 px ≈ 15 dp**. Chưa có thay đổi nào cho AC này.
 **AC-03B.5** `[M]` Chỉ sửa **4 file**: `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
 > *Vì sao 4 file:* đường kính nút hành động **không nằm trong `GameHUD.gd`** mà ở `game/HudRadialLayout.gd:9` `const BUTTON := 60.0`; `ring_position()` trừ `BUTTON * 0.5` để căn tâm, nên sửa ở call-site `GameHUD.gd:402–404` sẽ **lệch cả vòng chiêu**. Đổi hằng số ở nguồn là cách duy nhất giữ vòng chiêu tròn.
 **AC-03B.6** `[T]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed` sau khi sửa 4 file HUD.
@@ -944,7 +947,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 |---|---|---|
 | Sửa kích thước chạm ngay R1? | **Có** — 4 file HUD, không đổi `project.godot` | W1.8, AC-03B.5 |
 | Thêm nút Nhảy + nút E? | **Có** — 88 px, chỉ hiện ở touch | AC-03B.2 |
-| Hotbar 15 ô trên touch? | **Bỏ** — vòng chiêu đã phủ 15 chiêu | AC-03B.3 |
+| Hotbar 15 ô trên touch? | **Giữ** — 15 đĩa đó chính là vòng chiêu; ẩn là mất 15 chiêu trên mobile | AC-03B.3 |
 | Setting "Giảm chuyển động"? | **Không ở R1** — animation hiện ≤ 250 ms | OUT §5.7 |
 | Ảnh chụp để đâu? | **Khối đầu tab Nhật ký**, tối đa 12 | AC-06.2, AC-10.2 |
 
@@ -972,12 +975,12 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 | Bên | Việc |
 |---|---|
 | **@Architect** | W1.2 (repo asset `git.thuongh.xyz`, bundle + manifest), W1.3 (pipeline tối ưu + chỉ số), W1.4 (CI + `ParseCheckAll.gd`), W1.5 (ranh giới tách `SceneRebuilder` + hạ `Transit.gd`), save v5/v6, kiến trúc C/D/E (Rules mới, `base.json`, `cave_rooms_2/3.json`, `GliderRules`/`BoatRules`/`GateRules`) |
-| **@UI-Designer** | **W1.8** (HUD chạm: 4 file, ngưỡng 88 px, nút Nhảy + E, bỏ hotbar touch), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
+| **@UI-Designer** | **W1.8** (HUD chạm: 4 file, ngưỡng 88 px, nút Nhảy + E, giữ vòng chiêu 15 đĩa trên touch), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
 | **@ProductSpec** | Giữ Phụ lục A (golden path), viết checklist nghiệm thu từng release, cập nhật PRD khi phạm vi đổi, kiểm số liệu trước mỗi release |
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.5.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.3), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` **đã push GitHub** và CI chạy thật 4 lần; **chưa export, chưa phát hành**.
+**SPEC ĐÃ KHÉP — v2.6.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.3), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` **đã push GitHub** và CI chạy thật 4 lần; **chưa export, chưa phát hành**.
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1003,6 +1006,11 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 4. **AC-03.4** — chỉ đổi **chữ tham chiếu** "clone sạch của `chore/r1-ci` @ `82469ae`" → "clone sạch của commit `82469ae` (nhánh đã xoá)"; điều kiện nghiệm thu **không đổi**.
 5. **§12.3** — "chưa push GitHub" → **đã push**; giữ nguyên "chưa export, chưa phát hành".
 6. **Bảng đầu tài liệu** — mốc đo `f6cd9f6` → `c9c9c0d` (đo lại: 1.429 file / 36,8 MB, `.git` 34,4 MB, cây sạch).
+
+**Sửa đổi v2.6 (so với v2.5) — chốt AC-03B.3, chỉ sửa chữ, không đổi code, không đổi AC nào khác.** Nguồn: review W1.8 của @Architect trên commit `3917324` (14/11/2026), đo rect thật headless.
+1. **AC-03B.3 chốt phương án (a): giữ 15 đĩa chiêu trên touch, bàn phím ẩn.** Bản cũ tự mâu thuẫn vì `CombatHUD.hotbar` (tên `RadialSkills`) **chính là** 15 đĩa vòng chiêu — không có hàng 15 ô riêng để ẩn; ẩn đi là mobile mất cả 15 chiêu và 13 test `test_skill_hud_access` đỏ. Mục đích gốc "không chiếm chỗ vô ích" đã đạt. **Phương án (b) bị loại khỏi W1.8**: làm vòng wedge 5 chiêu + nút "…" rồi mới ẩn là thay đổi thiết kế (thêm nút, thêm trạng thái, sửa 13 test), không phải lỗi parity — nếu cần thì mở việc riêng.
+2. **Đồng bộ mọi chỗ từng ghi "bỏ hotbar trên touch"** (không chỉ dòng AC): §1.9 U3, W1.8 ở §5, bảng chốt §11, bàn giao §12.2; `TECH-PLAN.md` W1.8; `UI-UX.md` §1.9, §5.1, §5.3, §12.1 UI-4, Q-UI-3, §14.
+3. **Ghi trạng thái đo được, không đổi ngưỡng:** AC-03B.1 — nút Nhảy / E / rail **đạt** 88 px, nhưng **15 đĩa chiêu chỉ 44–50 px** (21–24 dp) vì `SLOT_SIDE := 88.0` là hằng số chết → **chưa đạt**, cần việc riêng. AC-03B.4 — `GAP := 24` px = 12 dp, joystick cách mép 15–17 dp → **chưa đạt** 48 dp, chưa có thay đổi nào. Hai mục này **mở**, W1.8 **chưa** đóng.
 
 ---
 
