@@ -21,16 +21,14 @@ const HudArt = preload("res://game/ui/HudArt.gd")
 # colours measured on the reference picture (artifacts/ui/hud_ref.png)
 const BAR_COLOUR := Color(0.055, 0.19, 0.23, 0.72) # the bottom bar
 const PILL_COLOUR := Color(0.02, 0.18, 0.27, 0.55) # the coin + heart pill
-const JOY_CENTRE := Vector2(120.8, 815.8) # reference px
-const JOY_R := 82.0
+const JOY_SIZE := 125.55 # the stick's box: 164 reference px at HudArt.K (W1.8c)
+const TOUCH_EDGE := 96.0 # W1.8c (AC-03B.4): 48 dp at the 0.5 canvas scale
 const PAD := 14 # top clusters' distance from the screen corner
 const GAP := 24 # bottom clusters' distance from the edges (88 px discs need more air, W1.8)
-# W1.8 (UI-UX §5.3): the two touch thumb buttons share the free strip left of
-# the skill ring — Jump at (890, 452) and E at (890, 560) on the 1280x720
-# canvas, 88 px each, so neither overlaps the ring (x 1084..1270).
-const ACTION_X := 890.0
-const ACTION_Y := 452.0
-const ACTION_STEP := 108.0
+# W1.8c: the skill ring is 490 px wide now (15 discs at 90 px), so Jump and E
+# move into the arc's mouth next to the orb — inside the GAP from the corner,
+# 110 px apart, 88 px each (44 dp).
+const ACTION_STEP := 110.0
 const PANEL_H := 48 # location panel height = status panel height
 const STICK := 128
 const SETTINGS := "user://settings.cfg"
@@ -321,7 +319,7 @@ func _build_centre_feed() -> void:
 	feed.anchor_top = 1.0
 	feed.anchor_bottom = 1.0
 	feed.offset_left = -250
-	feed.offset_right = 170
+	feed.offset_right = 140 # W1.8c: the skill ring starts at x 788; the prompt stops before it
 	feed.offset_top = -180
 	feed.offset_bottom = -104
 	root.add_child(feed)
@@ -388,23 +386,24 @@ func _build_stick_and_actions() -> void:
 	joystick.name = "Joystick"
 	joystick.anchor_top = 1.0
 	joystick.anchor_bottom = 1.0
-	HudArt.place_rect(joystick, Rect2(HudArt.ref(JOY_CENTRE - Vector2.ONE * JOY_R), HudArt.ref(Vector2.ONE * JOY_R * 2.0)), "bl")
+	# AC-03B.4 (W1.8c): 48 dp off the left and bottom edges, clear of the
+	# Android gesture bar.
+	HudArt.place_rect(joystick, Rect2(Vector2(TOUCH_EDGE, HudArt.H - TOUCH_EDGE - JOY_SIZE), Vector2(JOY_SIZE, JOY_SIZE)), "bl")
 	joystick.visible = preload("res://game/AutoQuality.gd").is_touch_needed()
 	root.add_child(joystick)
 	# Movement buttons share the same circle as CombatHUD skills.
 	action_cluster = Control.new()
 	action_cluster.name = "Actions"
 	action_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# W1.8: the discs are 88 px now (44 dp at the 0.5 touch scale), so the
-	# cluster hangs off the corner at GAP but reaches left to ACTION_X, which is
-	# where the pair keeps UI-UX §5.3's places on every aspect.
-	var w: float = HudArt.W - ACTION_X - GAP
-	var h: float = HudArt.H - ACTION_Y - GAP
+	# W1.8c: the pair sits inside the GAP from the bottom-right corner, in the
+	# mouth of the skill ring (its discs start 490 px left of the corner).
+	var d: float = RadialLayout.BUTTON
+	var h: float = ACTION_STEP + d
 	action_cluster.anchor_left = 1.0
 	action_cluster.anchor_right = 1.0
 	action_cluster.anchor_top = 1.0
 	action_cluster.anchor_bottom = 1.0
-	action_cluster.offset_left = -GAP - w
+	action_cluster.offset_left = -GAP - d
 	action_cluster.offset_right = -GAP
 	action_cluster.offset_top = -GAP - h
 	action_cluster.offset_bottom = -GAP
@@ -919,14 +918,25 @@ func set_touch_controls_visible(show: bool) -> void:
 	if joystick != null:
 		joystick.visible = show
 		joystick.mouse_filter = Control.MOUSE_FILTER_PASS if show else Control.MOUSE_FILTER_IGNORE
+	if action_cluster != null:
+		action_cluster.visible = show # W1.8c: Jump / E follow the touch controls
 	if combat_hud != null and combat_hud.hotbar != null:
 		combat_hud.hotbar.visible = show # W1.8: the discs are the touch skill ring
 
 
+# W1.8c: the E button only shows when the prompt's own key is E ("E · Lên xe"),
+# never for "F • Hái quả" or "X · Cất dò" where pressing it would do nothing.
+static var _e_key := RegEx.create_from_string("(^|[^A-Za-z])E([^A-Za-z]|$)")
+
+
+static func prompt_wants_e(text: String) -> bool:
+	return _e_key.search(text) != null
+
+
 func _process(delta: float) -> void:
-	# W1.8: the E button shows exactly while the prompt line has something to do.
+	# W1.8: the E button shows exactly while the prompt line asks for E.
 	if interact_button != null and prompt_label != null and action_cluster != null:
-		interact_button.visible = action_cluster.visible and prompt_label.text.strip_edges() != ""
+		interact_button.visible = action_cluster.visible and prompt_wants_e(prompt_label.text)
 	toast_panel.modulate.a = toast_label.modulate.a
 	tick -= delta
 	if tick > 0 or game == null or game.player == null:

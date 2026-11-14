@@ -388,7 +388,7 @@ const EDGE_F := 0.99
 const ARC_IN := 0.75
 const ARC_OUT := 0.935
 const ORB_EDGE_F := 0.97
-const HIT_F := 0.97 # taps: dash and kame touch in the picture, so the hit circles stop just inside the faces
+const HIT_F := 1.0 # W1.8c: the whole face is the touch target (45 px radius = 90 px = 45 dp)
 # glyph: [face, mid arc ("" = none), light arc, a0]
 const DISC := {
 	"heal": ["256d57", "4cc278", "8be5b1", 95.0],

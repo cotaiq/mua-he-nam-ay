@@ -18,7 +18,11 @@ const ORB_R := 57.4
 const GAP := 12.0
 const EDGE := 12.0
 const MID_DEG := 225.0
-const RINGS := [[25.0, 39.0, ["kame", "dash", "kick", "parry", "shield"]], [22.0, 19.5, ["dinh_than", "quake", "star_leap", "water", "meditate", "heal", "fireflies", "fan", "whirlwind"]]]
+# W1.8c: 45 px radius = a 90 px disc, so every face is a 44 dp touch target on
+# a phone (0.5 canvas scale). The two arcs widen to 208 deg (26 deg a step,
+# twice that inside) so neighbours keep 7 px of air; the cluster takes the
+# bottom-right quarter and the Jump / E buttons sit in the arc's mouth.
+const RINGS := [[45.0, 52.0, ["kame", "dash", "kick", "parry", "shield"]], [45.0, 26.0, ["dinh_than", "quake", "star_leap", "water", "meditate", "heal", "fireflies", "fan", "whirlwind"]]]
 const HudIcons = preload("res://game/HudIcons.gd")
 const INK := Color(0.96, 0.97, 0.95)
 const MUTED := Color(0.96, 0.97, 0.95, 0.62)

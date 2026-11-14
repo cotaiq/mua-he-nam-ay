@@ -33,10 +33,11 @@ static func _hud_move(pos: Vector2) -> void:
 
 
 # Wave 4 HUD redesign: corner clusters laid out as briefed (status panel as
-# tall as the location panel, hotbar / stick / action cluster 10 px from the
-# edges, nothing overlapping), the tool pill gone, and the on-screen stick
-# and Jump / Run / Dodge buttons driving the real input actions through the
-# GUI (a press on them never starts a camera drag).
+# tall as the location panel, skill ring / stick / Jump+E clear of each other),
+# the tool pill gone, and the on-screen stick, Jump and E buttons driving the
+# real input actions through the GUI (a press on them never starts a camera
+# drag). W1.8c: every touch target is 44 dp, the stick keeps 48 dp off the
+# edges.
 static func run(v, scene, hud) -> void:
 	scene.equip("tay_khong", false)
 	var was_overview: bool = scene.overview
@@ -46,13 +47,20 @@ static func run(v, scene, hud) -> void:
 	var status: Rect2 = hud.status_panel.get_global_rect()
 	v._check(status.position.x <= 14.0 and status.position.y <= 14.0, "HUD: the status panel sits in the top-left corner (%s)" % status)
 	# the reference HUD picture's places (artifacts/ui/hud_ref.png, game/ui/HudArt.gd)
-	var art = preload("res://game/ui/HudArt.gd")
 	var hotbar: Rect2 = hud.combat_hud.hotbar.get_global_rect()
 	v._check(absf(canvas.y - hotbar.end.y) < 1.0 and absf(canvas.x - hotbar.end.x) < 1.0, "HUD: the skill discs hang from the bottom-right corner (%s)" % hotbar)
 	var stick: Rect2 = hud.joystick.get_global_rect()
-	var stick_at: Vector2 = art.ref(hud.JOY_CENTRE)
-	v._check(absf(stick.get_center().x - stick_at.x) < 1.0 and absf((canvas.y - stick.get_center().y) - (art.H - stick_at.y)) < 1.0, "HUD: joystick where the picture has it (%s)" % stick)
-	v._check(not hud.action_cluster.visible, "HUD: no Jump / Run / Dodge buttons on screen (Space, Shift, Ctrl/C)")
+	# W1.8c (AC-03B.4): the stick keeps 48 dp (96 px) off the left and bottom
+	# edges, clear of the Android gesture bar.
+	v._check(stick.position.x >= 95.5 and canvas.y - stick.end.y >= 95.5,
+			"HUD: the stick keeps 48 dp off the left and bottom edges (%s)" % stick)
+	# W1.8c: Jump and E exist on touch only, and both are 44 dp targets.
+	var touch: bool = preload("res://game/AutoQuality.gd").is_touch_needed()
+	v._check(hud.action_cluster.visible == touch, "HUD: Jump / E follow the touch controls (%s)" % hud.action_cluster.visible)
+	for pair in [["Nhảy", hud.jump_button], ["E", hud.interact_button]]:
+		var b: Control = pair[1]
+		v._check(b != null and b.size.x >= 87.5 and b.size.y >= 87.5,
+				"HUD: %s is a 44 dp target (%.0f x %.0f px)" % [pair[0], b.size.x, b.size.y])
 	var top_left: Rect2 = status
 	var top_right: Rect2 = hud.top_buttons.get_parent().get_global_rect()
 	v._check(top_right.end.x <= canvas.x + 0.5 and absf(top_right.end.x - canvas.x) < 1.0 and top_right.position.y <= 20.0, "HUD: utility buttons in the top-right corner")
