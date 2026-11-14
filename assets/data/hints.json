@@ -1,0 +1,149 @@
+{
+	"version": 1,
+	"note": "What ông trưởng thôn answers when asked (game/quest/ScriptedHints.gd). topics -> id -> {title, tiers}. The first tier whose `when` matches wins; a tier with no `when` always matches, so put it last. when: quest_active / quest_done = a quest id; flag = a profile flag that is set (a list = any of them); level_min; asked_min = how many times this topic was asked before (from the 3rd ask it is 2); has_bike_hint = state.bike_hint is not empty. In a line {bike_hint} is replaced by that text. Lines only hint: no ids, no numbers, no coordinates.",
+	"topics": {
+		"tim_nhiem_vu": {
+			"title": "Việc làng, tìm ở đâu?",
+			"tiers": [
+				{"when": {"quest_active": "nm_2"}, "lines": [
+					"Đầu làng, chỗ con đường vào, có tấm bảng gỗ dán mấy tờ giấy. Cháu ra đó xem thử.",
+					"Ai cần người giúp thì hay dán giấy lên bảng đầu làng. Cháu ra đó đọc xem."
+				]},
+				{"when": {"quest_done": "nm_4", "asked_min": 2}, "lines": [
+					"Cháu quen mặt cả làng rồi còn gì. Ghé lại đồn, trạm, bưu điện, hỏi han một câu, thế nào cũng có người nhờ.",
+					"Việc ở làng mình như nước chảy, đâu cũng có. Cháu cứ đi dọc đường làng, thấy nhà nào treo biển thì ghé vào chào."
+				]},
+				{"when": {"quest_done": "nm_4"}, "lines": [
+					"Mấy chú ở đồn, ở trạm lúc nào cũng bận, hỏi thăm là họ nhờ ngay đấy.",
+					"Tấm bảng đầu làng mỗi sáng lại có giấy mới. Cháu nhớ ghé."
+				]},
+				{"when": {"asked_min": 2}, "lines": [
+					"Chỗ cháu tỉnh dậy sáng nay, đi vài bước là gặp tấm bảng gỗ. Đọc nó đi, rồi ghé mấy nhà có biển đề chữ ngoài đường làng.",
+					"Bảng đầu làng cho cháu ba việc mỗi ngày. Hết thì sang các nhà có biển: đồn, trạm, bưu điện. Ai cũng cần một đôi chân nhanh nhẹn."
+				]},
+				{"lines": [
+					"Việc à? Người làng hay dán giấy nhờ vả ở một tấm bảng. Cháu để ý mà xem.",
+					"Cứ đi loanh quanh làng, ai cần thì người ta nhờ. Chỗ đông người qua lại, thế nào cũng có giấy dán.",
+					"Nhà nào có biển đề chữ thì nhà đó có việc. Cháu thử ghé xem."
+				]}
+			]
+		},
+		"choi_the_nao": {
+			"title": "Chơi thế nào cho khéo?",
+			"tiers": [
+				{"when": {"asked_min": 2}, "lines": [
+					"Chân thì đi bằng bốn phím quen thuộc, thấy gì lạ thì bấm E. Cuốn sổ tay mở bằng phím J, trong đó ghi hết việc cháu đang làm. Mệt thì tìm chỗ trại nghỉ mà ngả lưng.",
+					"Quên thì cứ mở sổ tay ra xem, việc nào đang dở đều ghi đấy. Còn không nhớ ra đâu, cháu quay lại hỏi ông, ông không giận đâu."
+				]},
+				{"lines": [
+					"Thấy gì lạ thì cứ lại gần mà bấm thử. Có cuốn sổ tay đấy, cháu mở ra xem.",
+					"Chơi cho khéo là biết lúc nào nghỉ. Đi xa mệt thì tìm chỗ nào có mái mà nghỉ chân.",
+					"Chuyện gì chưa rõ, cháu cứ quay lại hỏi ông. Hỏi một lần chưa hiểu thì hỏi thêm."
+				]}
+			]
+		},
+		"xe_dap": {
+			"title": "Xe đạp của cháu đâu rồi?",
+			"tiers": [
+				{"when": {"has_bike_hint": true, "asked_min": 2}, "lines": [
+					"Ông nghe người ta bảo thấy chiếc xe của cháu {bike_hint}. Cháu ra đó mà tìm.",
+					"Xe của cháu à? Có người kể đã thấy nó {bike_hint}. Đi một vòng là gặp."
+				]},
+				{"when": {"has_bike_hint": true}, "lines": [
+					"Xe cháu chắc vẫn còn {bike_hint} đấy. Cháu để ý một chút.",
+					"Hình như có ai nhắc xe cháu nằm {bike_hint}. Ông chỉ nghe loáng thoáng thôi."
+				]},
+				{"when": {"asked_min": 2}, "lines": [
+					"Xe đạp không có chân, nhưng ai dựng nó ở đâu thì nó nằm đó. Cháu nhớ lần cuối cháu xuống xe ở chỗ nào, ngược lại con đường ấy mà tìm.",
+					"Còn nếu lạc mất thật, sáng ra chú công an hay thu xe bỏ quên đem về sân nhà. Nhưng chờ thì lâu, cháu tự đi thì nhanh hơn."
+				]},
+				{"lines": [
+					"Xe của cháu thì cháu nhớ nhất. Lần cuối cháu để nó ở đâu?",
+					"Chiếc xe đạp ấy hay nằm những chỗ cháu tạm dừng lại. Cháu thử nhớ xem.",
+					"Đường làng chỗ nào cũng dựng xe được, mà cũng dễ quên lắm."
+				]}
+			]
+		},
+		"hang_bi_mat": {
+			"title": "Nghe nói có cái hang...",
+			"tiers": [
+				{"when": {"flag": ["cave2_camp", "cave2_entered"], "asked_min": 2}, "lines": [
+					"Trong hang tối lắm, cháu nhớ mang đèn theo. Đi mỏi thì tìm chỗ trại nghỉ, đừng ngại. Cái gì đã hiểm thì phải đi chậm.",
+					"Cháu vào rồi mà chưa thấy hết à? Hang ấy nhiều ngóc ngách lắm. Chỗ nào có cái rương, nhớ đọc kỹ những gì người xưa để lại."
+				]},
+				{"when": {"flag": ["cave2_camp", "cave2_entered"]}, "lines": [
+					"Cháu vào được rồi thì nhớ đèn pin, và tìm chỗ trại nghỉ khi mệt.",
+					"Đèn pin và một chỗ trại nghỉ là hai thứ nên có trong hang. Đừng liều."
+				]},
+				{"when": {"asked_min": 2}, "lines": [
+					"Nước đổ từ trên cao xuống, mà phía sau màn nước ấy chẳng phải đá đặc đâu. Cháu thử lại gần xem.",
+					"Ngày xưa ông cũng chỉ dám nhìn tấm rèm nước ở gần cái thác. Sau rèm nước là một lối đi, cháu ạ."
+				]},
+				{"lines": [
+					"Hang ấy à? Nghe nói ở sau một tấm rèm nước.",
+					"Có cái gì đó sau tấm rèm nước. Ông già rồi, không dám lại gần.",
+					"Người ta bảo phải qua thác mới thấy. Chuyện thật hay bịa, ông không rõ."
+				]}
+			]
+		},
+		"hom_bau": {
+			"title": "Mấy cái hòm trong hang",
+			"tiers": [
+				{"when": {"flag": ["cave2_entered", "cave2_camp"], "asked_min": 2}, "lines": [
+					"Hòm khóa số: cháu đứng giữa phòng đếm cho kỹ những thứ người xưa để lại. Chữ số La Mã khắc bên cạnh mỗi nhóm cho biết đó là bánh khóa thứ mấy. Nhóm nào không có chữ số là đánh lừa cháu đấy.",
+					"Hòm có cái kim chạy qua chạy lại: cháu bấm dừng khi kim nằm trong vạch vàng. Hụt thì cứ làm lại từng chốt một, không sao cả. Nhìn kim thật chậm rồi hãy bấm.",
+					"Hòm có chuông đá: chuông kêu lần lượt, cháu nghe rồi bấm lại đúng thứ tự ấy. Quên thì bấm nghe lại. Cứ nhớ màu từng chuông, đừng nhớ tiếng.",
+					"Hòm nối ống: cháu bấm vào từng ống để xoay cho nước từ nguồn bên trái chảy sang tận van bên phải. Nước chảy tới đâu ống sáng tới đó, cứ lần theo mà xoay tiếp. Chưa thông thì đừng mở van vội."
+				]},
+				{"when": {"flag": ["cave2_entered", "cave2_camp"]}, "lines": [
+					"Hòm khóa số thì phải đếm đồ trong phòng, cháu ạ. Đếm kỹ, đừng đoán.",
+					"Hòm có cái kim chạy thì cần bình tĩnh: canh cho kim dừng đúng chỗ vạch vàng.",
+					"Hòm chuông đá thì cần nhớ. Nghe kỹ thứ tự chuông kêu rồi bấm lại đúng như vậy.",
+					"Hòm nối ống thì xoay các ống cho liền một đường từ chỗ nước ra tới cái van."
+				]},
+				{"when": {"asked_min": 2}, "lines": [
+					"Nghe kể hòm của người xưa có bốn kiểu khóa: có cái đòi đếm, có cái đòi canh, có cái đòi nhớ và có cái đòi nối. Vào tới nơi cháu sẽ hiểu ngay.",
+					"Hòm nào cũng có cách mở, đứa trẻ nào kiên nhẫn cũng mở được. Sai thì hòm chỉ khóa lại một lúc thôi, không mất gì đâu."
+				]},
+				{"lines": [
+					"Hòm à? Ông nghe nói người xưa cất đồ quý trong mấy cái hòm khóa hẳn hoi. Có dịp cháu tự xem.",
+					"Đồ quý thì phải có khóa. Khi nào cháu vào chỗ ấy, cứ nhìn kỹ quanh cái hòm trước đã."
+				]}
+			]
+		},
+		"truyen_thuyet": {
+			"title": "Kể chuyện xưa cho cháu nghe",
+			"tiers": [
+				{"when": {"quest_active": "story_soi_dau_dan_4"}, "lines": [
+					"Chú kiểm lâm đang đợi cháu ngoài bãi rừng bị chặt phía trong núi. Trồng cây xong, rừng sẽ tự nhớ ơn cháu.",
+					"Cây con thì phải trồng theo hàng, mỗi cây một cọc cờ đỏ. Nhẹ tay thôi cháu ạ."
+				]},
+				{"when": {"quest_active": "story_soi_dau_dan_3"}, "lines": [
+					"Mấy kẻ phá rừng cứ để công an lo. Cháu chỉ cần làm chúng choáng, rồi bấm E để trói lại, đừng làm ai đau nhé.",
+					"Sói mẹ đang giữ con trong hang, cháu đừng đến gần hang nếu chưa xong việc."
+				]},
+				{"when": {"quest_active": "story_soi_dau_dan_2"}, "lines": [
+					"Sói đầu đàn hả cháu? Nó không bắt gà đâu. Ông nghe tiếng máy cưa trên núi mấy tuần nay, cháu ghé hỏi chú kiểm lâm ở trạm đi.",
+					"Đường mòn lên núi bắt đầu ngay sau sân bóng. Đi ban ngày cho an toàn nhé cháu."
+				]},
+				{"when": {"quest_active": "story_cay_gao_2"}, "lines": [
+					"Cây gạo bên kia cầu à? Ông nhớ có một bà cụ hay ra ngồi đó những đêm trăng tròn. Bà ấy không hại ai đâu, chỉ đang đợi một người.",
+					"Bà cụ áo trắng ấy là người làng mình, cháu ạ. Chuyện của bà buồn lắm. Cháu muốn giúp thì tìm lá thư bà giấu trong hốc cây, nhẹ tay thôi."
+				]},
+				{"when": {"quest_active": "story_dinh_thu_3"}, "lines": [
+					"Dinh thự phía đông à? Ngày xưa là nhà ông Bá hộ. Có một cô bé giúp việc tên Sen bị mang tiếng lấy trộm ngọc rồi bị đuổi đi, cháu ạ.",
+					"Ông vẫn nghĩ cô Sen bị oan. Nếu cháu muốn giúp, hãy ra chiếc giếng cổ trong sân dinh thự mà xem."
+				]},
+				{"when": {"asked_min": 2}, "lines": [
+					"Đêm nào trăng mờ mà nghe gió hú ở đầu làng, đừng đi một mình. Người xưa bảo có kẻ đi tìm đường về mà chưa thấy.",
+					"Ông kể cháu nghe: có những chuyện chỉ hiện ra khi trời tối hẳn. Cháu chưa sẵn sàng thì đừng vội tìm chúng."
+				]},
+				{"lines": [
+					"Ngày xưa làng mình có nhiều chuyện lạ lắm, kể ra sợ cháu mất ngủ. Khi nào cháu lớn hơn ông kể.",
+					"Chuyện xưa à? Nghe gió trong rừng chiều, ai cũng thấy như có người thì thầm. Có lẽ là gió.",
+					"Có những đêm ông ngồi đây, thấy ánh lửa xa xa trên núi. Mà chẳng ai lên đó thắp lửa cả."
+				]}
+			]
+		}
+	}
+}

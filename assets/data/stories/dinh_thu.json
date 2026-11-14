@@ -1,0 +1,727 @@
+{
+	"version": 1,
+	"id": "dinh_thu",
+	"title": "Ánh đèn trong dinh thự hoang",
+	"chapter": 2,
+	"requires": {
+		"done_quests": [
+			"nm_4"
+		],
+		"stories_done": [
+			"cay_gao"
+		]
+	},
+	"cast": {
+		"chi_sen": {
+			"name": "Chị Sen",
+			"color": "#9fc9d6"
+		}
+	},
+	"steps": [
+		{
+			"id": "ba_ke",
+			"kind": "bedtime",
+			"scene": "sb_ba_ke"
+		},
+		{
+			"id": "to_mo",
+			"kind": "quest",
+			"night_only": true,
+			"on_start": "d_thach",
+			"on_done": "d_den_la",
+			"quest": {
+				"title": "Ánh đèn lạ trong dinh thự",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "go_to",
+						"target": "dinh_thu",
+						"radius": 8,
+						"text": "Sau 19 giờ, ra cổng dinh thự hoang (phía đông ruộng) xem ánh đèn lạ"
+					}
+				]
+			},
+			"party": true,
+			"hint": "Dinh thự hoang ở phía đông, sau bảy giờ tối mình ra cổng xem nhé. Cả bọn đi cùng nhau!"
+		},
+		{
+			"id": "gia_pha",
+			"kind": "quest",
+			"on_done": "d_doc_gia_pha",
+			"quest": {
+				"title": "Cuốn gia phả cũ",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "collect",
+						"item": "gia_pha_cu",
+						"n": 1,
+						"target": "gia_pha",
+						"text": "Vào dinh thự hoang, tìm cuốn gia phả cũ của nhà chủ (E ở chiếc bàn phòng phía tây)"
+					}
+				]
+			},
+			"hint": {
+				"ti": "Cửa chính ở phía tây, cạnh cái sân. Cậu vào nhẹ nhàng thôi, ván sàn cũ lắm.",
+				"hoa": "Sổ sách nhà chủ thường để trên bàn trong phòng sát cửa. Cậu thử tìm ở đó xem."
+			}
+		},
+		{
+			"id": "cu_gia",
+			"kind": "quest",
+			"on_done": "d_cu_ke",
+			"quest": {
+				"title": "Hỏi người cao tuổi nhất làng",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "truong_thon",
+						"text": "Hỏi ông trưởng thôn, người cao tuổi nhất làng, về người hầu bị đuổi khỏi dinh thự"
+					}
+				]
+			},
+			"hint": "Ông trưởng thôn sống lâu nhất làng, chắc ông biết chuyện cô hầu. Mình sang hỏi ông nhé."
+		},
+		{
+			"id": "gieng",
+			"kind": "quest",
+			"on_done": "d_ngoc",
+			"quest": {
+				"title": "Vật lấp lánh dưới giếng",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "collect",
+						"item": "ngoc_gieng",
+						"n": 1,
+						"target": "gieng",
+						"text": "Thả dây có móc xuống giếng cổ trong sân dinh thự, kéo vật lấp lánh lên (E ở miệng giếng)"
+					}
+				]
+			},
+			"hint": {
+				"teo": "Cái giếng ngoài sân ấy, nhìn kỹ có cái gì lấp lánh dưới đáy. Thả dây xuống mà thử!",
+				"hoa": "Cậu nhớ kéo dây từ từ nhé, kẻo tuột mất."
+			}
+		},
+		{
+			"id": "doi_mat",
+			"kind": "quest",
+			"on_start": "d_truoc_tran",
+			"on_done": "cs_hon_nguoi_hau",
+			"quest": {
+				"title": "Nói với Oan hồn dinh thự",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "go_to",
+						"target": "oan_hon",
+						"radius": 24,
+						"text": "Vào dinh thự hoang, tới gần nơi Oan hồn ở (cổng phía tây, phòng dưới tầng trệt)"
+					},
+					{
+						"type": "win",
+						"target": "oan_hon",
+						"text": "Vào dinh thự, làm dịu cơn giận của Oan hồn (đánh cho tới khi Lì của nó cạn)"
+					}
+				]
+			},
+			"hint": {
+				"ti": "Oan hồn mạnh lắm. Cậu nhớ mang đồ ăn và ăn no rồi hãy vào.",
+				"teo": "Đánh cho Lì nó cạn thì nó nguôi giận. Cậu đừng đánh liều nhé."
+			}
+		},
+		{
+			"id": "minh_oan",
+			"kind": "quest",
+			"on_done": "d_minh_oan",
+			"quest": {
+				"title": "Minh oan cho chị Sen",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "deliver",
+						"item": "ngoc_gieng",
+						"n": 1,
+						"target": "truong_thon",
+						"text": "Đưa viên ngọc bích cho ông trưởng thôn (E ở nhà ông)"
+					},
+					{
+						"type": "deliver",
+						"item": "gia_pha_cu",
+						"n": 1,
+						"target": "truong_thon",
+						"text": "Đưa cuốn gia phả cũ cho ông trưởng thôn, để ông minh oan trước làng"
+					}
+				]
+			},
+			"hint": "Đưa ngọc và gia phả cho ông trưởng thôn nhé. Ông nói thì cả làng mới tin."
+		},
+		{
+			"id": "dung_mo",
+			"kind": "cutscene",
+			"scene": "cs_dung_mo",
+			"rewards": [
+				{
+					"kind": "page",
+					"id": "dinh_than",
+					"n": 1
+				},
+				{
+					"kind": "stamp",
+					"id": "",
+					"n": 1
+				},
+				{
+					"kind": "xp",
+					"id": "",
+					"n": 90
+				},
+				{
+					"kind": "xu",
+					"id": "",
+					"n": 40
+				}
+			]
+		}
+	],
+	"dialogues": {
+		"d_thach": [
+			{
+				"who": "narrator",
+				"text": "Chuyện dinh thự hoang cứ lởn vởn trong đầu tôi cả ngày. Chiều tan học, Tèo kéo tôi ra góc sân."
+			},
+			{
+				"who": "teo",
+				"text": "Nghe nói đêm qua có người thấy ánh đèn lạ trong dinh thự đó! Bỏ hoang mấy chục năm rồi, ai thắp đèn?"
+			},
+			{
+				"who": "ti",
+				"text": "Hay là... oan hồn?"
+			},
+			{
+				"who": "hoa",
+				"text": "Đừng nói thế, mình nổi hết da gà rồi đây này."
+			},
+			{
+				"who": "teo",
+				"text": "Thách {player} đấy! Tối nay ra cổng dinh thự xem một cái. Sợ thì thôi!"
+			},
+			{
+				"who": "player",
+				"text": "Ai sợ chứ. Sau bảy giờ tối, mình ra cổng xem. Nhưng cả bọn đi cùng nhau."
+			},
+			{
+				"who": "ti",
+				"text": "Đi thì đi! Nhưng tớ đứng phía sau nhé."
+			}
+		],
+		"d_den_la": [
+			{
+				"who": "narrator",
+				"text": "Đêm ấy dinh thự đen như một cái hang lớn. Cỏ ướt sương, gió lùa qua các ô cửa ván."
+			},
+			{
+				"who": "hoa",
+				"text": "Nhìn kìa... trong cửa sổ tầng một có ánh đèn vàng nhỏ xíu, đang lay lay."
+			},
+			{
+				"who": "ti",
+				"text": "Còn nghe thấy tiếng nước nhỏ giọt nữa..."
+			},
+			{
+				"who": "teo",
+				"text": "Mình thấy cái giếng ngoài sân rồi. Nó lấp lánh."
+			},
+			{
+				"who": "player",
+				"text": "Đèn thì phải có người thắp. Lạ nhỉ. Không giống ma dọa người, mà giống như ai đó đang tìm một thứ gì."
+			},
+			{
+				"who": "narrator",
+				"text": "Chúng tôi đứng nhìn một lúc lâu. Ánh đèn tắt, chỉ còn gió. Rồi rủ nhau về, nửa sợ nửa thích."
+			},
+			{
+				"who": "player",
+				"text": "Phải tìm hiểu ngày trước nhà này có chuyện gì. Trước hết vào tìm sổ sách của nhà chủ cũ."
+			}
+		],
+		"d_doc_gia_pha": [
+			{
+				"who": "narrator",
+				"text": "Cuốn gia phả bìa vải đã mục, các trang viết bằng mực nâu, nét chữ vẫn rõ từng chữ."
+			},
+			{
+				"who": "narrator",
+				"text": "\"Năm ấy, nhà mất một viên ngọc bích của bà chủ. Cả nhà tìm không thấy. Người hầu tên Sen, mười sáu tuổi, bị nghi lấy trộm."
+			},
+			{
+				"who": "narrator",
+				"text": "Bà chủ giận, đuổi Sen ra khỏi nhà giữa đêm mưa. Sen khóc, nói mình không lấy. Không ai tin.\""
+			},
+			{
+				"who": "player",
+				"text": "Sách chỉ ghi Sen bị nghi, chứ có ai thấy Sen lấy đâu."
+			},
+			{
+				"who": "player",
+				"text": "Muốn biết đầu đuôi phải hỏi người cao tuổi nhất làng. Mình sang hỏi ông trưởng thôn."
+			}
+		],
+		"d_cu_ke": [
+			{
+				"who": "truong_thon",
+				"text": "Cháu hỏi chuyện dinh thự à? Ông nhớ hồi bé nghe ông nội kể: đó là nhà ông Bá hộ, giàu nhất vùng."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Có cô bé giúp việc tên Sen, hiền lắm. Sáng nào cũng ra giếng múc nước, vừa múc vừa hát ru cậu ấm nhỏ ngủ."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Rồi một hôm viên ngọc của bà chủ mất. Người ta bảo cô Sen lấy. Đêm đó trời mưa to, cô ra đi, từ đấy không ai thấy cô về."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Từ hôm ấy, người ta đồn dinh thự có oan hồn. Ông thì nghĩ, đó chỉ là một nỗi oan chưa ai gỡ."
+			},
+			{
+				"who": "player",
+				"text": "Ông ơi, hình như dưới cái giếng ngoài sân có gì lấp lánh. Cháu ra xem ạ."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Ừ, đi cẩn thận. Cầm theo sợi dây và cái móc câu, đừng cúi sát miệng giếng quá."
+			}
+		],
+		"d_gieng_nhin": [
+			{
+				"who": "narrator",
+				"text": "Miệng giếng phủ rêu, thành đá mòn nhẵn. Dưới đáy sâu, có thứ gì lấp lánh mỗi lần mây tránh nắng."
+			},
+			{
+				"who": "player",
+				"text": "Có gì dưới đó thật. Mình buộc móc câu vào dây gàu rồi thả xuống thử."
+			}
+		],
+		"d_gieng_tha": [
+			{
+				"who": "narrator",
+				"text": "Tôi buộc chiếc móc câu vào đầu dây gàu, thả xuống thật chậm. Sợi dây tuột qua tay, mát lạnh."
+			},
+			{
+				"who": "narrator",
+				"text": "Đầu dây chạm đáy, khẽ khàng vướng vào một vật cứng. Tôi nín thở, bắt đầu kéo lên."
+			}
+		],
+		"d_gieng_sau": [
+			{
+				"who": "narrator",
+				"text": "Nước giếng lặng như gương. Cúi xuống, tôi thấy bóng mình và một khoảng trời nhỏ."
+			}
+		],
+		"d_ngoc": [
+			{
+				"who": "narrator",
+				"text": "Móc câu kéo lên một viên ngọc bích xanh thẫm, dính đầy rêu. Rửa nước xong, nó sáng như con mắt của trời."
+			},
+			{
+				"who": "player",
+				"text": "Vậy là viên ngọc không hề bị ai mang đi. Nó nằm dưới giếng suốt từng ấy năm. Chị Sen bị oan thật rồi."
+			},
+			{
+				"who": "player",
+				"text": "Nhưng ai làm rơi nó xuống đó? Mình phải hỏi chính chị ấy."
+			}
+		],
+		"d_truoc_tran": [
+			{
+				"who": "narrator",
+				"text": "Nỗi oan để lâu ngày biến thành cơn giận. Cơn giận cuộn lại thành một bóng đen cao lớn trong dinh thự."
+			},
+			{
+				"who": "player",
+				"text": "Muốn nghe chị Sen nói, trước hết phải làm cho cơn giận ấy dịu xuống."
+			},
+			{
+				"who": "player",
+				"text": "Mình không đánh để làm đau. Mình chỉ muốn nó biết là đã có người tìm ra sự thật."
+			}
+		],
+		"d_minh_oan": [
+			{
+				"who": "player",
+				"text": "Ông ơi, đây là viên ngọc cháu tìm thấy dưới giếng, và cuốn gia phả ghi chuyện năm ấy."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Ngọc bích của nhà Bá hộ... Trời ơi. Vậy là bao nhiêu năm, cô Sen mang tiếng oan."
+			},
+			{
+				"who": "truong_thon",
+				"text": "Cháu làm đúng lắm. Ông sẽ họp bà con, nói cho cả làng biết. Nỗi oan này phải có người gỡ."
+			},
+			{
+				"who": "narrator",
+				"text": "Chiều hôm sau, tiếng mõ vang khắp làng."
+			}
+		],
+		"d_so_cu": [
+			{
+				"who": "narrator",
+				"text": "Cuốn sổ bìa vải đã mục, chữ nhòe gần hết. Tôi lật vài trang mà chưa đọc ra được điều gì."
+			}
+		]
+	},
+	"scenes": {
+		"sb_ba_ke": {
+			"type": "storybook",
+			"pages": [
+				{
+					"art": {
+						"bg": "dusk",
+						"shapes": [
+							[
+								"house",
+								0.68,
+								0.86,
+								1.3
+							],
+							[
+								"tree",
+								0.25,
+								0.84,
+								0.9
+							],
+							[
+								"mountain",
+								0.1,
+								0.7,
+								0.6
+							]
+						]
+					},
+					"text": "Bà kể: ở cuối cánh đồng phía đông có một dinh thự năm tầng. Ngày xưa là nhà ông Bá hộ, giàu nhất vùng. Giờ rêu phủ kín tường, cửa sổ đóng ván."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"moon",
+								0.78,
+								0.18,
+								1.1
+							],
+							[
+								"house",
+								0.35,
+								0.86,
+								1.3
+							],
+							[
+								"well",
+								0.78,
+								0.9,
+								0.9
+							],
+							[
+								"figure_white",
+								0.62,
+								0.9,
+								0.9
+							]
+						]
+					},
+					"text": "Đêm nào cũng có bóng trắng đứng bên cái giếng cổ ngoài sân, và tiếng ai gọi khẽ. Cả làng đồn: oan hồn dinh thự làm hại người qua đường."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"star",
+								0.2,
+								0.14,
+								0.9
+							],
+							[
+								"house",
+								0.7,
+								0.85,
+								1.1
+							],
+							[
+								"figure_child",
+								0.25,
+								0.9,
+								0.9
+							],
+							[
+								"lamp",
+								0.42,
+								0.95,
+								0.6
+							]
+						]
+					},
+					"text": "Ai đi ngang qua đó lúc khuya, hôm sau sốt li bì, bảo mình bị ma dắt. Từ đấy chẳng ai dám lại gần. Trẻ con nào nghịch dại vào đó thì bị bà mắng."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"well",
+								0.5,
+								0.92,
+								1.1
+							],
+							[
+								"moon",
+								0.22,
+								0.2,
+								0.9
+							],
+							[
+								"lamp",
+								0.78,
+								0.94,
+								0.7
+							]
+						]
+					},
+					"text": "Nhưng bà nghĩ, đến cái bóng cũng có lý do của nó, cháu ạ. Thôi ngủ đi. Đừng có vác gan ra đó tìm đấy nhé."
+				}
+			],
+			"narrator_end": "Bà dặn đừng đi, mà tôi nằm nghe gió cả đêm, tự hỏi cái bóng ấy đang đợi ai."
+		},
+		"cs_hon_nguoi_hau": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [
+						45.2,
+						1.8,
+						-90.6
+					],
+					"look": [
+						48.2,
+						1.3,
+						-87.4
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Bóng đen tan ra như khói. Trong ánh sáng xanh nhạt còn lại, một cô gái trẻ hiện ra bên miệng giếng, áo nâu vá vai, tóc bới thấp."
+				},
+				{
+					"cam": [
+						45.6,
+						1.55,
+						-88.2
+					],
+					"look": [
+						48.0,
+						1.35,
+						-87.2
+					],
+					"t": 3.0,
+					"who": "chi_sen",
+					"text": "Cảm ơn em... đã không bỏ chạy. Lâu lắm rồi mới có người đứng lại nghe chị."
+				},
+				{
+					"cam": [
+						45.6,
+						1.5,
+						-86.2
+					],
+					"look": [
+						48.0,
+						1.3,
+						-87.2
+					],
+					"t": 3.0,
+					"who": "player",
+					"text": "Chị Sen ạ, em tìm thấy viên ngọc dưới giếng rồi."
+				},
+				{
+					"cam": [
+						46.4,
+						2.6,
+						-92.5
+					],
+					"look": [
+						49.4,
+						0.9,
+						-84.8
+					],
+					"t": 3.5,
+					"who": "chi_sen",
+					"text": "Chị biết mà. Hôm ấy cậu ấm lén lấy viên ngọc của mẹ ra chơi, leo lên thành giếng, làm rơi xuống. Cậu sợ bị mắng, nên nói là chị lấy."
+				},
+				{
+					"cam": [
+						45.6,
+						1.55,
+						-88.2
+					],
+					"look": [
+						48.0,
+						1.35,
+						-87.2
+					],
+					"t": 3.5,
+					"who": "chi_sen",
+					"text": "Chị không giận cậu ấy đâu. Chỉ là một đứa trẻ sợ quá thôi. Chị chỉ buồn vì không ai chịu nghe chị nói."
+				},
+				{
+					"cam": [
+						45.4,
+						0.9,
+						-88.6
+					],
+					"look": [
+						48.0,
+						1.9,
+						-87.2
+					],
+					"t": 3.0,
+					"who": "chi_sen",
+					"text": "Chị chỉ mong mọi người biết rằng chị chưa từng lấy của ai thứ gì."
+				},
+				{
+					"cam": [
+						45.6,
+						1.5,
+						-86.2
+					],
+					"look": [
+						48.0,
+						1.3,
+						-87.2
+					],
+					"t": 3.0,
+					"who": "player",
+					"text": "Em sẽ kể cho cả làng nghe. Em hứa."
+				},
+				{
+					"cam": [
+						45.0,
+						1.7,
+						-91.0
+					],
+					"look": [
+						49.0,
+						2.0,
+						-87.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Cô gái mỉm cười, ánh sáng quanh cô ấm dần như buổi sớm. Rồi cô lùi vào bóng cây, nhẹ như một hơi thở."
+				}
+			]
+		},
+		"cs_dung_mo": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [
+						45.0,
+						3.5,
+						-84.5
+					],
+					"look": [
+						48.5,
+						1.0,
+						-89.0
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Sáng hôm ấy, cả làng kéo nhau ra dinh thự hoang. Người vác cuốc, người mang gạch, bà cụ ôm một bó hoa cúc."
+				},
+				{
+					"cam": [
+						45.3,
+						1.5,
+						-95.0
+					],
+					"look": [
+						48.8,
+						0.7,
+						-92.4
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Họ nhổ cỏ, quét rêu, rồi dựng một tấm bia đá nhỏ dưới bóng cây trong sân, khắc tên Sen."
+				},
+				{
+					"cam": [
+						46.4,
+						1.5,
+						-90.5
+					],
+					"look": [
+						48.4,
+						0.9,
+						-92.2
+					],
+					"t": 3.5,
+					"who": "truong_thon",
+					"text": "Hôm nay làng mình xin lỗi cô Sen. Muộn màng, nhưng còn hơn không bao giờ."
+				},
+				{
+					"cam": [
+						46.2,
+						1.15,
+						-91.0
+					],
+					"look": [
+						49.0,
+						0.6,
+						-92.2
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Nén hương đầu tiên cháy lên. Gió trong sân đổi chiều, mang mùi hoa cúc len vào từng khe cửa của dinh thự."
+				},
+				{
+					"cam": [
+						38.0,
+						5.5,
+						-95.0
+					],
+					"look": [
+						56.0,
+						5.0,
+						-90.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Từ đó, không ai còn thấy ánh đèn lạ trong dinh thự nữa."
+				},
+				{
+					"cam": [
+						45.4,
+						1.7,
+						-86.0
+					],
+					"look": [
+						49.0,
+						1.2,
+						-89.0
+					],
+					"t": 4.0,
+					"who": "narrator",
+					"text": "Người ta có thể nói dối một lần cho khỏi bị mắng, mà cả đời không yên. Tôi học được chữ thật thà từ cái giếng ấy."
+				}
+			]
+		}
+	}
+}

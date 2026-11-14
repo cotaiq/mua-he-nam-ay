@@ -1,0 +1,36 @@
+{
+	"version": 1,
+	"note": "Mỗi trạm trong làng một nhiệm vụ (kế hoạch 3, Q6), mở sau nm_4. Người giao nhiệm vụ đứng ở cửa trạm (assets/data/givers.json). on_accept = thứ trao ngay khi nhận (bưu điện đưa thư).",
+	"quests": [
+		{"id": "ca_bat_moc_tui", "title": "Kẻ móc túi ở chợ", "giver": "cong_an", "repeat": "once", "requires": {"done": ["nm_4"]}, "auto": false, "marker": "coarse",
+			"steps": [
+				{"type": "subdue", "kind": "thief", "n": 1, "text": "Bắt một kẻ móc túi ở chợ thành phố"},
+				{"type": "talk", "target": "cong_an", "text": "Về báo chú công an"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 60}, {"kind": "xp", "id": "", "n": 80}]},
+		{"id": "ty_cho_lac", "title": "Chó lạc", "giver": "thu_y", "repeat": "once", "requires": {"done": ["nm_4"]}, "auto": false, "marker": "coarse",
+			"steps": [
+				{"type": "go_to", "target": "cho_lac", "radius": 9, "text": "Tìm con chó lạc ngoài ruộng"},
+				{"type": "talk", "target": "thu_y", "text": "Về báo cô thú y"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 40}, {"kind": "xp", "id": "", "n": 50}]},
+		{"id": "kl_nhat_rac", "title": "Nhặt rác bờ suối", "giver": "kiem_lam", "repeat": "once", "requires": {"done": ["nm_4"]}, "auto": false, "marker": "coarse",
+			"steps": [
+				{"type": "collect", "item": "rac", "n": 5, "target": "bai_rac", "text": "Nhặt 5 túi rác dọc bờ suối (phím F)"},
+				{"type": "deliver", "item": "rac", "n": 5, "target": "kiem_lam", "text": "Mang rác về trạm kiểm lâm"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 45}, {"kind": "xp", "id": "", "n": 60}]},
+		{"id": "bd_thu_len_pho", "title": "Thư lên phố", "giver": "buu_dien", "repeat": "once", "requires": {"done": ["nm_4"]}, "auto": false, "marker": "exact",
+			"on_accept": [{"kind": "item", "id": "thu", "n": 1}],
+			"steps": [
+				{"type": "deliver", "item": "thu", "n": 1, "target": "cho_tp", "text": "Đưa lá thư lên chợ thành phố"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 50}, {"kind": "xp", "id": "", "n": 70}]},
+		{"id": "nvh_treo_co", "title": "Chuẩn bị hội làng", "giver": "nha_van_hoa", "repeat": "once", "requires": {"done": ["nm_4"]}, "auto": false, "marker": "exact",
+			"steps": [
+				{"type": "talk", "target": "truong_thon", "text": "Hỏi ông trưởng thôn về hội làng"},
+				{"type": "talk", "target": "nha_van_hoa", "text": "Sang Nhà Văn Hóa xem chuẩn bị"}
+			],
+			"rewards": [{"kind": "xu", "id": "", "n": 25}, {"kind": "xp", "id": "", "n": 40}]}
+	]
+}

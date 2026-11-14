@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"test_only": true,
+	"quests": [
+		{"id": "t_a", "title": "Thử A", "giver": "truong_thon", "repeat": "once", "requires": {}, "auto": false, "marker": "exact",
+			"steps": [{"type": "talk", "target": "me", "text": "Nói với Mẹ"}, {"type": "collect", "item": "xoai", "n": 3, "text": "Hái 3 xoài"}, {"type": "deliver", "item": "xoai", "n": 3, "target": "me", "text": "Đưa Mẹ"}],
+			"rewards": [{"kind": "xu", "id": "", "n": 20}, {"kind": "xp", "id": "", "n": 30}]},
+		{"id": "t_b", "title": "Thử B", "giver": "truong_thon", "repeat": "once", "requires": {"done": ["t_a"], "level": 2}, "auto": false, "marker": "coarse",
+			"steps": [{"type": "subdue", "kind": "thief", "n": 2, "text": "Bắt 2 kẻ móc túi"}],
+			"rewards": [{"kind": "xu", "id": "", "n": 50}]},
+		{"id": "t_daily", "title": "Thử bảng tin", "giver": "bang_tin", "repeat": "daily", "requires": {}, "auto": false, "marker": "exact",
+			"steps": [{"type": "go_to", "target": "cho", "radius": 5, "text": "Ra chợ"}],
+			"rewards": [{"kind": "xu", "id": "", "n": 15}]},
+		{"id": "t_night", "title": "Thử ban đêm", "giver": "truong_thon", "repeat": "once", "requires": {"flags": {"t_night_open": true}}, "auto": false, "marker": "exact", "night_only": true,
+			"steps": [{"type": "go_to", "target": "cho", "radius": 5, "text": "Ra chợ sau 19 giờ"}],
+			"rewards": []}
+	]
+}

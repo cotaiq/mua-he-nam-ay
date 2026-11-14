@@ -45,8 +45,17 @@ AuditMaterials.gd.uid
 # Android SDK + Gradle output (generated, ~8.5 GB)
 /android/
 
-# Large binary content kept local (version with Git LFS before tracking)
-/assets/
+# Large binary content kept local (version with Git LFS before tracking).
+# The small data the game and the tests actually load is versioned instead:
+# assets/data/*.json, assets/places.json, assets/world/*.json, assets/cave2
+# (~1.5 MB in total). Everything else under assets/ stays out.
+/assets/*
+!/assets/data/
+!/assets/places.json
+!/assets/world/
+/assets/world/*
+!/assets/world/*.json
+!/assets/cave2/
 /video/
 
 

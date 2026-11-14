@@ -1,0 +1,966 @@
+{
+ "version": 1,
+ "note": "Enemy zones, read by game/Enemies.gd. A zone either lists fixed points ([x, z], each gets count enemies within spread m) or an anchor = a key of meta.json spawn_points; offset/radius in metres; count enemies of type (game/EnemyTypes.gd) placed at seeded random free spots; when = always | day | dusk | night; placement = land (dry ground, off house lots) | shore (sand just above the waterline) | street (land within the city).",
+ "zones": [
+  {
+   "id": "village_dogs_east",
+   "type": "dog",
+   "points": [
+    [
+     46,
+     -18
+    ]
+   ],
+   "spread": 3,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "village_dogs_south",
+   "type": "dog",
+   "points": [
+    [
+     30,
+     30
+    ]
+   ],
+   "spread": 3,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "village_dogs_west",
+   "type": "dog",
+   "points": [
+    [
+     -70,
+     -45
+    ]
+   ],
+   "spread": 3,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "village_ghosts",
+   "type": "ghost",
+   "points": [
+    [
+     -10,
+     2
+    ],
+    [
+     -32,
+     22
+    ],
+    [
+     12,
+     -30
+    ],
+    [
+     -22,
+     -48
+    ]
+   ],
+   "count": 1,
+   "when": "night"
+  },
+  {
+   "id": "city_strays_west",
+   "type": "stray",
+   "anchor": "city",
+   "offset": [
+    -130,
+    70
+   ],
+   "radius": 18,
+   "count": 3,
+   "when": "dusk",
+   "placement": "street"
+  },
+  {
+   "id": "city_strays_east",
+   "type": "stray",
+   "anchor": "city",
+   "offset": [
+    120,
+    -80
+   ],
+   "radius": 18,
+   "count": 3,
+   "when": "dusk",
+   "placement": "street"
+  },
+  {
+   "id": "city_strays_south",
+   "type": "stray",
+   "anchor": "city",
+   "offset": [
+    30,
+    170
+   ],
+   "radius": 16,
+   "count": 2,
+   "when": "dusk",
+   "placement": "street"
+  },
+  {
+   "id": "city_thief_market",
+   "type": "thief",
+   "anchor": "city",
+   "offset": [
+    0,
+    55
+   ],
+   "radius": 20,
+   "count": 1,
+   "when": "night",
+   "placement": "street"
+  },
+  {
+   "id": "city_thief_lanes",
+   "type": "thief",
+   "anchor": "city",
+   "offset": [
+    -80,
+    -60
+   ],
+   "radius": 20,
+   "count": 1,
+   "when": "night",
+   "placement": "street"
+  },
+  {
+   "id": "beach_east_crabs",
+   "type": "crab",
+   "anchor": "beach_east",
+   "offset": [
+    0,
+    -60
+   ],
+   "radius": 45,
+   "count": 4,
+   "when": "always",
+   "placement": "shore"
+  },
+  {
+   "id": "beach_east_crabs_n",
+   "type": "crab",
+   "anchor": "beach_east",
+   "offset": [
+    -10,
+    90
+   ],
+   "radius": 45,
+   "count": 3,
+   "when": "always",
+   "placement": "shore"
+  },
+  {
+   "id": "beach_south_crabs",
+   "type": "crab",
+   "anchor": "beach_south",
+   "offset": [
+    -70,
+    0
+   ],
+   "radius": 45,
+   "count": 4,
+   "when": "always",
+   "placement": "shore"
+  },
+  {
+   "id": "beach_south_crabs_e",
+   "type": "crab",
+   "anchor": "beach_south",
+   "offset": [
+    80,
+    -5
+   ],
+   "radius": 45,
+   "count": 3,
+   "when": "always",
+   "placement": "shore"
+  },
+  {
+   "id": "paddy_snakes_n",
+   "type": "snake",
+   "anchor": "paddies",
+   "offset": [
+    70,
+    50
+   ],
+   "radius": 30,
+   "count": 2,
+   "when": "day",
+   "placement": "land"
+  },
+  {
+   "id": "paddy_snakes_s",
+   "type": "snake",
+   "anchor": "paddies",
+   "offset": [
+    -60,
+    -70
+   ],
+   "radius": 30,
+   "count": 2,
+   "when": "day",
+   "placement": "land"
+  },
+  {
+   "id": "meadow_dogs",
+   "type": "stray",
+   "anchor": "meadow",
+   "offset": [
+    0,
+    0
+   ],
+   "radius": 25,
+   "count": 3,
+   "when": "night",
+   "placement": "land"
+  },
+  {
+   "id": "v_lawn_fox_0",
+   "type": "fox",
+   "points": [
+    [
+     24.0,
+     -44.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_field_rat_1",
+   "type": "field_rat",
+   "points": [
+    [
+     62.0,
+     -118.0
+    ]
+   ],
+   "spread": 5,
+   "count": 3,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_snake_2",
+   "type": "snake",
+   "points": [
+    [
+     -84.0,
+     -80.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_stray_3",
+   "type": "stray",
+   "points": [
+    [
+     -54.0,
+     -122.0
+    ]
+   ],
+   "spread": 5,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "v_lawn_stag_4",
+   "type": "stag",
+   "points": [
+    [
+     0.0,
+     70.0
+    ]
+   ],
+   "spread": 5,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_fox_5",
+   "type": "fox",
+   "points": [
+    [
+     72.0,
+     -32.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_field_rat_6",
+   "type": "field_rat",
+   "points": [
+    [
+     72.0,
+     34.0
+    ]
+   ],
+   "spread": 5,
+   "count": 3,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_snake_7",
+   "type": "snake",
+   "points": [
+    [
+     -78.0,
+     64.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_stray_8",
+   "type": "stray",
+   "points": [
+    [
+     100.0,
+     -58.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "v_lawn_stag_9",
+   "type": "stag",
+   "points": [
+    [
+     -120.0,
+     -56.0
+    ]
+   ],
+   "spread": 5,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_fox_10",
+   "type": "fox",
+   "points": [
+    [
+     6.0,
+     -140.0
+    ]
+   ],
+   "spread": 5,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "v_lawn_field_rat_11",
+   "type": "field_rat",
+   "points": [
+    [
+     -120.0,
+     -2.0
+    ]
+   ],
+   "spread": 5,
+   "count": 3,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_stag_12",
+   "type": "stag",
+   "points": [
+    [
+     42.0,
+     -2.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_lawn_dog_13",
+   "type": "dog",
+   "points": [
+    [
+     -54.0,
+     -50.0
+    ]
+   ],
+   "spread": 5,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "v_rice_field_rat_0",
+   "type": "field_rat",
+   "points": [
+    [
+     18.0,
+     22.0
+    ]
+   ],
+   "spread": 4,
+   "count": 4,
+   "when": "day"
+  },
+  {
+   "id": "v_rice_snake_1",
+   "type": "snake",
+   "points": [
+    [
+     30.0,
+     64.0
+    ]
+   ],
+   "spread": 4,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_rice_field_rat_2",
+   "type": "field_rat",
+   "points": [
+    [
+     60.0,
+     70.0
+    ]
+   ],
+   "spread": 4,
+   "count": 5,
+   "when": "day"
+  },
+  {
+   "id": "v_rice_fox_3",
+   "type": "fox",
+   "points": [
+    [
+     18.0,
+     -20.0
+    ]
+   ],
+   "spread": 4,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "v_rice_snake_4",
+   "type": "snake",
+   "points": [
+    [
+     30.0,
+     -98.0
+    ]
+   ],
+   "spread": 4,
+   "count": 3,
+   "when": "day"
+  },
+  {
+   "id": "v_rice_field_rat_5",
+   "type": "field_rat",
+   "points": [
+    [
+     48.0,
+     22.0
+    ]
+   ],
+   "spread": 4,
+   "count": 4,
+   "when": "always"
+  },
+  {
+   "id": "v_mount_fox_0",
+   "type": "fox",
+   "points": [
+    [
+     142.9,
+     -158.5
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_stag_1",
+   "type": "stag",
+   "points": [
+    [
+     -341.0,
+     -74.9
+    ]
+   ],
+   "spread": 6,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_snake_2",
+   "type": "snake",
+   "points": [
+    [
+     190.0,
+     -120.0
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_dog_3",
+   "type": "dog",
+   "points": [
+    [
+     -81.4,
+     -243.6
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "v_mount_fox_4",
+   "type": "fox",
+   "points": [
+    [
+     -216.1,
+     -237.6
+    ]
+   ],
+   "spread": 6,
+   "count": 3,
+   "when": "always"
+  },
+  {
+   "id": "v_mount_stag_5",
+   "type": "stag",
+   "points": [
+    [
+     -11.8,
+     181.8
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_snake_6",
+   "type": "snake",
+   "points": [
+    [
+     -11.1,
+     -239.5
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_dog_7",
+   "type": "dog",
+   "points": [
+    [
+     -69.1,
+     -297.0
+    ]
+   ],
+   "spread": 6,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "v_mount_fox_8",
+   "type": "fox",
+   "points": [
+    [
+     153.9,
+     264.3
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_stag_9",
+   "type": "stag",
+   "points": [
+    [
+     -119.9,
+     172.4
+    ]
+   ],
+   "spread": 6,
+   "count": 1,
+   "when": "always"
+  },
+  {
+   "id": "v_mount_fox_10",
+   "type": "fox",
+   "points": [
+    [
+     187.6,
+     -200.0
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_stag_11",
+   "type": "stag",
+   "points": [
+    [
+     37.4,
+     250.1
+    ]
+   ],
+   "spread": 6,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_snake_12",
+   "type": "snake",
+   "points": [
+    [
+     -253.8,
+     -176.3
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_dog_13",
+   "type": "dog",
+   "points": [
+    [
+     159.0,
+     -269.1
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "v_mount_fox_14",
+   "type": "fox",
+   "points": [
+    [
+     -321.2,
+     -358.4
+    ]
+   ],
+   "spread": 6,
+   "count": 3,
+   "when": "always"
+  },
+  {
+   "id": "v_mount_stag_15",
+   "type": "stag",
+   "points": [
+    [
+     -209.8,
+     187.2
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_snake_16",
+   "type": "snake",
+   "points": [
+    [
+     -231.8,
+     134.2
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_dog_17",
+   "type": "dog",
+   "points": [
+    [
+     380.8,
+     -282.4
+    ]
+   ],
+   "spread": 6,
+   "count": 3,
+   "when": "dusk"
+  },
+  {
+   "id": "v_mount_fox_18",
+   "type": "fox",
+   "points": [
+    [
+     104.5,
+     -295.2
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_stag_19",
+   "type": "stag",
+   "points": [
+    [
+     98.1,
+     -189.1
+    ]
+   ],
+   "spread": 6,
+   "count": 1,
+   "when": "always"
+  },
+  {
+   "id": "v_mount_fox_20",
+   "type": "fox",
+   "points": [
+    [
+     -176.0,
+     -121.5
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_stag_21",
+   "type": "stag",
+   "points": [
+    [
+     -112.3,
+     219.9
+    ]
+   ],
+   "spread": 6,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_snake_22",
+   "type": "snake",
+   "points": [
+    [
+     88.7,
+     241.3
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "day"
+  },
+  {
+   "id": "v_mount_dog_23",
+   "type": "dog",
+   "points": [
+    [
+     212.4,
+     -425.4
+    ]
+   ],
+   "spread": 6,
+   "count": 2,
+   "when": "dusk"
+  },
+  {
+   "id": "meme_toilet_village_n",
+   "type": "toilet",
+   "points": [
+    [
+     -6.0,
+     74.0
+    ]
+   ],
+   "spread": 2,
+   "count": 1,
+   "when": "always"
+  },
+  {
+   "id": "meme_toilet_village_w",
+   "type": "toilet",
+   "points": [
+    [
+     -116.0,
+     4.0
+    ]
+   ],
+   "spread": 2,
+   "count": 1,
+   "when": "always"
+  },
+  {
+   "id": "meme_toilet_mountain",
+   "type": "toilet",
+   "points": [
+    [
+     -14.0,
+     186.0
+    ]
+   ],
+   "spread": 2,
+   "count": 1,
+   "when": "day"
+  },
+  {
+   "id": "meme_toilet_paddies",
+   "type": "toilet",
+   "anchor": "paddies",
+   "offset": [
+    10,
+    -10
+   ],
+   "radius": 25,
+   "count": 1,
+   "when": "always",
+   "placement": "land"
+  },
+  {
+   "id": "meme_toilet_meadow",
+   "type": "toilet",
+   "anchor": "meadow",
+   "offset": [
+    40,
+    30
+   ],
+   "radius": 25,
+   "count": 1,
+   "when": "day",
+   "placement": "land"
+  },
+  {
+   "id": "meme_toilet_city",
+   "type": "toilet",
+   "anchor": "city",
+   "offset": [
+    60,
+    -20
+   ],
+   "radius": 20,
+   "count": 1,
+   "when": "dusk",
+   "placement": "street"
+  },
+  {
+   "id": "meme_toilet_beach",
+   "type": "toilet",
+   "anchor": "beach_east",
+   "offset": [
+    20,
+    20
+   ],
+   "radius": 30,
+   "count": 1,
+   "when": "always",
+   "placement": "shore"
+  },
+  {
+   "id": "meadow_ox_0",
+   "type": "wild_ox",
+   "anchor": "meadow",
+   "offset": [
+    0,
+    0
+   ],
+   "radius": 30,
+   "count": 1,
+   "when": "day",
+   "placement": "land"
+  },
+  {
+   "id": "meadow_ox_1",
+   "type": "wild_ox",
+   "anchor": "meadow",
+   "offset": [
+    60,
+    -40
+   ],
+   "radius": 25,
+   "count": 1,
+   "when": "always",
+   "placement": "land"
+  },
+  {
+   "id": "paddy_ox_0",
+   "type": "wild_ox",
+   "anchor": "paddies",
+   "offset": [
+    -40,
+    60
+   ],
+   "radius": 30,
+   "count": 1,
+   "when": "day",
+   "placement": "land"
+  },
+  {
+   "id": "mountain_bear_0",
+   "type": "bear",
+   "points": [
+    [
+     -60,
+     260
+    ]
+   ],
+   "spread": 10,
+   "count": 1,
+   "when": "night"
+  },
+  {
+   "id": "mountain_bear_1",
+   "type": "bear",
+   "points": [
+    [
+     88,
+     241
+    ]
+   ],
+   "spread": 10,
+   "count": 1,
+   "when": "night"
+  },
+  {
+   "id": "mountain_bear_2",
+   "type": "bear",
+   "points": [
+    [
+     -176,
+     -121
+    ]
+   ],
+   "spread": 10,
+   "count": 1,
+   "when": "night"
+  }
+ ]
+}

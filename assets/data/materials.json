@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"items": {
+		"tre": {"name": "Tre", "desc": "Cây tre thẳng, dùng dựng chòi và làm cần.", "rarity": "thuong"},
+		"go": {"name": "Gỗ", "desc": "Tấm gỗ nhặt ở bờ suối.", "rarity": "thuong"},
+		"day_thung": {"name": "Dây thừng", "desc": "Cuộn dây gai chắc.", "rarity": "tot"},
+		"sat_vun": {"name": "Sắt vụn", "desc": "Đinh, bản lề, lò xo cũ.", "rarity": "tot"},
+		"da_mau": {"name": "Đá màu", "desc": "Viên đá có vân đỏ vàng trong hang.", "rarity": "thuong"},
+		"ngoc_hang": {"name": "Ngọc hang", "desc": "Viên đá trong như thủy tinh, sáng lên dưới đèn pin.", "rarity": "hiem"}
+	}
+}

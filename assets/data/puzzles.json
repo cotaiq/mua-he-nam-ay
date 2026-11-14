@@ -1,0 +1,21 @@
+{
+	"version": 1,
+	"kinds": {
+		"khoa_so": {"name": "Khóa số xoay", "tiers": {
+			"thuong": {"digits": 3, "false_clues": 0},
+			"tot": {"digits": 4, "false_clues": 1},
+			"hiem": {"digits": 5, "false_clues": 2}}},
+		"canh_nhip": {"name": "Khóa ổ canh nhịp", "tiers": {
+			"thuong": {"pins": 3, "speed": 0.6, "window": 0.16},
+			"tot": {"pins": 4, "speed": 0.85, "window": 0.11},
+			"hiem": {"pins": 5, "speed": 1.1, "window": 0.08}}},
+		"chuong_da": {"name": "Chuông đá nhớ nhịp", "tiers": {
+			"thuong": {"bells": 4, "length": 4},
+			"tot": {"bells": 5, "length": 6},
+			"hiem": {"bells": 6, "length": 8}}},
+		"noi_ong": {"name": "Nối ống dẫn nước", "tiers": {
+			"thuong": {"size": 4},
+			"tot": {"size": 5},
+			"hiem": {"size": 6}}}
+	}
+}

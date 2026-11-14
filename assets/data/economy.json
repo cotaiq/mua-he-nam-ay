@@ -1,0 +1,15 @@
+{
+	"version": 1,
+	"sell_ratio": 0.6,
+	"daily_band": 0.1,
+	"saturation_step": 0.1,
+	"saturation_floor": 0.4,
+	"min_discount": 0.9,
+	"caps": {"board": 3, "pocket": 1, "bounty": 5},
+	"pocket_money": 10,
+	"rarity": {
+		"ca_loc": "tot", "ca_chep": "tot", "linh_chi": "hiem", "lan_rung": "tot",
+		"nanh_soi": "hiem", "da_soi": "hiem", "tinh_hon": "tot", "mu_coi": "huyen_thoai",
+		"cung": "tot", "kiem_go": "tot", "gay_tam_vong": "tot"
+	}
+}

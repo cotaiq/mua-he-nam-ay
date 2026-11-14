@@ -1,0 +1,18 @@
+{
+	"version": 1,
+	"epoch_day": 271,
+	"length_days": 35,
+	"festival_from_day": 29,
+	"market_days": [5, 10, 15, 20, 25],
+	"full_moon_day": 15,
+	"storm_window": [6, 26],
+	"weather_weights": {"nang": 6, "mua": 3, "nom": 1},
+	"rotation": [
+		{"id": "mua_he", "name": "Mùa hè năm ấy"},
+		{"id": "mua_mua_bao", "name": "Mùa mưa bão"},
+		{"id": "trung_thu", "name": "Trung thu"},
+		{"id": "tet", "name": "Tết"},
+		{"id": "lua_chin", "name": "Mùa lúa chín"},
+		{"id": "mua_dieu", "name": "Mùa diều"}
+	]
+}

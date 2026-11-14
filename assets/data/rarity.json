@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"tiers": [
+		{"id": "thuong", "name": "Thường", "color": "#e8e8e8", "weight": 60, "sell_mult": 1.0, "xp": 10},
+		{"id": "tot", "name": "Tốt", "color": "#6fcf5a", "weight": 25, "sell_mult": 1.5, "xp": 20},
+		{"id": "hiem", "name": "Hiếm", "color": "#4aa3ff", "weight": 10, "sell_mult": 2.5, "xp": 40},
+		{"id": "quy", "name": "Quý", "color": "#b36bff", "weight": 4, "sell_mult": 4.0, "xp": 80},
+		{"id": "huyen_thoai", "name": "Huyền thoại", "color": "#ffc933", "weight": 1, "sell_mult": 8.0, "xp": 160}
+	],
+	"pity": {"after": 8, "min_tier": "hiem"}
+}

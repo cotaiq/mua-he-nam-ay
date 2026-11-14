@@ -1,0 +1,14 @@
+{
+	"version": 1,
+	"tables": {
+		"cave_chest": {
+			"tiers": {
+				"thuong": [{"kind": "xu", "id": "", "min": 20, "max": 40}, {"kind": "material", "id": "da_mau", "min": 1, "max": 2}],
+				"tot": [{"kind": "xu", "id": "", "min": 40, "max": 70}, {"kind": "material", "id": "day_thung", "min": 1, "max": 2}, {"kind": "item", "id": "keo_lac", "min": 2, "max": 3}],
+				"hiem": [{"kind": "xu", "id": "", "min": 70, "max": 120}, {"kind": "material", "id": "ngoc_hang", "min": 1, "max": 1}, {"kind": "page", "id": "dinh_than", "min": 1, "max": 1}],
+				"quy": [{"kind": "xu", "id": "", "min": 120, "max": 200}, {"kind": "page", "id": "dinh_than", "min": 2, "max": 2}, {"kind": "material", "id": "ngoc_hang", "min": 2, "max": 3}],
+				"huyen_thoai": [{"kind": "xu", "id": "", "min": 200, "max": 300}, {"kind": "page", "id": "quat_ba_tieu", "min": 1, "max": 1}]
+			}
+		}
+	}
+}

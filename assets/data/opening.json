@@ -1,0 +1,30 @@
+{
+	"version": 1,
+	"note": "Mở đầu game mới (kế hoạch 6, S4): lời người lớn kể lại trên màn đen, màn tạo nhân vật, rồi Mẹ gọi dậy. Chữ nằm ở đây; game/story/Opening.gd và CharacterCreate.gd chỉ đọc.",
+	"lines": [
+		"Mùa hè năm ấy, tôi mười tuổi.",
+		"Làng tôi có cây gạo đầu làng, có dinh thự bỏ hoang trên đồi,",
+		"và có những chuyện mà người lớn chỉ kể khi trời đã tối…",
+		"Đến giờ tôi vẫn nhớ tiếng ve, mùi khói rạ, và ánh đèn dầu nhà bà.",
+		"Hồi ấy, tôi tên là…"
+	],
+	"create": {
+		"title": "Hồi ấy, tôi tên là…",
+		"name_label": "Tên",
+		"name_hint": "Gõ tên của bạn",
+		"name_rule": "1–16 ký tự: chữ, số và dấu cách",
+		"gender_label": "Bạn là",
+		"boy": "Trai",
+		"girl": "Gái",
+		"start": "Bắt đầu",
+		"about": "Một học sinh lớp ba, sống với Mẹ và Bà nội ở làng.",
+		"errors": {
+			"bad_name": "Tên chỉ gồm chữ, số và dấu cách, dài từ 1 đến 16 ký tự.",
+			"bad_gender": "Hãy chọn Trai hoặc Gái."
+		}
+	},
+	"skip_hint": "Space / bấm: dòng tiếp    Esc: bỏ qua",
+	"wake": [
+		{"who": "me", "text": "{player} ơi, dậy đi con, sang chào ông trưởng thôn đi!"}
+	]
+}

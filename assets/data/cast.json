@@ -1,0 +1,120 @@
+{
+	"version": 1,
+	"note": "Plan 6 (storytelling) cast: Bà nội, the three friends and the fixed speakers' names/colours (game/story/Cast.gd). Spots are world [x, z]; seats are in the house's local frame (HouseBuilder). All words are here.",
+	"schedule": [
+		{"from": 0, "to": 390, "at": "house"},
+		{"from": 390, "to": 690, "at": "school", "otherwise": "village"},
+		{"from": 690, "to": 840, "at": "village"},
+		{"from": 840, "to": 1050, "at": "field"},
+		{"from": 1050, "to": 1140, "at": "village"},
+		{"from": 1140, "to": 1440, "at": "house"}
+	],
+	"cast": {
+		"me": {"name": "Mẹ", "full_name": "Mẹ", "color": "#eb85a8"},
+		"truong_thon": {"name": "Trưởng thôn", "full_name": "Ông trưởng thôn", "color": "#8f6138"},
+		"ba": {
+			"name": "Bà",
+			"full_name": "Bà nội",
+			"color": "#b89ee6",
+			"outfit": {
+				"female": true, "soft": true, "age": "old",
+				"shirt": "#6b4a2c", "sleeve": 1.0, "pants": "#2e2620", "pants_len": 1.0, "shoe": "#3a2c20",
+				"hair": "#d8d8d2", "hair_style": "Hair_Buns", "skin": "#b58a66", "scarf": false
+			},
+			"accessories": {"headwrap": "#3a2a22"},
+			"seats": {
+				"day": {"at": [-3.4, -4.5], "face": [0, 1], "seat_h": 0.42},
+				"night": {"at": [-5.3, -5.85], "face": [-1, 0], "seat_h": 0.4, "lamp": [-6.5, -5.55, 0.49]}
+			},
+			"lines_day": [
+				"Cháu về đấy à? Ăn cơm chưa? Trong nồi còn khoai lang luộc, cháu ăn đi cho ấm bụng.",
+				"Ngồi xuống đây với bà một lát. Đi cả ngày chắc mỏi chân rồi.",
+				"Cây cau trước nhà bà trồng từ hồi mẹ cháu còn bé xíu. Cái gì có thời gian thì đều lớn lên cả.",
+				"Trời nắng thì nhớ đội nón nhé. Nắng tháng sáu vàng vàng thế thôi, mà rát lắm đấy.",
+				"Tối nào rảnh, cháu ở nhà với bà nhé. Bà có mấy chuyện cũ của làng, kể cho cháu nghe."
+			],
+			"lines_night": [
+				"Khuya rồi, cháu đi ngủ sớm nhé. Mai còn đi chơi, còn học nữa.",
+				"Đèn dầu bà để đây cho ấm. Cháu nằm xuống, nhắm mắt lại, ngủ ngon nghe.",
+				"Đêm nay trời đẹp, gió mát. Chúc cháu ngủ ngoan."
+			],
+			"lines_invite": [
+				"Lại đây bà kể chuyện này…",
+				"Nằm xuống cho ấm nào. Chuyện này ngày xưa bà nghe từ bà của bà, ngồi dưới ánh đèn dầu như thế này đây."
+			]
+		},
+		"ti": {
+			"name": "Tí",
+			"full_name": "Cu Tí",
+			"color": "#f59e3d",
+			"child": true,
+			"outfit": {
+				"shirt": "#e8802a", "sleeve": 0.4, "pants": "#3d4a5c", "pants_len": 0.55, "shoe": "#6a4a30",
+				"hair": "#1d1a18", "hair_style": "Hair_Buzzed", "build": "chubby"
+			},
+			"spots": {"village": [2.0, 8.0], "school": [-24.0, -68.0], "field": [-8.0, -124.0], "house": [-16.0, 24.5]},
+			"lines_idle": [
+				"Tớ… tớ không sợ ma đâu nhé. Chỉ là tối nay chân tớ tự dưng muốn về nhà sớm thôi!",
+				"Mẹ tớ nấu chè đậu đen, ngon lắm! Cậu sang chơi thì tớ chia cho… nửa bát. À thôi, một phần ba.",
+				"Nghe kể ở gốc cây gạo có bóng trắng đấy. Mà tớ chỉ tò mò thôi, không đi gần đâu. Xa xa thôi!",
+				"Tớ đói rồi. Sợ ma với đói bụng, cái nào mệt hơn nhỉ?"
+			],
+			"lines_party": [
+				"Cậu đi trước đi, tớ đi ngay sau lưng cậu… sát lắm ấy. Đừng có quay lại đột ngột nhé!",
+				"Kìa! …À, là cái lá. Tớ biết thừa mà. Tớ đùa thôi.",
+				"Nếu có ma thật thì cậu cứ chạy trước nhé, vì tớ chạy chậm, phải chạy sau mới kịp thấy đường.",
+				"Tớ đâu có run. Đấy là cái chân tớ đang nhảy múa thôi!"
+			]
+		},
+		"hoa": {
+			"name": "Hoa",
+			"full_name": "Cái Hoa",
+			"color": "#6bc261",
+			"child": true,
+			"girl": true,
+			"hair_style": "Hair_Long",
+			"outfit": {
+				"female": true, "shirt": "#efe9dc", "sleeve": 0.4, "pants": "#2b3a63", "pants_len": 0.7, "shoe": "#5a3a2a",
+				"hair": "#1b1714"
+			},
+			"accessories": {"book": "#4a6a8a", "braids": "#1b1714", "ribbon": "#d94a5a"},
+			"spots": {"village": [1.5, 13.0], "school": [-14.0, -72.0], "field": [-2.0, -124.0], "house": [-24.0, 24.5]},
+			"lines_idle": [
+				"Tớ đang đọc cuốn sách về các vì sao. Cậu biết không, có ngôi sao ánh sáng đi mất hàng nghìn năm mới tới mắt mình đấy.",
+				"Cái gì khó thì đừng vội. Tớ hay ghi từng manh mối ra giấy, rồi cái nào cũng ra.",
+				"Hôm nào cậu sang nhà tớ mượn sách nhé. Nhưng phải giữ sạch, không được gấp góc trang.",
+				"Tí sợ ma lắm, nhưng tớ bảo cậu ấy: ma chỉ là chuyện mình chưa hiểu thôi."
+			],
+			"lines_party": [
+				"Đừng vội. Mình nhìn kỹ xung quanh đã, thường thì manh mối nằm ngay trước mắt mình.",
+				"Tớ có mang sổ tay đây. Cậu thấy gì lạ thì kể tớ ghi lại nhé.",
+				"Theo sách thì cái khóa nào cũng có quy luật. Mình thử tìm quy luật của nó xem.",
+				"Nếu bí thì mình quay lại chỗ đầu tiên. Nhiều khi mình bỏ sót một chi tiết nhỏ."
+			]
+		},
+		"teo": {
+			"name": "Tèo",
+			"full_name": "Thằng Tèo",
+			"color": "#5494eb",
+			"child": true,
+			"outfit": {
+				"shirt": "#f2f2ea", "sleeve": 0.0, "pants": "#2a4b8d", "pants_len": 0.5, "shoe": "#c85a2a",
+				"hair": "#1d1a18", "hair_style": "Hair_SimpleParted"
+			},
+			"accessories": {"cap": "#2f5fa8"},
+			"spots": {"village": [2.5, 18.0], "school": [-20.0, -80.0], "field": [4.0, -124.0], "house": [-9.0, 24.5]},
+			"lines_idle": [
+				"Cậu thấy tớ đá bóng chưa? Cú sút hôm qua bay tít qua cả cây dừa đấy. Thật đó, không khoác lác đâu!",
+				"Tớ mà gặp ma á? Tớ… tớ cho nó một cú vô-lê là xong!",
+				"Tớ leo cây ổi nhanh nhất làng. Cậu không tin thì thử thách đi!",
+				"Ai bảo Tèo sợ? Tèo chỉ đang… khởi động chân thôi."
+			],
+			"lines_party": [
+				"Đi thôi, có tớ đi đầu, không sợ gì hết! …Thôi, cậu đi trước một chút cho an toàn.",
+				"Cái mương này tớ nhảy qua dễ như ăn kẹo. Nhìn nhé!",
+				"Cứ đi, có gì thì Tèo này lo hết. Tí ơi, đứng gần tớ nào!",
+				"Tớ từng đứng một mình ở đầu làng lúc trời tối đấy. À, chắc là… lúc trời sắp tối."
+			]
+		}
+	}
+}

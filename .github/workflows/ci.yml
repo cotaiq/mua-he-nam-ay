@@ -110,7 +110,7 @@ jobs:
           path: data.log
           retention-days: 14
 
-  # 3. The unit suite, in 4 shards. 26 s on a dev machine; the runner is slower.
+  # 3. The unit suite, in 2 shards. 37 s on a dev machine; the runner is slower.
   tests:
     name: tests
     runs-on: ubuntu-latest
@@ -140,11 +140,11 @@ jobs:
       # test_enemy_mind::test_cost_of_a_busy_tick (25 ms budget, 28-36 ms under
       # CPU contention); 2 shards and serial both ran 1114/0. On a 2-core
       # runner, 2 is the honest number until that budget is relaxed.
-      - name: Unit tests (4 shards)
+      - name: Unit tests (2 shards)
         timeout-minutes: 9
         run: |
           set +e
-          python3 tools/test_parallel.py 4 > tests.log 2>&1
+          python3 tools/test_parallel.py 2 > tests.log 2>&1
           echo "exit=$?" >> tests.log
           grep -E "^(shard|TESTS|FAIL)" tests.log | head -20
 
@@ -174,8 +174,18 @@ jobs:
           if [ -n "$(git ls-files android .superpowers artifacts)" ]; then
             echo "::error::generated output is tracked (android/, .superpowers/, artifacts/)"; exit 1
           fi
-          if [ -n "$(git ls-files assets)" ]; then
-            echo "::error::assets/ is tracked - binaries belong in the asset repo (AC-01.5)"; exit 1
+          # Only the small data the game and the tests load may be tracked;
+          # binaries stay in the asset repo (AC-01.5). W1.1, 2026-11-14.
+          bad=$(git ls-files assets | grep -vE '^(assets/data/|assets/cave2/|assets/places\.json$|assets/world/[^/]+\.json$)' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::binary assets are tracked - they belong in the asset repo (AC-01.5)"
+            echo "$bad"
+            exit 1
+          fi
+          kb=$(git ls-files assets | xargs -r du -k 2>/dev/null | awk '{s+=$1} END {print s+0}')
+          if [ "$kb" -gt 2048 ]; then
+            echo "::error::tracked assets are ${kb} KB, over the 2 MB data budget"
+            exit 1
           fi
 
       - name: No tracked file over 100 MB

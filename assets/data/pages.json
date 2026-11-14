@@ -1,0 +1,7 @@
+{
+	"version": 1,
+	"pages": {
+		"dinh_than": {"name": "Định thân pháp", "need": 3, "unlock": "skill_dinh_than"},
+		"quat_ba_tieu": {"name": "Quạt Ba Tiêu", "need": 1, "unlock": "weapon_quat_ba_tieu"}
+	}
+}

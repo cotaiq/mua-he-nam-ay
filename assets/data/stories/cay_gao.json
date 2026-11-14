@@ -1,0 +1,681 @@
+{
+	"version": 1,
+	"id": "cay_gao",
+	"title": "Bóng áo trắng dưới gốc gạo",
+	"chapter": 1,
+	"requires": {
+		"done_quests": ["nm_4"],
+		"stories_done": []
+	},
+	"cast": {
+		"ba_lua": {
+			"name": "Bà Lụa",
+			"color": "#e6e2d6"
+		},
+		"cu_tu": {
+			"name": "Cụ Tư",
+			"color": "#b58b5a"
+		},
+		"cu_nam": {
+			"name": "Cụ Năm",
+			"color": "#8fb08c"
+		}
+	},
+	"steps": [
+		{
+			"id": "ba_ke",
+			"kind": "bedtime",
+			"scene": "sb_ba_ke"
+		},
+		{
+			"id": "dem_ram",
+			"kind": "quest",
+			"night_only": true,
+			"on_start": "d_ru",
+			"on_done": "d_thay_bong",
+			"quest": {
+				"title": "Bóng áo trắng dưới gốc gạo",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "cay_gao",
+						"text": "Sau 19 giờ, ra gốc gạo đầu làng (bên kia cầu), lại gần xem có bóng áo trắng không"
+					}
+				]
+			},
+			"party": true,
+			"hint": "Bóng áo trắng chỉ hiện lúc tối thôi. Sau bảy giờ tối, mình ra gốc gạo bên kia cầu nhé."
+		},
+		{
+			"id": "dieu_tra",
+			"kind": "quest",
+			"on_done": "d_la_thu",
+			"quest": {
+				"title": "Hỏi chuyện gốc gạo",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "cu_tu",
+						"text": "Hỏi cụ Tư ngồi bên đường đầu làng về cây gạo"
+					},
+					{
+						"type": "talk",
+						"target": "cu_nam",
+						"text": "Hỏi cụ Năm, hàng xóm của bà áo trắng"
+					},
+					{
+						"type": "talk",
+						"target": "truong_thon",
+						"text": "Hỏi ông trưởng thôn (mục Kể chuyện xưa)"
+					},
+					{
+						"type": "collect",
+						"item": "manh_thu",
+						"n": 3,
+						"target": "cay_gao",
+						"text": "Tìm ba mảnh thư rách quanh gốc gạo (E ở hốc cây, F nhặt giấy)"
+					}
+				]
+			},
+			"hint": {
+				"ti": "Cụ Tư ngồi bên đường, cụ Năm ở gần đó. Còn ông trưởng thôn thì mình hỏi mục Kể chuyện xưa.",
+				"hoa": "Nhớ nhặt cả ba mảnh thư nhé. Một mảnh nằm trong hốc cây, hai mảnh rơi quanh gốc."
+			}
+		},
+		{
+			"id": "doi_mat",
+			"kind": "quest",
+			"night_only": true,
+			"on_done": "cs_doi_mat",
+			"quest": {
+				"title": "Lời bà áo trắng",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "ba_lua",
+						"text": "Đêm nay, lại gần bà cụ áo trắng dưới gốc gạo và hỏi chuyện"
+					}
+				]
+			},
+			"hint": "Bà Lụa chỉ ngồi đó vào ban đêm thôi. Cậu nhớ đi nhẹ nhàng nhé."
+		},
+		{
+			"id": "hoa_giai",
+			"kind": "quest",
+			"night_only": true,
+			"on_done": "cs_hoa_gao",
+			"quest": {
+				"title": "Cho bà gặp ông",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "bia_da",
+						"text": "Tìm tên ông Sáu trên tấm bia ở nhà bia (bên kia cầu)"
+					},
+					{
+						"type": "talk",
+						"target": "ba_lua",
+						"text": "Ra gốc gạo đón bà Lụa, rủ bà đi cùng"
+					},
+					{
+						"type": "go_to",
+						"target": "nha_bia",
+						"radius": 4,
+						"text": "Dẫn bà tới nhà bia"
+					},
+					{
+						"type": "talk",
+						"target": "huong",
+						"text": "Thắp nén hương ở lư hương cùng bà"
+					}
+				]
+			},
+			"rewards": [
+				{
+					"kind": "page",
+					"id": "dinh_than",
+					"n": 1
+				},
+				{
+					"kind": "stamp",
+					"id": "",
+					"n": 1
+				},
+				{
+					"kind": "xp",
+					"id": "",
+					"n": 60
+				},
+				{
+					"kind": "xu",
+					"id": "",
+					"n": 30
+				}
+			],
+			"hint": "Bia ở nhà bia bên kia cầu. Tìm tên ông Sáu trước, rồi mới rủ bà Lụa đi."
+		}
+	],
+	"dialogues": {
+		"d_ru": [
+			{
+				"who": "narrator",
+				"text": "Sáng hôm sau, chuyện bóng áo trắng chạy khắp sân trường nhanh hơn cả tiếng trống."
+			},
+			{
+				"who": "ti",
+				"text": "Này, nghe chưa? Dưới gốc gạo đầu làng, đêm nào cũng có bóng áo trắng ngồi khóc đấy!"
+			},
+			{
+				"who": "hoa",
+				"text": "Mình sợ lắm... nhưng mình cũng muốn biết là ai."
+			},
+			{
+				"who": "teo",
+				"text": "Để {player} đi xem đi! {player} gan nhất lớp mà. Bọn mình đứng phía sau."
+			},
+			{
+				"who": "player",
+				"text": "Ừ, đi thì đi. Nhưng phải đợi trời tối hẳn, sau bảy giờ tối mới có bóng."
+			},
+			{
+				"who": "ti",
+				"text": "Thế hẹn nhé. Đầu cầu, chỗ cây gạo to nhất làng!"
+			}
+		],
+		"d_thay_bong": [
+			{
+				"who": "narrator",
+				"text": "Trăng treo trên ngọn gạo. Gió đi qua tán lá, nghe như ai đó thở dài."
+			},
+			{
+				"who": "hoa",
+				"text": "Kìa... dưới gốc cây có người ngồi. Áo trắng, tóc bạc."
+			},
+			{
+				"who": "ti",
+				"text": "Nghe không? Có tiếng khóc..."
+			},
+			{
+				"who": "player",
+				"text": "Ma đâu mà cầm đèn dầu, lại ngồi trên ghế gỗ thế kia. Đó là một bà cụ."
+			},
+			{
+				"who": "ba_lua",
+				"text": "Ông ơi... hoa gạo sắp nở rồi... ông có về không..."
+			},
+			{
+				"who": "teo",
+				"text": "Bà ấy đang gọi ai vậy? Mình thấy thương quá."
+			},
+			{
+				"who": "narrator",
+				"text": "Bà cụ không ngẩng lên. Chúng tôi lặng lẽ đứng một lúc rồi rủ nhau về."
+			},
+			{
+				"who": "narrator",
+				"text": "Sáng hôm sau, gốc gạo vắng tanh, chỉ còn cỏ ướt sương. Ban ngày, chẳng ai thấy bóng áo trắng ở đó cả."
+			},
+			{
+				"who": "player",
+				"text": "Phải hỏi cho ra lẽ. Mình sẽ đi hỏi các cụ trong làng."
+			}
+		],
+		"d_la_thu": [
+			{
+				"who": "narrator",
+				"text": "Ba mảnh giấy ố vàng, nét mực tím đã nhạt. Tôi ghép chúng lại trên lòng bàn tay."
+			},
+			{
+				"who": "narrator",
+				"text": "\"Mình ơi, anh đi chuyến này chưa biết ngày về. Em đừng khóc nhé. Khi nào hoa gạo nở đỏ trước ngõ, là anh đã về đến nơi rồi."
+			},
+			{
+				"who": "narrator",
+				"text": "Cây gạo này anh trồng để em có bóng mát mà đợi. Chồng em, Sáu.\""
+			},
+			{
+				"who": "player",
+				"text": "Vậy là cây gạo do ông Sáu trồng. Và bà Lụa vẫn ngồi đó đợi ông."
+			},
+			{
+				"who": "player",
+				"text": "Đêm nay mình sẽ ra gặp bà, hỏi cho thật nhẹ nhàng."
+			}
+		],
+		"cu_tu_thuong": [
+			{
+				"who": "cu_tu",
+				"text": "Chào cháu. Ngồi đây hóng gió, nhìn người qua cầu là vui nhất."
+			},
+			{
+				"who": "cu_tu",
+				"text": "Cây gạo đầu làng bên kia cầu ấy, cụ nhớ nó từ hồi cụ còn gánh nước."
+			}
+		],
+		"cu_tu_ke": [
+			{
+				"who": "player",
+				"text": "Cụ ơi, cháu hỏi cụ chuyện này ạ. Cái cây gạo bên kia cầu, có phải đêm rằm có bóng áo trắng không ạ?"
+			},
+			{
+				"who": "cu_tu",
+				"text": "Ha ha, cháu sợ à? Có bóng thật, nhưng không phải ma đâu cháu."
+			},
+			{
+				"who": "cu_tu",
+				"text": "Cây gạo ấy trồng vào đúng ngày một đôi trẻ trong làng cưới nhau. Cả xóm gánh nước, đắp đất, vui như hội."
+			},
+			{
+				"who": "cu_tu",
+				"text": "Còn sau đó thế nào, cháu sang hỏi cụ Năm nhé. Cụ Năm ở gần nhà người ta hơn cụ."
+			}
+		],
+		"cu_tu_sau": [
+			{
+				"who": "cu_tu",
+				"text": "Cháu đưa bà Lụa ra nhà bia rồi phải không? Cụ nghe cả xóm kể. Cảm ơn cháu."
+			},
+			{
+				"who": "cu_tu",
+				"text": "Giờ ngồi đây, cụ thấy hoa gạo đỏ đẹp hơn mọi năm."
+			}
+		],
+		"cu_nam_thuong": [
+			{
+				"who": "cu_nam",
+				"text": "Chào cháu. Cụ ngồi vá cái áo cũ, kim với chỉ già như cụ rồi."
+			},
+			{
+				"who": "cu_nam",
+				"text": "Tối trăng cháu cứ ra đầu làng chơi, nhưng nhớ đi có bạn nhé."
+			}
+		],
+		"cu_nam_ke": [
+			{
+				"who": "player",
+				"text": "Cụ Năm ơi, bà cụ áo trắng dưới gốc gạo là ai vậy ạ?"
+			},
+			{
+				"who": "cu_nam",
+				"text": "Bà Lụa đấy cháu. Hồi con gái, bà may chiếc áo dài trắng để mặc ngày cưới. Hiền lắm, cười lúc nào cũng như hoa."
+			},
+			{
+				"who": "cu_nam",
+				"text": "Cưới xong chưa được mấy hôm, chồng bà lên đường nhập ngũ, hẹn rằng khi nào hoa gạo nở đỏ thì anh về."
+			},
+			{
+				"who": "cu_nam",
+				"text": "Năm nào hoa gạo cũng nở. Mỗi đêm rằm, bà lại mặc chiếc áo cưới ra ngồi dưới gốc cây. Bà đợi đấy."
+			},
+			{
+				"who": "cu_nam",
+				"text": "Bà có giữ một lá thư của ông ấy, giấu trong hốc cây. Gió mưa làm rách mất rồi. Cháu ra tìm nhặt về, nhớ nhẹ tay nhé."
+			}
+		],
+		"cu_nam_sau": [
+			{
+				"who": "cu_nam",
+				"text": "Nghe nói đêm qua bà Lụa cười. Cụ đã mấy chục năm chưa thấy bà cười."
+			},
+			{
+				"who": "cu_nam",
+				"text": "Cháu ngoan lắm. Chuyện đã êm rồi."
+			}
+		],
+		"ba_lua_khoc": [
+			{
+				"who": "narrator",
+				"text": "Bà cụ ngồi lặng, tiếng thút thít nhẹ như gió. Tôi đứng cạnh một lúc lâu mà bà vẫn không ngẩng lên."
+			},
+			{
+				"who": "player",
+				"text": "Cháu chưa biết gì về bà, cháu không dám hỏi. Để cháu đi hỏi các cụ trong làng đã."
+			}
+		],
+		"ba_lua_chua_hieu": [
+			{
+				"who": "narrator",
+				"text": "Bà khẽ lắc đầu, nước mắt lăn xuống đôi bàn tay nhăn nheo."
+			},
+			{
+				"who": "player",
+				"text": "Chưa phải lúc. Mình phải hiểu chuyện của bà trước đã."
+			}
+		],
+		"ba_lua_di_cung": [
+			{
+				"who": "player",
+				"text": "Bà ơi, cháu tìm thấy tên ông rồi. Ông ở nhà bia đầu làng, ngay bên kia. Cháu dẫn bà đến đó nhé."
+			},
+			{
+				"who": "ba_lua",
+				"text": "Ông ấy... ở gần thế mà bà chưa dám đến. Được, bà đi với con."
+			},
+			{
+				"who": "narrator",
+				"text": "Bà cầm chiếc đèn dầu, đứng dậy rất chậm. Tôi đi trước, bà theo sau từng bước nhỏ."
+			}
+		],
+		"ba_lua_sau": [
+			{
+				"who": "ba_lua",
+				"text": "Con lại đến à? Bà đứng ở đây với ông một lúc. Đêm nay gió mát lắm."
+			},
+			{
+				"who": "ba_lua",
+				"text": "Cảm ơn con đã dẫn bà đi. Bà không đợi một mình nữa."
+			}
+		],
+		"hoc_cay": [
+			{
+				"who": "narrator",
+				"text": "Trong hốc cây có một mảnh giấy cũ gấp đôi, nét mực đã nhòe. Tôi nhặt lên thật nhẹ."
+			}
+		],
+		"manh_giay": [
+			{
+				"who": "narrator",
+				"text": "Gió đã thổi một mảnh thư ra tận bên gốc rễ. Tôi nhặt lên, phủi đất."
+			}
+		],
+		"bia_doc": [
+			{
+				"who": "narrator",
+				"text": "Bia đá xám khắc tên những người con của làng đã đi xa và không trở về. Ngón tay tôi lần theo từng nét chữ."
+			},
+			{
+				"who": "player",
+				"text": "Đây rồi... Trần Văn Sáu. Đúng tên ông Sáu trong thư."
+			},
+			{
+				"who": "player",
+				"text": "Bà Lụa chưa dám lại đây. Mình phải ra gốc gạo đón bà."
+			}
+		],
+		"thap_huong": [
+			{
+				"who": "ba_lua",
+				"text": "Để bà thắp cho ông. Nén hương này bà giữ bấy nhiêu năm..."
+			},
+			{
+				"who": "player",
+				"text": "Cháu đứng đây với bà."
+			}
+		]
+	},
+	"scenes": {
+		"sb_ba_ke": {
+			"type": "storybook",
+			"pages": [
+				{
+					"art": {
+						"bg": "dusk",
+						"shapes": [
+							[
+								"cay_gao",
+								0.32,
+								0.86,
+								1.2
+							],
+							[
+								"house",
+								0.72,
+								0.8,
+								0.9
+							],
+							[
+								"tree",
+								0.9,
+								0.84,
+								0.8
+							]
+						]
+					},
+					"text": "Bà kể: ngày xưa, ở đầu làng ta có một cây gạo cao vút. Thân xám sần sùi, cành tỏa ngang, mùa xuân hoa đỏ rực như đốt lửa trên trời."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"moon",
+								0.75,
+								0.2,
+								1.1
+							],
+							[
+								"star",
+								0.15,
+								0.14,
+								0.8
+							],
+							[
+								"cay_gao",
+								0.3,
+								0.86,
+								1.2
+							],
+							[
+								"figure_white",
+								0.5,
+								0.88,
+								1.0
+							]
+						]
+					},
+					"text": "Đêm rằm nào trăng tròn, ai đi qua gốc gạo cũng nghe tiếng khóc thút thít. Nhìn lên thì thấy một bóng áo trắng ngồi dưới gốc, đầu cúi thấp."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"moon",
+								0.7,
+								0.18,
+								1.0
+							],
+							[
+								"cay_gao",
+								0.28,
+								0.86,
+								1.2
+							],
+							[
+								"figure_white",
+								0.46,
+								0.88,
+								1.0
+							],
+							[
+								"figure_child",
+								0.82,
+								0.88,
+								0.9
+							]
+						]
+					},
+					"text": "Người nhát thì chạy thục mạng. Người gan cũng chỉ dám đứng thật xa mà nhìn. Còn ban ngày ra đó, chẳng thấy gì, chỉ có gió lùa qua tán lá."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"lamp",
+								0.5,
+								0.95,
+								0.7
+							],
+							[
+								"house",
+								0.22,
+								0.82,
+								1.0
+							],
+							[
+								"star",
+								0.75,
+								0.15,
+								0.9
+							]
+						]
+					},
+					"text": "Sợ thì cũng là chuyện thường, cháu ạ. Nhưng gặp điều lạ, đừng vội bỏ chạy. Hãy hỏi xem người ta cần gì. Thôi, ngủ đi con."
+				}
+			],
+			"narrator_end": "Mãi sau này tôi mới hiểu, bà kể chuyện ấy không phải để dọa tôi."
+		},
+		"cs_doi_mat": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [11.6, 2.3, 9.2],
+					"look": [16.5, 0.75, 4.4],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Đêm ấy, tôi bước lại gần gốc gạo. Chiếc đèn dầu tỏa một vòng sáng vàng nhỏ xíu."
+				},
+				{
+					"cam": [13.3, 1.3, 6.5],
+					"look": [16.1, 0.55, 4.3],
+					"t": 3.0,
+					"who": "player",
+					"text": "Bà ơi... cháu đến làm bà sợ ạ?"
+				},
+				{
+					"cam": [14.1, 1.25, 4.8],
+					"look": [16.1, 0.6, 4.3],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Không đâu con. Bà già rồi, còn ai sợ ai. Con ngồi xuống đây, đừng đứng nhìn bà như thế."
+				},
+				{
+					"cam": [14.1, 1.25, 4.8],
+					"look": [16.1, 0.6, 4.3],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Con đọc được thư của ông ấy rồi phải không? Bà nhìn con là biết. Lá thư ấy bà giấu trong hốc cây bao nhiêu năm."
+				},
+				{
+					"cam": [15.2, 0.8, 7.2],
+					"look": [17.8, 6.5, 3.6],
+					"t": 3.5,
+					"who": "ba_lua",
+					"text": "Ông đi hôm thứ ba sau ngày cưới của bọn bà. Chỉ kịp trồng cái cây này, và bảo: khi nào hoa gạo nở đỏ, anh sẽ về."
+				},
+				{
+					"cam": [12.6, 2.0, 7.9],
+					"look": [16.6, 1.15, 4.2],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Năm nào hoa cũng nở, đỏ rực cả đầu làng. Mà ông ấy thì không về."
+				},
+				{
+					"cam": [14.6, 1.35, 5.2],
+					"look": [16.1, 0.5, 4.3],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Bà lấy từ trong áo ra một tấm ảnh nhỏ, mép đã mòn. Hai người trẻ đứng cạnh nhau, cười rất tươi."
+				},
+				{
+					"cam": [14.1, 1.25, 4.8],
+					"look": [16.1, 0.6, 4.3],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Bà mặc chiếc áo cưới này ra ngồi đây mỗi đêm rằm. Bà sợ ông về mà không nhận ra bà."
+				},
+				{
+					"cam": [13.3, 1.3, 6.5],
+					"look": [16.1, 0.55, 4.3],
+					"t": 3.0,
+					"who": "player",
+					"text": "Bà ơi, cháu sẽ giúp bà tìm xem ông đang ở đâu."
+				},
+				{
+					"cam": [14.1, 1.25, 4.8],
+					"look": [16.1, 0.6, 4.3],
+					"t": 3.5,
+					"who": "ba_lua",
+					"text": "Con tốt quá. Thật ra bà đoán được rồi, chỉ là chưa ai cho bà biết chắc. Người ta bảo tên ông được khắc ở nhà bia đầu làng, mà bà chưa dám lại gần."
+				},
+				{
+					"cam": [13.3, 1.3, 6.5],
+					"look": [16.1, 0.55, 4.3],
+					"t": 3.0,
+					"who": "player",
+					"text": "Để cháu ra nhà bia tìm tên ông, rồi cháu ra đón bà đi cùng."
+				},
+				{
+					"cam": [14.1, 1.25, 4.8],
+					"look": [16.1, 0.6, 4.3],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Ừ... con dẫn bà đi. Bà không đi nổi một mình đâu."
+				},
+				{
+					"cam": [15.2, 0.8, 7.2],
+					"look": [17.8, 6.5, 3.6],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Gió thổi. Trên đầu, tán gạo xào xạc như ai đó thở dài rất khẽ."
+				}
+			]
+		},
+		"cs_hoa_gao": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [19.8, 1.8, 9.1],
+					"look": [24.6, 1.1, 11.5],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Bà đứng trước tấm bia, chiếc đèn dầu đặt xuống bậc đá. Nén hương nhỏ đã bén lửa."
+				},
+				{
+					"cam": [22.2, 1.35, 13.9],
+					"look": [24.8, 1.2, 11.9],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Anh Sáu ơi... em đợi anh lâu quá. Hôm nay em đến thăm anh đây."
+				},
+				{
+					"cam": [15.5, 2.3, 15.0],
+					"look": [21.0, 0.8, 9.0],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Khói hương bay lên, quyện vào ánh trăng. Bỗng gió nổi, và từ cây gạo đầu làng, những bông hoa đỏ rơi xuống, rơi xuống, phủ đầy bậc đá."
+				},
+				{
+					"cam": [22.0, 1.5, 13.1],
+					"look": [23.9, 1.3, 12.1],
+					"t": 3.0,
+					"who": "ba_lua",
+					"text": "Hoa gạo... Ông về rồi đấy, phải không?"
+				},
+				{
+					"cam": [21.2, 1.7, 9.9],
+					"look": [24.6, 1.4, 11.9],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Bà không khóc nữa. Lần đầu tiên, tôi thấy bà mỉm cười."
+				},
+				{
+					"cam": [15.0, 2.0, 14.0],
+					"look": [20.5, 0.7, 8.5],
+					"t": 4.0,
+					"who": "narrator",
+					"text": "Có những người đợi cả đời. Tôi học được chữ thủy chung dưới gốc cây ấy."
+				}
+			]
+		}
+	}
+}

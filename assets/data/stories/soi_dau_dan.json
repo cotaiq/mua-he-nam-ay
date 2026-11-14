@@ -1,0 +1,725 @@
+{
+	"version": 1,
+	"id": "soi_dau_dan",
+	"title": "Sói đầu đàn",
+	"chapter": 3,
+	"requires": {
+		"done_quests": [
+			"nm_4"
+		],
+		"stories_done": [
+			"cay_gao",
+			"dinh_thu"
+		]
+	},
+	"cast": {
+		"kiem_lam": {
+			"name": "Chú kiểm lâm",
+			"color": "#4f8a45"
+		},
+		"lam_tac": {
+			"name": "Người lạ ở trại",
+			"color": "#9a8a62"
+		}
+	},
+	"steps": [
+		{
+			"id": "ba_ke",
+			"kind": "bedtime",
+			"scene": "sb_ba_ke"
+		},
+		{
+			"id": "tieng_hu",
+			"kind": "quest",
+			"night_only": true,
+			"on_start": "d_hu",
+			"on_done": "d_dau_chan",
+			"quest": {
+				"title": "Tiếng hú trong đêm",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "go_to",
+						"target": "dau_chan",
+						"radius": 5,
+						"text": "Sau 19 giờ, ra chuồng gà cạnh tường rào phía tây trường xem có dấu chân lạ không"
+					}
+				]
+			},
+			"party": true,
+			"hint": "Tiếng hú đó nghe gần lắm. Sau bảy giờ tối, mình ra chuồng gà cạnh trường xem có dấu chân gì không nhé."
+		},
+		{
+			"id": "dieu_tra",
+			"kind": "quest",
+			"on_done": "d_thay_hang",
+			"quest": {
+				"title": "Lần theo dấu chân",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "kiem_lam",
+						"text": "Kể với chú kiểm lâm ở trạm kiểm lâm về dấu chân to như cái bát"
+					},
+					{
+						"type": "go_to",
+						"target": "trai_lam_tac",
+						"radius": 14,
+						"text": "Theo đường mòn sau sân bóng lên núi, rẽ lên đỉnh đồi phía đông, nơi có tiếng máy cưa"
+					},
+					{
+						"type": "go_to",
+						"target": "hang_soi_con",
+						"radius": 6,
+						"text": "Đi về phía tây của trại, nhìn xem dấu chân dẫn tới hang nào"
+					}
+				]
+			},
+			"hint": {
+				"ti": "Chú kiểm lâm ở trạm kiểm lâm phía sau trường ấy. Kể cho chú nghe dấu chân trước đã.",
+				"hoa": "Lên núi thì đi ban ngày cho an toàn nhé. Cứ theo đường mòn sau sân bóng."
+			}
+		},
+		{
+			"id": "doi_mat",
+			"kind": "quest",
+			"on_done": "cs_soi_che_con",
+			"quest": {
+				"title": "Trại lâm tặc",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "subdue",
+						"kind": "thief",
+						"tag": "lam_tac",
+						"n": 3,
+						"target": "trai_lam_tac",
+						"text": "Làm ba tên lâm tặc choáng váng rồi bấm E để trói, công an sẽ đến áp giải"
+					}
+				]
+			},
+			"hint": "Đánh cho chúng choáng rồi bấm E để trói lại nhé. Công an sẽ đến áp giải, mình không cần làm ai đau đâu."
+		},
+		{
+			"id": "hoa_giai",
+			"kind": "quest",
+			"party": true,
+			"on_done": "cs_hoa_giai",
+			"quest": {
+				"title": "Trồng lại rừng",
+				"marker": "exact",
+				"rewards": [],
+				"steps": [
+					{
+						"type": "talk",
+						"target": "kiem_lam_nui",
+						"text": "Gặp chú kiểm lâm trên đỉnh đồi bị chặt để nhận năm cây con"
+					},
+					{
+						"type": "talk",
+						"target": "o_cay_1",
+						"text": "Trồng cây con thứ nhất ở cọc cờ đỏ (E)"
+					},
+					{
+						"type": "talk",
+						"target": "o_cay_2",
+						"text": "Trồng cây con thứ hai (2/5)"
+					},
+					{
+						"type": "talk",
+						"target": "o_cay_3",
+						"text": "Trồng cây con thứ ba (3/5)"
+					},
+					{
+						"type": "talk",
+						"target": "o_cay_4",
+						"text": "Trồng cây con thứ tư (4/5)"
+					},
+					{
+						"type": "talk",
+						"target": "o_cay_5",
+						"text": "Trồng cây con cuối cùng (5/5)"
+					}
+				]
+			},
+			"rewards": [
+				{
+					"kind": "stamp",
+					"id": "",
+					"n": 1
+				},
+				{
+					"kind": "xp",
+					"id": "",
+					"n": 90
+				},
+				{
+					"kind": "xu",
+					"id": "",
+					"n": 50
+				}
+			],
+			"hint": {
+				"teo": "Mỗi cây trồng ở một cọc cờ đỏ. Trồng xong cọc này là sang cọc kế tiếp.",
+				"hoa": "Cây con còn non lắm, mình nhớ nhẹ tay. Mai sau nó lớn thành cả một cánh rừng."
+			}
+		}
+	],
+	"dialogues": {
+		"d_hu": [
+			{
+				"who": "narrator",
+				"text": "Đêm ấy tôi tỉnh dậy vì một tiếng hú kéo dài, từ phía núi vọng xuống. Nghe buồn và rất xa."
+			},
+			{
+				"who": "ba",
+				"text": "Con nghe rồi hả? Sói đầu đàn xuống làng đó. Đóng cửa cho kỹ, ngủ đi con."
+			},
+			{
+				"who": "ti",
+				"text": "{player} ơi, ra cửa sổ nè! Tớ nghe tiếng hú rồi, tớ mượn đèn pin của ba đây!"
+			},
+			{
+				"who": "hoa",
+				"text": "Mình sợ lắm... nhưng nghe tiếng hú như đang khóc ấy. Mình muốn xem thử."
+			},
+			{
+				"who": "player",
+				"text": "Ra chuồng gà cạnh trường xem. Nếu sói xuống thì phải có dấu chân."
+			}
+		],
+		"d_dau_chan": [
+			{
+				"who": "narrator",
+				"text": "Dưới ánh trăng, trên nền đất ẩm quanh chuồng gà in những dấu chân to bằng cái bát ăn cơm."
+			},
+			{
+				"who": "teo",
+				"text": "Dấu chân sói! To ghê chưa!"
+			},
+			{
+				"who": "hoa",
+				"text": "Nhưng nhìn kìa, gà vẫn ngủ yên trong chuồng. Then cài còn nguyên."
+			},
+			{
+				"who": "ti",
+				"text": "Lạ ghê. Sói đến mà không bắt gà?"
+			},
+			{
+				"who": "player",
+				"text": "Dấu chân từ núi xuống rồi lại quay lên núi. Nó đến xem, hình như đang tìm một thứ gì."
+			},
+			{
+				"who": "hoa",
+				"text": "Mai mình hỏi chú kiểm lâm đi. Chú hiểu rừng nhất."
+			},
+			{
+				"who": "narrator",
+				"text": "Nằm nghe tiếng hú xa dần, tôi thấy trong tiếng hú ấy không có giận dữ, chỉ có nỗi buồn."
+			}
+		],
+		"d_kiem_lam": [
+			{
+				"who": "player",
+				"text": "Chú ơi, đêm qua cháu thấy dấu chân to bằng cái bát ở chuồng gà. Có phải sói đầu đàn không ạ?"
+			},
+			{
+				"who": "kiem_lam",
+				"text": "Chắc là nó đó cháu. Nhưng nó không phải kẻ bắt gà đâu. Sói đầu đàn thuộc nhà rừng, nó chỉ tìm chỗ yên ổn để nuôi con."
+			},
+			{
+				"who": "kiem_lam",
+				"text": "Mấy tuần nay chú đi tuần thấy sườn núi phía trong có tiếng máy cưa. Rừng bị chặt thì thú mất chỗ ở, đem con xuống gần làng là chuyện thường."
+			},
+			{
+				"who": "kiem_lam",
+				"text": "Cháu theo đường mòn sau sân bóng, thấy đồi trọc bên phải thì leo lên nhìn quanh. Chỉ xem thôi nhé, thấy gì lạ về kể chú."
+			}
+		],
+		"d_thay_hang": [
+			{
+				"who": "narrator",
+				"text": "Trên đỉnh đồi, những gốc cây mới cưa còn ứa nhựa, mùi dầu máy khét lẹt. Cả một sườn đồi trơ trọi."
+			},
+			{
+				"who": "player",
+				"text": "Chặt nhiều quá... Rừng nhà ai mà bị chặt thế này?"
+			},
+			{
+				"who": "narrator",
+				"text": "Ở rìa đồi phía tây, trong hốc đá lót đầy lá khô, ba cục lông xám tròn vo đang rúc vào nhau ngủ."
+			},
+			{
+				"who": "player",
+				"text": "Sói con! Ba con... Đây là nhà của chúng."
+			},
+			{
+				"who": "narrator",
+				"text": "Tôi nhớ dấu chân to như cái bát ở chuồng gà. Con sói lớn ấy không đi bắt gà, nó đi tìm một nơi yên ổn hơn cho con."
+			},
+			{
+				"who": "lam_tac",
+				"text": "Nhanh tay lên! Trước khi trời tối phải hạ nốt mấy cây gỗ tốt ở trong kia!"
+			},
+			{
+				"who": "player",
+				"text": "Không thể để họ chặt thêm. Mình phải ngăn họ lại, nhưng bằng cách nhẹ nhàng thôi."
+			}
+		],
+		"d_nhan_cay": [
+			{
+				"who": "kiem_lam",
+				"text": "Cháu đến rồi đấy. Công an đã áp giải mấy người kia đi, chú cũng đã báo xong lên trên."
+			},
+			{
+				"who": "kiem_lam",
+				"text": "Đây là năm cây con, chú mang từ vườn ươm lên. Cháu trồng ở năm cọc cờ đỏ kia nhé, mỗi cây một cọc."
+			},
+			{
+				"who": "kiem_lam",
+				"text": "Đào một cái hố nhỏ, đặt cây vào, vun đất và tưới một chút nước. Nhẹ tay thôi, cây non như em bé đấy."
+			}
+		],
+		"d_trong_1": [
+			{
+				"who": "hoa",
+				"text": "Cây đầu tiên! Nó bé xíu, mà thẳng tắp."
+			}
+		],
+		"d_trong_2": [
+			{
+				"who": "teo",
+				"text": "Tớ chưa bao giờ trồng cây. Sao thấy vui thế nhỉ?"
+			}
+		],
+		"d_trong_3": [
+			{
+				"who": "ti",
+				"text": "Đất ở đây thơm mùi nhựa mới. Sói con mà thấy chắc thích lắm."
+			}
+		],
+		"d_trong_4": [
+			{
+				"who": "kiem_lam",
+				"text": "Cháu vun đất khéo lắm. Cây này mà sống, mười năm nữa sẽ có bóng mát."
+			}
+		],
+		"d_trong_5": [
+			{
+				"who": "player",
+				"text": "Xong rồi! Năm cây con đứng thành hàng."
+			}
+		],
+		"lam_tac_nghi": [
+			{
+				"who": "lam_tac",
+				"text": "Đừng lại gần! Đi chỗ khác chơi, đây là việc của người lớn!"
+			}
+		],
+		"soi_con": [
+			{
+				"who": "narrator",
+				"text": "Ba chú sói con lông tơ xám, mắt còn ngơ ngác, cuộn tròn trong ổ lá khô. Một con khẽ ngáp."
+			}
+		],
+		"nhac_cay": [
+			{
+				"who": "kiem_lam",
+				"text": "Cháu cứ trồng lần lượt từng cọc cờ đỏ nhé. Chú giữ nước ở đây cho."
+			}
+		],
+		"cay_non": [
+			{
+				"who": "kiem_lam",
+				"text": "Chưa tới cây này đâu cháu. Cứ trồng theo thứ tự cọc cờ đỏ nhé."
+			}
+		]
+	},
+	"scenes": {
+		"sb_ba_ke": {
+			"type": "storybook",
+			"pages": [
+				{
+					"art": {
+						"bg": "dusk",
+						"shapes": [
+							[
+								"mountain",
+								0.6,
+								0.62,
+								1.4
+							],
+							[
+								"tree",
+								0.15,
+								0.86,
+								1.0
+							],
+							[
+								"house",
+								0.84,
+								0.84,
+								0.9
+							]
+						]
+					},
+					"text": "Bà kể: ngày xưa, trên núi cao sau làng có một con sói to bằng con nghé, lông xám như tro bếp. Người làng gọi nó là sói đầu đàn, sói thành tinh."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"moon",
+								0.75,
+								0.2,
+								1.1
+							],
+							[
+								"mountain",
+								0.35,
+								0.7,
+								1.3
+							],
+							[
+								"wolf",
+								0.62,
+								0.88,
+								1.2
+							]
+						]
+					},
+					"text": "Đêm nào gió lạnh, nó lại xuống núi, đứng ngoài bờ rào mà hú một tiếng dài. Cả làng nín thở, ai cũng bảo hôm sau thế nào cũng mất gà."
+				},
+				{
+					"art": {
+						"bg": "night",
+						"shapes": [
+							[
+								"house",
+								0.25,
+								0.82,
+								1.1
+							],
+							[
+								"star",
+								0.7,
+								0.15,
+								0.9
+							],
+							[
+								"wolf",
+								0.75,
+								0.88,
+								1.0
+							],
+							[
+								"figure_child",
+								0.5,
+								0.88,
+								0.8
+							]
+						]
+					},
+					"text": "Bà bảo, ai gặp nó thì đừng chạy. Sói ngửi thấy mùi sợ từ xa lắm. Người già còn dặn nhau: dấu chân nó to bằng cái bát ăn cơm."
+				},
+				{
+					"art": {
+						"bg": "dawn",
+						"shapes": [
+							[
+								"mountain",
+								0.5,
+								0.66,
+								1.4
+							],
+							[
+								"tree",
+								0.2,
+								0.86,
+								1.1
+							],
+							[
+								"tree",
+								0.85,
+								0.86,
+								0.9
+							]
+						]
+					},
+					"text": "Bà cười: nhưng bà chưa thấy nhà nào mất gà vì nó bao giờ. Cái gì người ta sợ mà chưa nhìn tận mắt thì đừng vội tin. Thôi, ngủ đi con."
+				}
+			],
+			"narrator_end": "Mãi sau này tôi mới hiểu, có những nỗi sợ chỉ là chuyện chưa ai chịu đi hỏi cho ra."
+		},
+		"cs_soi_che_con": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [
+						23.0,
+						36.6,
+						-212.0
+					],
+					"look": [
+						31.0,
+						33.0,
+						-225.5
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Khi người cuối cùng được áp giải đi, thung lũng bỗng im lặng lạ thường. Chỉ còn gió qua những gốc cây cụt."
+				},
+				{
+					"cam": [
+						35.0,
+						35.6,
+						-223.5
+					],
+					"look": [
+						26.0,
+						33.5,
+						-221.5
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Rồi tôi thấy nó. Con sói đầu đàn đứng chắn trước hang, lông xám như tro bếp, cao gần bằng vai tôi."
+				},
+				{
+					"cam": [
+						31.0,
+						34.6,
+						-221.5
+					],
+					"look": [
+						26.0,
+						33.5,
+						-221.5
+					],
+					"t": 3.0,
+					"who": "player",
+					"text": "Cháu không làm hại nhà bác đâu. Những người phá rừng đi hết rồi."
+				},
+				{
+					"cam": [
+						29.4,
+						34.2,
+						-221.3
+					],
+					"look": [
+						26.0,
+						33.9,
+						-221.5
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Nó nhìn tôi rất lâu. Trong mắt nó không có giận dữ, chỉ có nỗi mệt của người mẹ giữ con."
+				},
+				{
+					"cam": [
+						26.5,
+						34.0,
+						-226.0
+					],
+					"look": [
+						22.5,
+						33.0,
+						-222.0
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Sau lưng nó, ba cái đầu tròn xoe thò ra, tò mò nhìn tôi."
+				},
+				{
+					"cam": [
+						30.0,
+						34.8,
+						-218.0
+					],
+					"look": [
+						26.0,
+						33.6,
+						-221.5
+					],
+					"t": 3.0,
+					"who": "narrator",
+					"text": "Rồi nó hạ đầu, ngồi xuống, đuôi khẽ quét trên đất. Nó đã hiểu."
+				},
+				{
+					"cam": [
+						31.0,
+						35.0,
+						-227.0
+					],
+					"look": [
+						27.0,
+						34.0,
+						-222.0
+					],
+					"t": 3.0,
+					"who": "kiem_lam",
+					"text": "Chú đến rồi đây. Cháu làm tốt lắm, cả cánh rừng này cảm ơn cháu."
+				},
+				{
+					"cam": [
+						31.0,
+						35.0,
+						-227.0
+					],
+					"look": [
+						27.0,
+						34.0,
+						-222.0
+					],
+					"t": 3.5,
+					"who": "kiem_lam",
+					"text": "Còn một việc nữa. Chỗ rừng bị chặt cần cây mới. Cháu rủ các bạn lên đây, chú mang cây con đến, mình trồng lại cùng nhau."
+				}
+			]
+		},
+		"cs_hoa_giai": {
+			"type": "cutscene",
+			"shots": [
+				{
+					"cam": [
+						36.5,
+						36.4,
+						-226.0
+					],
+					"look": [
+						29.5,
+						33.0,
+						-217.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Chiều ấy, năm cây con đứng thành hàng trên nền đất còn thơm mùi nhựa mới."
+				},
+				{
+					"cam": [
+						33.0,
+						35.0,
+						-223.0
+					],
+					"look": [
+						27.5,
+						33.4,
+						-217.0
+					],
+					"t": 3.0,
+					"who": "teo",
+					"text": "Bây giờ tớ hiểu vì sao chú kiểm lâm cứ cười mãi. Trồng cây vui thật!"
+				},
+				{
+					"cam": [
+						27.5,
+						34.6,
+						-222.5
+					],
+					"look": [
+						25.5,
+						33.0,
+						-218.0
+					],
+					"t": 3.0,
+					"who": "hoa",
+					"text": "Vì mình biết nó sẽ lớn, lớn hơn cả mình nữa."
+				},
+				{
+					"cam": [
+						33.0,
+						36.2,
+						-219.0
+					],
+					"look": [
+						21.5,
+						31.2,
+						-213.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Trên sườn đồi phía tây, nó đứng đó tự lúc nào. Con sói đầu đàn, lông xám ánh lên dưới nắng chiều."
+				},
+				{
+					"cam": [
+						28.0,
+						34.6,
+						-219.5
+					],
+					"look": [
+						21.5,
+						31.2,
+						-213.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Nó ngửa cổ hú một tiếng dài. Không còn buồn nữa. Tiếng hú ấy nghe như một lời chào."
+				},
+				{
+					"cam": [
+						27.0,
+						34.5,
+						-222.0
+					],
+					"look": [
+						30.0,
+						33.7,
+						-216.0
+					],
+					"t": 3.0,
+					"who": "ti",
+					"text": "Nó chào mình kìa! Nó chào tụi mình đó!"
+				},
+				{
+					"cam": [
+						33.0,
+						35.2,
+						-223.0
+					],
+					"look": [
+						29.0,
+						34.4,
+						-219.3
+					],
+					"t": 3.5,
+					"who": "kiem_lam",
+					"text": "Đó là lời cảm ơn của rừng. Sói đầu đàn sẽ không xuống làng nữa, nó biết trên kia đã có người giữ nhà cho nó."
+				},
+				{
+					"cam": [
+						30.0,
+						36.0,
+						-210.0
+					],
+					"look": [
+						15.0,
+						29.5,
+						-216.0
+					],
+					"t": 3.5,
+					"who": "narrator",
+					"text": "Rồi nó quay đi, ba chú sói con lẽo đẽo theo sau, khuất dần vào màu xanh của núi."
+				},
+				{
+					"cam": [
+						38.0,
+						37.0,
+						-214.0
+					],
+					"look": [
+						29.0,
+						33.0,
+						-217.0
+					],
+					"t": 4.0,
+					"who": "narrator",
+					"text": "Mãi về sau, mỗi lần gió qua rừng, tôi lại nhớ tiếng hú ngày ấy và biết rằng con người với núi rừng vốn chung một nhà."
+				}
+			]
+		}
+	}
+}
