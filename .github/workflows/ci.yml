@@ -163,10 +163,10 @@ jobs:
           echo "exit=$?" >> import.log
           tail -5 import.log
 
-      # Measured 2026-11-14 on the dev box: 4 shards flaked in 2 of 3 runs on
-      # test_enemy_mind::test_cost_of_a_busy_tick (25 ms budget, 28-36 ms under
-      # CPU contention); 2 shards and serial both ran 1114/0. On a 2-core
-      # runner, 2 is the honest number until that budget is relaxed.
+      # Measured 2026-11-14 on the dev box: 20.5-29.8 ms idle, 28-36 ms under
+      # CPU contention, so 4 shards flaked in 3 of 4 runs on a 25 ms budget.
+      # Budget raised to 50 ms (commit "test: raise busy-tick budget"), which
+      # leaves 14-30 ms of headroom on a 2-core runner. 2 shards kept.
       - name: Unit tests (2 shards)
         timeout-minutes: 9
         run: |

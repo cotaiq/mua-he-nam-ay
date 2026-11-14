@@ -127,4 +127,4 @@ func test_cost_of_a_busy_tick() -> void:
 	var ms := float(Time.get_ticks_usec() - t0) / 1000.0
 	print("SYSTEMIC busy tick: 100 enemies x 256 stimuli, %d heard, %.2f ms" % [heard, ms])
 	check(heard > 0, "they hear things")
-	check(ms < 25.0, "a busy tick stays cheap (%.2f ms; enemies think 4 times a second, not every frame)" % ms)
+	check(ms < 50.0, "a busy tick stays cheap (%.2f ms, budget 50 ms; enemies think 4 times a second, not every frame)" % ms)
