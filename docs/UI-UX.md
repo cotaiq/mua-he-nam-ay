@@ -86,7 +86,7 @@ Ngưỡng chạm tối thiểu phổ quát là **44 dp** (Apple HIG) / **48 dp**
 - Thanh đáy: cao 43.6 → **64 px**, nút 56 px, nhấc lên khỏi vùng gesture.
 - Chữ HUD **không** phóng: 14 px → 7 dp là không đọc được, nhưng phóng chữ làm vỡ bố cục; thay vào đó thông tin quan trọng chuyển sang dạng **biểu tượng + số to** (16–20 px) khi ở touch mode.
 
-Đây là thay đổi UI thuần, không đụng gameplay, nhưng **cần @Architect xác nhận** vì nó chạm `MapPanel` + `CombatHUD` + `GameHUD` (3 file) — nằm ngoài câu "chỉ thêm nút mở Album/Căn cứ" trong PRD §5.7. Tôi để ở §12 câu hỏi Q-UI-1.
+Đây là thay đổi UI thuần, không đụng gameplay, chạm `MapPanel` + `CombatHUD` + `GameHUD` + `HudRadialLayout` (**4 file**) — nằm ngoài câu "chỉ thêm nút mở Album/Căn cứ" trong PRD §5.7; @Architect đã xác nhận, việc này thành **W1.8 + AC-03B.5** trong PRD v2.3.
 
 ### 1.3 Hai thế giới màu (đã có, không tạo mới)
 
@@ -760,7 +760,7 @@ Repo đã có bộ capture: `tools/CapturePuzzles.gd`, `tools/CaptureSecretCave.
 ### 12.2 Năm câu cần chốt (mỗi câu có mặc định — "OK" là nhận cả năm)
 
 **Q-UI-1 — Sửa kích thước chạm có nằm trong phạm vi R1 không?**
-Mặc định: **có**, nhưng chỉ 3 file (`GameHUD`, `CombatHUD`, `MapPanel`) và **không** đổi `project.godot`. Lý do: PRD hứa "APK ≤ 1,0 GB, mobile là cổng QC" — mà mobile hiện không bấm nổi. Nếu để R3 thì R1–R2 không kiểm được trên máy thật.
+Mặc định: **có**, nhưng chỉ 4 file (`GameHUD`, `CombatHUD`, `MapPanel`, `HudRadialLayout`) và **không** đổi `project.godot`. Lý do: PRD hứa "APK ≤ 1,0 GB, mobile là cổng QC" — mà mobile hiện không bấm nổi. Nếu để R3 thì R1–R2 không kiểm được trên máy thật.
 
 **Q-UI-2 — Có thêm nút Nhảy + nút E trên chạm không?**
 Mặc định: **có**, cả hai 88 px, chỉ hiện ở touch. Không có 2 nút này thì 4/13 mini-game, hang, và mọi tương tác **không chơi được trên điện thoại**.

@@ -591,6 +591,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-16.1** `[T]` `SaveGame.VERSION` = 6; v4 → v6 và v5 → v6 đều migrate đúng.
 **AC-16.2** `[T]` Round-trip v6; save v6 thiếu khoá `base`/`crafts` → bù mặc định, không crash.
 **AC-16.3** `[G]` Người chơi cũ mở game sau cập nhật: cấp, xu, vật phẩm, album, nhiệm vụ nguyên vẹn.
+**AC-16.5** `[T]` Round-trip v7; save v6 thiếu khoá `vehicles`/`festival`/`stamps` → bù mặc định, không crash; `.bak` trước khi ghi.
 
 ### Phase D — Hang tầng 2–3 + 9 mini-game
 
