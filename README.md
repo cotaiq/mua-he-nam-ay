@@ -100,12 +100,39 @@ Giao diện cảm ứng (cần điều khiển ảo) cũng được hỗ trợ.
 ```bash
 git clone https://github.com/1bilstar/mua-he-nam-ay.git
 cd mua-he-nam-ay
+pwsh tools/fetch_assets.ps1   # tải asset ~1,59 GB, xem mục "Tải asset"
 godot --path . 
 ```
 
 Hoặc mở thư mục bằng Godot Editor rồi bấm chạy (`Main.tscn`). Lần đầu Godot sẽ nhập lại tài nguyên nên mất vài phút.
 
 Chất lượng đồ họa đổi trong menu Cài đặt (Thấp, Trung bình, Cao, Siêu thực).
+
+## Tải asset
+
+Repo code **không** chứa asset (~2 GB mô hình, kết cấu, âm thanh). Asset nằm ở repo riêng trên GitLab, đóng gói thành bundle + manifest (không dùng Git LFS):
+
+- Repo asset: <https://git.thuongh.xyz/thuong.truong/mua-he-nam-ay-assets>, tag `assets-v1` (bất biến)
+- Script tải: `tools/fetch_assets.ps1`
+
+```powershell
+# Windows PowerShell 5.1+, đứng ở thư mục repo
+pwsh tools/fetch_assets.ps1              # đủ 3 pack: base, world, audio
+pwsh tools/fetch_assets.ps1 -Packs base  # chỉ phần tối thiểu để boot
+pwsh tools/fetch_assets.ps1 -Force       # tải và giải nén lại dù đã có
+```
+
+Lần đầu tải 1,59 GB (22 phần, mỗi phần dưới 100 MB), kiểm SHA-256 từng phần và của cả pack rồi mới giải nén vào `assets/`. Chạy lại lần hai không tải byte nào: script in `checksum OK` và thoát. Dấu `.asset-version` trong `assets/` chỉ được ghi **sau** khi pack đã giải nén và kiểm xong, nên lần chạy hỏng giữa chừng sẽ tải tiếp chứ không để lại asset nửa vời.
+
+Script cần quyền đọc repo asset (project private). Chọn một trong ba cách:
+
+| Cách | Lệnh |
+|---|---|
+| Biến môi trường | `$env:GITLAB_TOKEN = 'glpat-...'` (scope `read_api`) |
+| glab đã đăng nhập | `glab auth login --hostname git.thuongh.xyz` |
+| Credential git đã lưu | `git config --global credential.helper store` rồi clone repo asset một lần |
+
+Nếu cả ba đều không có, script dừng với `FAIL` và in URL để kiểm tra.
 
 ## Kiểm thử
 
