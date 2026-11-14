@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
-| **Tài liệu** | TECH-PLAN v1.3 (kiến trúc tổng, phủ R1–R3) |
+| **Tài liệu** | TECH-PLAN v1.4 (kiến trúc tổng, phủ R1–R3) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @Architect (Principal Solution Architect) |
-| **Trạng thái** | **Spec đã khép — PRD v2.4.** R1 bước 1–3 đã gộp `main` (`1d842ab`); tài liệu này chỉ chốt kiến trúc, không chứa code |
-| **Nguồn** | `docs/PRD.md` v2.4, `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14 |
+| **Trạng thái** | **Spec đã khép — PRD v2.6.** R1 bước 1–3 đã gộp `main` (`1d842ab`); tài liệu này chỉ chốt kiến trúc, không chứa code |
+| **Nguồn** | `docs/PRD.md` v2.6, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14 |
 | **Phạm vi** | A (đóng gói/ổn định), B (album/nhật ký), C (căn cứ), D (hang 2–3 + 9 mini-game), E (phương tiện), F (lễ hội/tổng kết) |
 
 > **Quan hệ với `TECH-DESIGN.md`:** TECH-DESIGN.md (848 dòng) là bản chi tiết của **A + B** — CI, tách `SceneRebuilder`, `album.json`, save v5, asset pack. Tài liệu này là bản **tổng A→F**: nó **kế thừa** TECH-DESIGN cho A/B và **bổ sung** C/D/E/F, đồng thời **sửa 3 điểm** ở TECH-DESIGN/PRD mà lần đo hôm nay cho thấy chưa đúng (§2). Khi hai tài liệu mâu thuẫn: **TECH-PLAN thắng** cho phần kiến trúc, PRD thắng cho phần phạm vi/AC.
@@ -493,8 +493,9 @@ Tất cả nằm trong `CoreState.data` (JSON), ghi **chỉ** qua handler. Cột
 | Đường dẫn | Kiểu | Mặc định | Ghi bởi | Version | Ghi chú |
 |---|---|---|---|---|---|
 | `profile/album/ca/<id>` | `{day:int, place:String}` | không có = chưa gặp | `album_see` | v5 | 5 nhóm: `ca`, `hoa`, `con_trung`, `vat_pham_hang`, `tem` |
-| `profile/album/.../<id>` | như trên | | `album_see` | v5 | id phải có trong `album.json` |
-| `profile/diary` | `Array[{day:int, key:String, args:Dictionary}]` | `[]` | `diary_write` | v5 | tối đa 30, cắt đầu |
+| `profile/album/.../<id>` | như trên | | `album_see` (4 nhóm hook) · `album_tem_sync` (riêng `tem`) | v5 | id phải có trong `album.json`; `tem` = đúng 8 id `AlbumRules.STAMPS` (v2.6) |
+| `profile/diary` | `Array[{day:int, key:String, args:Dictionary}]` | `[]` | `diary_write` (rollover 6:00) | v5 | **đúng 30** dòng, cắt đầu |
+| `profile/diary_day` | `{day:int, key:String, args:Dictionary}` | không có = hôm nay chưa có sự kiện | `diary_note` (ghi/merge) · `diary_write` (xoá sau khi chốt) | v5 | bộ đệm trong ngày để AC-08.1 chọn đúng **1** dòng; mảng 30 dòng không giữ được |
 | `profile/base` | `{level:int, built_day:int}` | `{level:0, built_day:-1}` | `base_upgrade` | v6 | `level` 0..5; 0 = chưa có |
 | `profile/base/display` | `{kind:String, id:String}` | `{}` | `base_display` | v6 | phải là mục **đã gặp** trong album |
 | `profile/base/bed_day` | `int` | `-1` | `base_rest` | v6 | trần 1 lần/ngày |
@@ -514,10 +515,12 @@ Tất cả nằm trong `CoreState.data` (JSON), ghi **chỉ** qua handler. Cột
 const WRITABLE := [
   "quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/",
   "profile/flags/", "profile/mailbox/", "world/",
-  "profile/album/", "profile/diary", "profile/base/", "profile/crafts/",
+  "profile/album/", "profile/diary", "profile/diary_day", "profile/base/", "profile/crafts/",
   "profile/vehicles/", "profile/gates", "profile/titles", "profile/season_summary/",
 ]
 ```
+
+> **v2.6:** `profile/album/` và `profile/diary` **đã có sẵn** trong danh sách này từ trước; chỉ thiếu `profile/diary_day`. (Đặc tả R1 §0.1 ghi "chưa có `profile/album/`" là **sai** — xem verdict của @Architect.)
 
 **Vì sao `season/claimed/shop_<id>` tái dùng thay vì `profile/stamps_bought`:** `season/claimed` đã được reset đúng lúc chuyển mùa bởi `SeasonRules`, và `claimed` là nơi duy nhất đã có luật "mua rồi không mua lại". Tạo bộ đếm mới = hai nguồn sự thật cho cùng một câu hỏi.
 
@@ -531,8 +534,10 @@ Quy ước chung (đã có trong `CONTRACTS.md`): handler **thuần**, trả `{o
 
 | Action | Params | Thành công | Lỗi | Events | Ghi chú |
 |---|---|---|---|---|---|
-| `album_see` | `{kind, id, place?}` | `{ok:true, is_new:bool, completion:{seen,total}}` | `bad_kind`, `bad_id` | `put profile/album/<kind>/<id>` (chỉ lần đầu), `toast` | lần 2: `is_new:false`, **không** event |
-| `diary_write` | `{key, args?}` | `{ok:true, added:bool}` | `bad_key` | `put profile/diary` | 1 dòng/ngày; gọi 2 lần cùng ngày → `added:false` |
+| `album_see` | `{kind, id, place?}` | `{ok:true, is_new:bool, completion:{seen,total}}` | `bad_kind`, `bad_id` | `put profile/album/<kind>/<id>` (chỉ lần đầu), `toast` | `kind` ∈ 4 nhóm hook (`ca/hoa/con_trung/vat_pham_hang`); `kind == "tem"` → `bad_kind` (chỉ `album_tem_sync` ghi tem). Lần 2: `is_new:false`, **không** event |
+| `album_tem_sync` | `{}` | `{ok:true, granted:[String]}` | — | `put profile/album/tem/<id>` + `toast` mỗi id mới | **v2.6:** idempotent; gọi khi `AlbumPanel.open()` và mỗi `new_day`; **đọc state đã có** để suy ra 7 tem (không nhận params, không tin client) |
+| `diary_note` | `{key, args}` | `{ok:true, stored:bool, key:String}` | `bad_key`, `bad_args` | `put profile/diary_day` | **v2.6:** ghi/merge **bộ đệm trong ngày** theo `priority` + `merge` của `diary.json`; `stored:false` khi sự kiện thua priority. **Không** ghi `profile/diary` |
+| `diary_write` | `{}` | `{ok:true, added:bool, day:int}` | — | `put profile/diary`, xoá `profile/diary_day` | **v2.6:** rollover 6:00, **không** nhận `key/args` (chữ ký cũ sai — nó là "ghi thẳng", trái AC-08.1). Chỉ chốt ngày của `diary_day`; ngày trống → `added:false`; gọi 2 lần cùng ngày → lần 2 `added:false` |
 | `base_upgrade` | `{}` | `{ok:true, level:int, cost:{xu, materials}}` | `max_level`, `cannot_afford`, `locked` | `put profile/base`, `spend` xu + vật liệu | atomic: thiếu 1 vật liệu → không trừ gì |
 | `base_craft` | `{id}` | `{ok:true, id, n:int}` | `bad_recipe`, `cannot_afford`, `no_workshop` | `spend` nguyên liệu, `add` vật phẩm | `no_workshop` khi `base.level < 2` |
 | `base_display` | `{kind?, id?}` | `{ok:true}` | `bad_id`, `not_seen`, `no_shelf` | `put profile/base/display` | `not_seen` nếu album không có |
@@ -550,6 +555,18 @@ Quy ước chung (đã có trong `CONTRACTS.md`): handler **thuần**, trả `{o
 1. **Không action nào nhận `level`, `opened`, `price`, `score` từ params để ghi thẳng.** `festival_score` là ví dụ xấu nhất nếu làm ẩu: client gửi `score: 999999`. Phải clamp theo luật trong data + trần ngày.
 2. **Mọi action trả lỗi phải có test**, không chỉ happy path (xem §9).
 3. **Action mới phải được đăng ký ở đúng nơi sở hữu** (`BaseActions.register(service)` gọi từ `CoreWiring`), không nhét vào `SceneRebuilder`.
+
+### 7.1 Ba điểm treo của đặc tả Album/Nhật ký — chốt (v2.6)
+
+Nguồn: `docs/R1-ALBUM-DIARY-SPEC.md` §0.1. Mỗi điểm ghi kèm phương án **đã loại**, để lần sau không mở lại.
+
+| # | Điểm | Chốt | Phương án đã loại (và vì sao) |
+|---|---|---|---|
+| **D-ALB-1** | Tab Tem: "6 tem mùa" hay "8 tem cột mốc" trong R1 | **8 tem cột mốc.** 1 mục mở sẵn (`tem_khai_so`) + 7 mục dẫn xuất (`album_tem_sync`) → **8/8 mở được trong R1**. Tem mùa **dời R3** cùng `season_close`, không bỏ: khi R3 xong tab Tem = 14 mục, vẫn đạt ≥ 8 | (a) *Giữ 6 tem mùa*: chỉ 1 mục mở được (mùa đang chơi), 5 mục chết tới ~175 ngày → vi phạm "không mục chết" và A7; (b) *6 tem mùa + 2*: vẫn 5 mục chết, chỉ đủ số mà không đủ đường mở |
+| **D-ALB-2** | AC-06.4: luật id cho tab Tem | **Tách 2 nhóm.** 4 tab vật phẩm: id ∈ `Items` ∪ `materials` ∪ `pages` ∪ loot. Tab `tem`: `tem_` + đúng 8 id `AlbumRules.STAMPS`. Cả hai nhóm vẫn đi qua `DataStore.problems()` | (a) *Giữ câu cũ cho mọi id*: tab Tem **không thể pass** (tem không nằm trong items/materials) → buộc SWE phải nhét tem giả vào `Items.DATA`, tạo dữ liệu rác; (b) *Miễn kiểm id cho tem*: mất cổng chống id rác/typo, đúng thứ AC-06.4 sinh ra để chặn |
+| **D-ALB-3** | Tên + chữ ký 2 action mới, path bộ đệm | `album_see` (4 nhóm, **từ chối** `kind=tem`), `album_tem_sync {}` → `{granted}`, `diary_note {key,args}` → `{stored}`, `diary_write {}` → rollover; path `profile/diary_day`. `WRITABLE` thêm đúng 1 mục `profile/diary_day` | (a) *Giữ `diary_write {key,args}` như cũ*: handler vừa ghi lịch sử vừa nhận từng sự kiện → không chọn được "1 dòng/ngày" (AC-08.1) mà không tự merge trong handler, và mất chỗ chứa sự kiện thua priority; (b) *Nhét bộ đệm vào `profile/diary` như dòng tạm*: lịch sử và "hôm nay" lẫn nhau, `keep:30` đếm cả dòng chưa chốt, save/migration phải lọc — hai nguồn sự thật cho một câu hỏi; (c) *Cho `album_see` nhận `kind=tem`*: mở đường cho hook ghi tem sai mốc, trong khi tem chỉ được **suy ra** từ state |
+
+> Hệ quả cho review PR: bất kỳ PR nào thêm `kind=tem` vào `album_see`, hoặc để `diary_write` nhận `key/args`, đều bị trả lại — không phải "linh hoạt", mà là mở lại 2 quyết định trên.
 
 ---
 
@@ -569,10 +586,10 @@ Quy ước chung (đã có trong `CONTRACTS.md`): handler **thuần**, trả `{o
 | 8 | Tách S2 assembly | `world/SceneAssembly.gd` | 7 | như trên |
 | 9 | Tách S3 interaction + S4 wiring | `ui/`, `core/` | 8 | như trên |
 | 10 | Sửa doc drift D3–D6 | `README.md`, plan6 | — | AC-05.2→05.5 |
-| 11 | Album: data + `AlbumRules` + `AlbumActions` | `assets/data/album.json`, `core/` | 2 | AC-06.4/06.5, AC-07.5 |
+| 11 | Album: data 40 mục + `AlbumRules` (17 event, `STAMPS` 8) + `AlbumActions` (`album_see`, `album_tem_sync`) | `assets/data/album.json`, `core/` | 2 | AC-06.2/06.4/06.5, AC-07.5 |
 | 12 | Album UI 6 tab (bàn giao @UI-Designer) | `ui/AlbumPanel.gd` | 11 | AC-06.1→06.3, 06.6 |
-| 13 | Hook 5 nguồn | câu cá, hoa, côn trùng, hòm, tem | 11 | AC-07.1→07.4 |
-| 14 | Nhật ký | `diary_write` + data mẫu câu | 11 | AC-08.1→08.5 |
+| 13 | Hook 5 nguồn qua **một cửa** `AlbumHooks.note()`; tem dẫn xuất | câu cá, hoa, côn trùng, hòm, `AlbumActions` | 11 | AC-07.1→07.4 |
+| 14 | Nhật ký: `diary.json` 9 mẫu + `diary_note`/`profile/diary_day`/`diary_write` | `core/`, `assets/data/diary.json` | 11 | AC-08.1→08.5 |
 | 15 | Save v5 + migration | `SaveGame.gd` | 11,14 | AC-09.1→09.4 |
 | 16 | Golden path domain | `tools/verify/CheckGoldenPath.gd` | 3 | AC-04.4, Phụ lục A |
 | 17 | **W1.8 HUD chạm** (bàn giao @UI-Designer) | **4 file**: `GameHUD.gd`, `CombatHUD.gd`, `ui/MapPanel.gd`, `HudRadialLayout.gd` | 3 | nút ≥ 88 px logic (= 44 dp); có nút Nhảy + `E`; vòng chiêu 15 đĩa **giữ** trên touch, bàn phím ẩn (AC-03B.3 sửa 14/11/2026) |
@@ -581,6 +598,15 @@ Quy ước chung (đã có trong `CONTRACTS.md`): handler **thuần**, trả `{o
 
 **Điểm không thể đảo ngược của R1:** bước 4 (asset rời repo). Làm sai thứ tự (tối ưu trước khi có census, hoặc tách file trước khi có CI) sẽ mất nhiều thời gian hơn.
 **Việc có thể cắt nếu căng:** W2.9 (chụp ảnh) — Should, cắt sang R2 không ảnh hưởng AC Must.
+
+**Hoãn khỏi R1 (chốt 14/11/2026, theo đặc tả Album/Nhật ký):**
+
+| Việc | Dời tới | Vì sao an toàn |
+|---|---|---|
+| 6 **tem mùa** (tab Tem 8 → 14) | **R3**, cùng `season_close` + chợ tem | R1 chỉ mở được 1/6 (mùa đang chơi) → 5 mục chết. Khi R3 xong mới có mốc chốt mùa để cấp tem |
+| Ảnh 160×120 cho 40 mục album (`tools/CaptureAlbum.gd`) | **R2** (cùng W2.9 chụp ảnh) | `art: ""` → UI vẽ khung giấy + tên; **không** chặn AC-06.3 |
+| Gate đêm cho bướm (`SceneRebuilder.gd:3614`) | **R2** nếu có ai sửa vòng lặp đó | R1 dùng đúng thực tế "bướm bay cả đêm" làm `buom_dem`; nếu gate đêm thì phải thêm nguồn khác cho `buom_dem` — ghi ở rủi ro R2 của đặc tả |
+| Bắt côn trùng (cơ chế bắt) | **không làm** | Repo không có cơ chế bắt; "thấy là ghi" đã đủ 8 mục, thêm cơ chế bắt là tính năng mới ngoài R1 |
 
 ### 8.2 R2 — Thế giới sâu (10 tuần)
 
@@ -734,7 +760,7 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7), **đã đóng P7/AC-04.1** (mốc ≤ 3.000 dòng vật lý cuối R1 / ≤ 1.500 LOC cuối R2) và **đã đồng bộ US-03 AC với CI thật** (PRD v2.4). Còn 1 mục nhỏ đã quyết giữ nguyên: số AC nhảy 16.3 → 16.5, không đánh lại | ADR-04, §3 P7 |
 | **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Việc còn lại: push lên GitHub + chạy Actions thật để đóng AC-03.5 ("2 lần chạy thật") | — |
 
-**Trạng thái (14/11/2026, sau merge R1):** spec đã khép — PRD **v2.4**, `UI-UX.md` đã đồng bộ **6 tab**; R1 bước 1–3 (parse gate, 5-job CI, track 1,5 MB data asset) đã gộp `main` (`1d842ab`), cây sạch tại `f6cd9f6` (HEAD lúc đo). **Chưa push lên GitHub, chưa export.** Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4.
+**Trạng thái (14/11/2026, sau merge R1):** spec đã khép — PRD **v2.6**, `UI-UX.md` đã đồng bộ **6 tab**; R1 bước 1–3 (parse gate, 5-job CI, track 1,5 MB data asset) đã gộp `main` (`1d842ab`), cây sạch tại `f6cd9f6` (HEAD lúc đo). **Chưa push lên GitHub, chưa export.** Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4.
 
 **Nhật ký sửa đổi**
 
@@ -747,3 +773,4 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.1 | 2026-11-14 | Đồng bộ với PRD v2.2: Album **6 tab** | PRD v2.2 đổi "5 tab + ảnh rời" thành 6 tab, ảnh trong Nhật ký |
 | v1.2 | 2026-11-14 | §8.2 dòng 12: **Album UI 6 tab** (bản cũ còn sót "5 tab") | Đối chiếu PRD v2.3 + UI-UX.md; AC-06.2 chốt 6 tab, dòng 573 là chỗ duy nhất còn lệch |
 | v1.3 | 2026-11-14 | Header + §1.1 + §13: trạng thái thật sau merge — PRD v2.4, `main` @ `f6cd9f6` (merge `1d842ab`), **19 commit**, **1.429 file / 36,8 MB**, `.git` 34,4 MB sau gc; đóng 2 mục bàn giao (P7/AC-04.1, duyệt Q1–Q3) | M6 của review R1: tài liệu còn ghi "chưa commit, HEAD 81f76b6, chờ duyệt" trong khi R1 bước 1–3 đã lên `main` |
+| v1.4 | 2026-11-14 | §6 thêm `profile/diary_day` + đổi "Ghi bởi" của `profile/album` (album_see 4 nhóm · album_tem_sync cho tem) và của `profile/diary` (diary_write rollover); `WRITABLE` thêm `profile/diary_day`. §7 thêm `album_tem_sync`, `diary_note`, đổi chữ ký `diary_write` thành `{}` (rollover), `album_see` từ chối `kind=tem`. Mới §7.1 chốt 3 điểm treo (D-ALB-1/2/3) kèm phương án đã loại. §8.1 cập nhật bước 11/13/14 + bảng **hoãn khỏi R1**. Header/§13 → PRD v2.6 | Đặc tả `R1-ALBUM-DIARY-SPEC.md` (644 dòng): AC-08.1 cần bộ đệm ngày (mảng 30 dòng không giữ được "hôm nay"); tem cột mốc cần action dẫn xuất; `diary_write {key,args}` cũ trái "1 dòng/ngày" |

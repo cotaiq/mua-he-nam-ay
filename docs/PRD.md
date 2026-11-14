@@ -510,9 +510,12 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi nhỏ, tôi muốn thấy mình đã bắt được cá gì, hái hoa nào, còn thiếu gì.*
 
 **AC-06.1** `[G]` Từ Sổ tay mở được tab **Bộ sưu tập**, không cần điều kiện tiến trình.
-**AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng`. "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1)
+**AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng` và có **≥ 8 mục** (R1: 8 mục/nhóm = 40 mục). Tab **Tem** là **8 tem cột mốc**, không phải 6 tem mùa — tem mùa dời R3 (xem AC-06.4). "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1; v2.6: chốt số mục/nhóm)
 **AC-06.3** `[G]` Mục đã gặp: tên + hình + ngày gặp. Mục chưa gặp: ô mờ, **không lộ tên**, có gợi ý vùng.
-**AC-06.4** `[T]` Mọi `id` trong `album.json` tồn tại trong `items/materials/loot_tables`; `DataStore.problems()` trả rỗng.
+**AC-06.4** `[T]` Luật id tách theo **hai nhóm**, vì tem không phải vật phẩm:
+· **4 tab vật phẩm** (`ca`, `hoa`, `con_trung`, `vat_pham_hang`): mọi `id` phải tồn tại trong `Items.DATA` ∪ `materials.json` ∪ `pages.json` ∪ id mà `loot_tables.json` bơm ra.
+· **Tab `tem`**: `id` phải có tiền tố `tem_` và thuộc **đúng 8 id** khai trong `AlbumRules.STAMPS` (không đối chiếu items/materials — tem là tem dán sổ, không mua bán được).
+`DataStore.problems()` trả rỗng. Test: `test_album_rules.gd::test_ids_exist` + `test_data_store.gd::test_no_data_problems`. (v2.6: tách nhóm tem; câu cũ "mọi id trong items/materials/loot_tables" làm tab Tem **không thể pass**)
 **AC-06.5** `[T]` `test_album_rules.gd`: gặp 2 lần đếm 1; `completion()` đúng ở 0/50/100%; state hỏng không crash.
 **AC-06.6** `[G]` Mở Album khi đang hội thoại/câu đố/súng sơn → panel không mở, game không pause chồng.
 
@@ -520,17 +523,17 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi, câu được con cá đầu tiên thì album tự ghi, tôi không phải bấm gì.*
 
 **AC-07.1** `[G]` Câu cá lần đầu một loài → `profile/album/ca/<id> = {day, place}`; lần 2 không đổi `day`.
-**AC-07.2** `[G]` Hái hoa, bắt côn trùng, mở hòm hang, nhận tem — mỗi nguồn ghi đúng nhóm.
-**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài handler.
+**AC-07.2** `[G]` Hái hoa, **nhìn thấy** côn trùng, mở hòm hang, **dẫn xuất** tem cột mốc — mỗi nguồn ghi đúng nhóm. (v2.6: côn trùng **không bắt** — repo không có cơ chế bắt, "thấy là ghi"; tem do `album_tem_sync` suy ra, không phải "nhận")
+**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài `game/core/actions/AlbumActions.gd` (2 handler `album_see` + `album_tem_sync`).
 **AC-07.4** `[G]` Toast nhẹ khi mục mới ("Đã ghi vào bộ sưu tập: Cá rô đồng"); **không** toast khi đã có.
 **AC-07.5** `[T]` `album_see` với `kind`/`id` lạ → `ok: false`, không ghi state, không crash.
 
 #### US-08 — Nhật ký hằng ngày (P1, Should)
 *Là người chơi lớn tuổi, mỗi ngày chơi xong có một dòng như cuốn nhật ký.*
 
-**AC-08.1** `[G]` Sau ngày có ≥ 1 sự kiện đáng kể, 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó.
+**AC-08.1** `[G]` Sau ngày có ≥ 1 sự kiện đáng kể, 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó — dòng của sự kiện **ưu tiên cao nhất** trong ngày (bộ đệm `profile/diary_day`, xem `TECH-PLAN.md` §6).
 **AC-08.2** `[T]` Ngày không có sự kiện → không có dòng.
-**AC-08.3** `[M]` Nhật ký giữ tối thiểu 30 dòng gần nhất; dòng cũ bị cắt.
+**AC-08.3** `[M]` Nhật ký giữ **đúng 30** dòng gần nhất; dòng cũ bị cắt. (v2.6: "tối thiểu 30" → "đúng 30", khớp `diary.json` `keep: 30`)
 **AC-08.4** `[M]` Câu chữ nằm trong `assets/data/` (mẫu câu + tham số), không hardcode.
 **AC-08.5** `[T]` Giả lập 3 ngày (có/không/có) → đúng 2 dòng, đúng thứ tự, đúng nội dung.
 
@@ -1007,10 +1010,19 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 5. **§12.3** — "chưa push GitHub" → **đã push**; giữ nguyên "chưa export, chưa phát hành".
 6. **Bảng đầu tài liệu** — mốc đo `f6cd9f6` → `c9c9c0d` (đo lại: 1.429 file / 36,8 MB, `.git` 34,4 MB, cây sạch).
 
-**Sửa đổi v2.6 (so với v2.5) — chốt AC-03B.3, chỉ sửa chữ, không đổi code, không đổi AC nào khác.** Nguồn: review W1.8 của @Architect trên commit `3917324` (14/11/2026), đo rect thật headless.
-1. **AC-03B.3 chốt phương án (a): giữ 15 đĩa chiêu trên touch, bàn phím ẩn.** Bản cũ tự mâu thuẫn vì `CombatHUD.hotbar` (tên `RadialSkills`) **chính là** 15 đĩa vòng chiêu — không có hàng 15 ô riêng để ẩn; ẩn đi là mobile mất cả 15 chiêu và 13 test `test_skill_hud_access` đỏ. Mục đích gốc "không chiếm chỗ vô ích" đã đạt. **Phương án (b) bị loại khỏi W1.8**: làm vòng wedge 5 chiêu + nút "…" rồi mới ẩn là thay đổi thiết kế (thêm nút, thêm trạng thái, sửa 13 test), không phải lỗi parity — nếu cần thì mở việc riêng.
-2. **Đồng bộ mọi chỗ từng ghi "bỏ hotbar trên touch"** (không chỉ dòng AC): §1.9 U3, W1.8 ở §5, bảng chốt §11, bàn giao §12.2; `TECH-PLAN.md` W1.8; `UI-UX.md` §1.9, §5.1, §5.3, §12.1 UI-4, Q-UI-3, §14.
-3. **Ghi trạng thái đo được, không đổi ngưỡng:** AC-03B.1 — nút Nhảy / E / rail **đạt** 88 px, nhưng **15 đĩa chiêu chỉ 44–50 px** (21–24 dp) vì `SLOT_SIDE := 88.0` là hằng số chết → **chưa đạt**, cần việc riêng. AC-03B.4 — `GAP := 24` px = 12 dp, joystick cách mép 15–17 dp → **chưa đạt** 48 dp, chưa có thay đổi nào. Hai mục này **mở**, W1.8 **chưa** đóng.
+**Sửa đổi v2.6 (so với v2.5) — chốt AC-03B.3, chỉ sửa chữ, không đổi code, không đổi AC nào khác.** Nguồn: review W1.8 của @Architect trên commit `3917324` (14/11/2026), đo rect thật headless; cập nhật cùng ngày sau khi `W1.8d` (`b873abc`) triển khai **phương án A**.
+1. **AC-03B.3 chốt phương án A: touch hiện 5 đĩa chiêu quanh orb + nút "…" 88 px mở trang 9 chiêu còn lại; bàn phím ẩn cả vòng.** Bản cũ tự mâu thuẫn vì `CombatHUD.hotbar` (tên `RadialSkills`) **chính là** vòng chiêu — không có hàng 15 ô riêng để ẩn. Bản 15 đĩa 90 px phủ **26,7%** màn hình và đè la bàn nhiệm vụ (`QuestHud` ở `y 295..333`), nên bị loại; A phủ **8,6%** (kèm nút "…" 11,5%) và không đè vùng nào. Cả 15 chiêu vẫn bấm được: 5 trên vòng + 9 trong trang + orb đánh thường.
+2. **Đồng bộ mọi chỗ từng ghi "bỏ hotbar trên touch"** (không chỉ dòng AC): §1.9 U3, AC-03B.3, bảng chốt §11, W1.8 ở §5, bàn giao §12.2; `TECH-PLAN.md` W1.8 + W1.8d; `UI-UX.md` §1.9, §5.1, §5.3, §12.1 UI-4, Q-UI-3, §14.
+3. **Trạng thái đo được tại `b873abc`** (`tools/MeasureHudDiscs.gd`, chạy lại được): 5 đĩa trên vòng + 9 đĩa trong trang + nút "…" đều **≥ 88 px (44 dp)**; orb 111,4 px (55,7 dp); cụm vòng **282×282** (8,6%), kèm nút "…" 282×377 (11,5%); hai mặt đĩa gần nhất cách **6,0 px**; trang 474×186 nằm trọn trong 1280×720; joystick **96 px (48 dp)** cả trái và đáy. → AC-03B.1 (phần số đo) và AC-03B.4 **đạt**. Phần "ảnh chụp trên máy Android 20:9 thật" của AC-03B.1 vẫn **mở**.
+
+**Sửa đổi v2.7 (so với v2.6) — đồng bộ với đặc tả Album/Nhật ký R1 (`docs/R1-ALBUM-DIARY-SPEC.md`, 644 dòng, @ProductSpec). Không đổi phạm vi A→F, không đổi lịch release.** Chỉ sửa 4 AC đang **mâu thuẫn với code thật** — nếu giữ nguyên, người build sẽ "sửa code cho khớp AC" và tạo mục chết:
+1. **AC-06.4 — tách nhóm tem khỏi luật id vật phẩm.** Câu cũ ("mọi id trong `items/materials/loot_tables`") làm tab Tem **không thể pass**: tem là tem dán sổ, không có trong `Items`/`materials`/loot. Nay: 4 tab vật phẩm giữ nguyên luật; tab `tem` kiểm theo **8 id cố định trong `AlbumRules.STAMPS`**.
+2. **AC-06.2 — chốt ≥ 8 mục/nhóm (40 mục R1) và tab Tem = 8 tem cột mốc.** 6 tem mùa cần `season_close` (R3); nếu giữ, **5/6 mục không mở được trong R1** = mục chết. Tem mùa **dời R3**, không bỏ (tab Tem thành 14 khi R3 xong).
+3. **AC-07.2/07.3 — "bắt côn trùng" → "nhìn thấy"; "nhận tem" → "dẫn xuất tem";** người ghi album là `AlbumActions.gd` với **2 handler** (`album_see`, `album_tem_sync`), không phải "handler" chung chung.
+4. **AC-08.1/08.3 — nhật ký có bộ đệm ngày** (`profile/diary_day`, chọn theo `priority`) và giữ **đúng 30** dòng thay vì "tối thiểu 30". `TECH-PLAN.md` §6/§7 đã cập nhật cùng commit này (thêm `diary_note`, `album_tem_sync`, `profile/diary_day`; `diary_write` đổi thành rollover 6:00).
+
+> **Việc còn phải làm ở tài liệu khác:** `UI-ALBUM.md` §5.7 còn ghi "Tab Tem (6 mục)" và câu "Sắp có: … tem mùa …" ở `:76` — **@UI-Designer** sửa cùng lúc với `AlbumPanel`; PRD không sửa hộ tài liệu UI.
+
 
 ---
 
