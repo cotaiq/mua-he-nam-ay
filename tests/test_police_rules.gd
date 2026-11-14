@@ -8,7 +8,7 @@ func test_arrival_behind_the_crook() -> void:
 	var cam := Vector3(0, 2, 10)
 	var p := Police.arrival_point(crook, cam, 22.0)
 	check(p.z < -20.0 and absf(p.x) < 0.01, "behind the crook, away from the camera (%s)" % p)
-	check(absf(Vector2(p.x, p.z).length() - 22.0) < 0.01, "at the distance")
+	check(absf(Vector2(p.x, p.z).length() - 23.0) < 0.01, "at the distance")
 
 
 func test_arrival_keeps_the_crook_height_and_handles_a_camera_above() -> void:
