@@ -59,11 +59,11 @@
 
 **Tổng: 23 tuần ≈ 5,5 tháng [ước lượng]** cho 1 dev + agent, có buffer 15% ở từng release. Xem cơ sở ước lượng ở §4.3.
 
-### 0.3 Đề xuất mặc định (nói "OK" là nhận)
+### 0.3 Mặc định đã áp dụng 14/11/2026 (R1 đang chạy)
 
-> Duyệt **R1–R3** (23 tuần, Mùa 1 production-ready, 5 trụ cột đóng đủ), để **R4 (đủ spec: vũ khí còn thiếu, truyền thuyết chương 2–3, mùa 2–6)** làm backlog sau khi có người chơi thật. Giữ đúng 3 quyết định đã chốt: full scope, GitLab cho asset, chạy game thật là cổng chính.
+> **Đang áp dụng:** **R1–R3** (23 tuần, Mùa 1 production-ready, 5 trụ cột đóng đủ) là cam kết hiện tại; **R4 (đủ spec: vũ khí còn thiếu, truyền thuyết chương 2–3, mùa 2–6)** nằm trong roadmap làm backlog sau khi có người chơi thật — mọi khoảng trống đều có tên, không bỏ sót. Giữ đúng 3 quyết định đã chốt: full scope, GitLab cho asset, chạy game thật là cổng chính.
 
-Ba câu còn mở nằm ở **§11** — mỗi câu có mặc định, không cần trả lời dài: **Q-04** thiết bị Android tham chiếu (Snapdragon 6xx/7xx, 6 GB, 1080p) · **Q-05** AAB cho store + APK cho QC · **Q-06** nếu vẫn > 1,0 GB thì chia pack theo vùng (+~1 tuần R1).
+**§11 đã đóng đủ.** Q-04/Q-05/Q-06 chốt 14/11/2026 (MausBot research + khóa thay người dùng, theo quy tắc "quyết định kỹ thuật không hỏi lại người dùng"): **Q-04** mốc QC = Xiaomi Redmi Note 11 (Snapdragon 680), mốc phụ Galaxy A52 (Snapdragon 720G) · **Q-05** AAB cho store, APK cho QC — Google Play từ chối APK của app mới từ 8/2021 · **Q-06** chia pack theo vùng, chỉ khi số đo thật W1.3 vẫn vượt 1,0 GB.
 
 ---
 
@@ -908,29 +908,29 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ---
 
-## 11. Ba câu hỏi cần chốt (mỗi câu có mặc định — "OK" là nhận cả ba)
+## 11. Quyết định kỹ thuật (Q-04/Q-05/Q-06 đã chốt 14/11/2026)
 
 > **Đã đóng ở v2.2:** Q-01 (phạm vi) — người dùng chốt **"tất cả, đầy đủ"** 14/11. Q-03 (cổng QC) — chốt **"chạy game thật trước, unit test sau"**. Q-02 (ngưỡng mobile) — đang áp dụng mặc định, sẽ xác nhận bằng số đo thật ở W1.3.
 >
-> Ba câu dưới đây là phần **còn mở**, lấy từ `TECH-PLAN.md` §11 (do @Architect nêu) — đều là quyết định không thể suy ra từ code.
+> Q-04/Q-05/Q-06 (lấy từ `TECH-PLAN.md` §11, do @Architect nêu) **đã chốt 14/11/2026**: người dùng ủy quyền "quyết định kỹ thuật phải research rồi làm, không hỏi lại" — MausBot khóa theo mặc định đã kiểm chứng (nguồn tra 14/11/2026: Play Console Help, Android Developers, số liệu thị trường SAG/Counterpoint). Không còn câu nào mở.
 
-### Q-04 — Thiết bị Android tham chiếu để đo?
+### Q-04 — Thiết bị Android tham chiếu để đo? — **ĐÃ CHỐT 14/11/2026**
 
-**Đề xuất mặc định:** **máy tầm trung 2021–2023** — Snapdragon 6xx/7xx, **6 GB RAM**, màn 1080p, Android 12+. Ghi đúng model vào `docs/ASSET-OPT.md` **trước** khi đo APK/FPS, và dùng đúng máy đó cho mọi lần đo sau.
+**Chốt:** **Xiaomi Redmi Note 11 (Snapdragon 680 / Adreno 610, 6 GB RAM, 1080p)** làm mốc QC chính — GPU yếu nhất trong dải SD 6xx/7xx, máy đó chạy được thì cả dải chạy được; **Samsung Galaxy A52 (Snapdragon 720G / Adreno 618)** làm mốc phụ. Galaxy A là họ máy tầm trung dẫn đầu thị trường, Redmi Note ngay phía sau (SAG/Counterpoint, tra 14/11/2026). Nếu không có sẵn đúng model, đo trên máy thật gần nhất trong dải SD 6xx/7xx mà người dùng đang có, ghi rõ model + GPU vào `docs/ASSET-OPT.md` **trước** khi đo APK/FPS, và dùng đúng máy đó cho mọi lần đo sau.
 
-*Vì sao hỏi:* ngưỡng "không giảm chất lượng" và "FPS không giảm quá 5%" chỉ so sánh được nếu thiết bị cố định. Không có model, AC-02.6 không kiểm chứng được.
+*Lý do khóa:* ngưỡng "không giảm chất lượng" và "FPS không giảm quá 5%" chỉ so sánh được nếu thiết bị cố định. Không có model, AC-02.6 không kiểm chứng được.
 
-### Q-05 — Phát hành AAB hay APK?
+### Q-05 — Phát hành AAB hay APK? — **ĐÃ CHỐT 14/11/2026**
 
-**Đề xuất mặc định:** **AAB cho store, APK cho QC**; ngưỡng **1,0 GB** tính trên **dung lượng người chơi tải về**. Trước khi đo phải sửa cấu hình đang lệch: `export_presets.cfg` ghi `export_format="aab"` nhưng `export_path` là `...apk`.
+**Chốt:** **AAB cho store, APK cho QC**; ngưỡng **1,0 GB** tính trên **dung lượng người chơi tải về**. Không có lựa chọn khác cho store — Google Play **từ chối APK của app mới**, bắt buộc AAB từ 8/2021 (Play Console Help + Android Developers, tra 14/11/2026). Tách 2 preset ở W1: `Android Store` (AAB) + `Android QC` (APK); sửa cấu hình đang lệch: `export_presets.cfg` ghi `export_format="aab"` nhưng `export_path` là `...apk`.
 
-*Vì sao hỏi:* hai định dạng cho hai con số khác nhau; nếu không chốt trước, mỗi bên báo một số và không ai sai.
+*Lý do khóa:* hai định dạng cho hai con số khác nhau; AAB còn được Play split theo ABI/ngôn ngữ nên dung lượng tải về nhỏ hơn file build thô.
 
-### Q-06 — Nếu sau tối ưu vẫn > 1,0 GB thì sao?
+### Q-06 — Nếu sau tối ưu vẫn > 1,0 GB thì sao? — **ĐÃ CHỐT 14/11/2026**
 
-**Đề xuất mặc định:** **chia pack theo vùng** (base + 3 vùng), tải phần đang chơi — thêm **~1 tuần** vào R1. Chỉ làm nếu số đo thật ở W1.3 vẫn vượt; không làm trước.
+**Chốt:** **chia pack theo vùng** (base + 3 vùng), tải phần đang chơi — thêm **~1 tuần** vào R1. Chỉ làm nếu số đo thật ở W1.3 vẫn vượt; không làm trước. Nếu phải chia: Play Asset Delivery cho từng pack tới **1,5 GB**, tổng on-demand tới **30 GB** (Play Console Help, tra 14/11/2026) — thừa sức cho mục tiêu 1,0 GB (Play đã cảnh báo dung lượng với người dùng từ >200 MB, nên 1,0 GB là lựa chọn sản phẩm, không phải giới hạn kỹ thuật).
 
-*Vì sao hỏi:* đây là quyết định **kiến trúc runtime** (streaming asset), không phải tinh chỉnh export — làm muộn sẽ phải sửa cả đường load.
+*Lý do khóa:* quyết định **kiến trúc runtime** (streaming asset) đã chốt trước — W1.3 đo xong là triển khai hoặc bỏ ngay, không chờ duyệt lại.
 
 ### Ghi chú: 5 câu của @UI-Designer — PM đã tự quyết, không đưa lên người dùng
 

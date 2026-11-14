@@ -681,22 +681,22 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 
 ---
 
-## 11. Ba câu cần chốt (mỗi câu có mặc định — "OK" là nhận cả ba)
+## 11. Ba câu đã chốt 14/11/2026 (MausBot research + khóa thay người dùng)
 
-### Q1 — Thiết bị Android tham chiếu để đo FPS/APK?
+### Q1 — Thiết bị Android tham chiếu? — **ĐÃ CHỐT 14/11/2026**
 
-**Mặc định:** dùng **máy Android tầm trung 2021–2023 (Snapdragon 6xx/7xx, 6 GB RAM, màn 1080p)** làm thiết bị tham chiếu, ghi model cụ thể vào `docs/ASSET-OPT.md` trước khi đo M3.
-*Vì sao hỏi:* ngưỡng "FPS không giảm quá 5%" và "APK ≤ 1,0 GB" chỉ có nghĩa khi gắn với một máy; nếu không, mỗi lần đo một máy sẽ không so sánh được. Chỉ bạn biết mình có máy nào.
+**Chốt:** **Xiaomi Redmi Note 11 (Snapdragon 680 / Adreno 610, 6 GB RAM, 1080p)** làm mốc QC chính — GPU yếu nhất trong dải SD 6xx/7xx, máy đó ổn thì cả dải ổn; **Samsung Galaxy A52 (Snapdragon 720G)** làm mốc phụ. Không có đúng model thì đo trên máy thật gần nhất trong dải SD 6xx/7xx mà người dùng đang có; ghi model + GPU vào `docs/ASSET-OPT.md` trước khi đo M3, dùng đúng máy đó cho mọi lần đo.
+*Lý do khóa:* ngưỡng "FPS không giảm quá 5%" và "APK ≤ 1,0 GB" chỉ có nghĩa khi gắn với một máy. Chọn GPU yếu nhất trong dải tầm trung phổ biến để số đo an toàn cho cả nhóm (Galaxy A dẫn đầu thị trường nhờ A series, Redmi Note ngay sau — SAG/Counterpoint, tra 14/11/2026).
 
-### Q2 — Phát hành APK hay AAB?
+### Q2 — Phát hành APK hay AAB? — **ĐÃ CHỐT 14/11/2026**
 
-**Mặc định:** **AAB cho cửa hàng, APK cho QC/sideload**; ngưỡng 1,0 GB áp cho **dung lượng tải về** (AAB split theo ABI/ngôn ngữ), không phải file AAB thô.
-*Vì sao hỏi:* `export_presets.cfg` đang đặt `export_format="aab"` nhưng `export_path` là `.apk` — cấu hình lệch. Cần biết kênh phát hành thật để chốt một cấu hình thay vì vá hai đường.
+**Chốt:** **AAB cho cửa hàng, APK cho QC/sideload**; ngưỡng 1,0 GB áp cho **dung lượng tải về** (AAB split theo ABI/ngôn ngữ), không phải file AAB thô. Store không có lựa chọn khác — Google Play từ chối APK của app mới từ 8/2021 (Play Console Help, tra 14/11/2026). Tách 2 preset: `Android Store` (AAB) + `Android QC` (APK); cấu hình lệch `export_format="aab"` / `export_path=".apk"` sửa ở W1.
+*Lý do khóa:* hai định dạng cho hai con số; mỗi kênh một preset để không đo nhầm.
 
-### Q3 — Nếu sau tối ưu vẫn > 1,0 GB thì sao?
+### Q3 — Nếu sau tối ưu vẫn > 1,0 GB thì sao? — **ĐÃ CHỐT 14/11/2026**
 
-**Mặc định:** **chia pack theo vùng** (base + 3 vùng địa lý, tải khi vào vùng lần đầu), chấp nhận thêm ~1 tuần ở R1 và một màn hình "đang tải vùng".
-*Vì sao hỏi:* đây là quyết định **kiến trúc runtime** (streaming, kiểm tra thiếu asset, UI), không phải tinh chỉnh. Tôi chỉ làm nếu bạn duyệt; nếu không, ta phát hành ở 1,1–1,2 GB và ghi rõ.
+**Chốt:** **chia pack theo vùng** (base + 3 vùng địa lý, tải khi vào vùng lần đầu) qua Play Asset Delivery — từng pack tới 1,5 GB, tổng on-demand tới 30 GB (Play Console Help, tra 14/11/2026), thừa sức cho mục tiêu 1,0 GB. Chấp nhận thêm ~1 tuần ở R1 và một màn hình "đang tải vùng". **Chỉ làm nếu số đo thật ở W1.3 vẫn vượt**; không làm trước.
+*Lý do khóa:* quyết định **kiến trúc runtime** (streaming, kiểm tra thiếu asset, UI) đã chốt trước — W1.3 đo xong là triển khai hoặc bỏ ngay, không chờ duyệt lại. Không vượt: phát hành ở mức đo được, ghi rõ.
 
 ---
 
