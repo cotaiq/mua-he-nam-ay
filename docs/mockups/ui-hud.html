@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mùa Hè Năm Ấy — kiểm bố cục HUD 1280×720</title>
+<style>
+  :root{
+    --ink:#f5f7f2; --muted:rgba(245,247,242,.62); --glass:rgba(9,11,11,.46);
+    --edge:rgba(255,255,255,.14); --accent:#edcc8c; --bar:#0e303b;
+    --pill:rgba(5,48,71,.55); --paper:#b79860; --band:#49311a; --gilt:#caa254;
+    --dark:#21180f; --wax:#7d2620;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#14171a;color:var(--ink);
+       font-family:"Segoe UI",system-ui,sans-serif;padding:18px}
+  h1{font-size:15px;font-weight:600;margin:0 0 4px;letter-spacing:.04em}
+  p.note{font-size:12px;color:var(--muted);margin:0 0 14px}
+  .controls{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  button{font:inherit;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer;
+         background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--edge)}
+  button[aria-pressed="true"]{background:var(--accent);color:#20180c;border-color:var(--accent)}
+  #stage{position:relative;width:1280px;height:720px;transform-origin:top left;
+         background:linear-gradient(180deg,#2c3f46 0%,#3f5240 55%,#4a5a35 100%);
+         overflow:hidden;border-radius:6px}
+  #stage::after{content:"cảnh 3D (placeholder)";position:absolute;left:50%;top:46%;
+         transform:translate(-50%,-50%);font-size:13px;color:rgba(255,255,255,.28)}
+  .zone{position:absolute;border:1px dashed rgba(237,204,140,.55);border-radius:6px}
+  .zone>.tag{position:absolute;left:0;top:-16px;font-size:10px;color:var(--accent);
+             letter-spacing:.03em;white-space:nowrap}
+  .glass{background:var(--glass);border:1px solid var(--edge);border-radius:8px}
+  .status{left:10px;top:10px;width:336px;height:82px;padding:8px 10px}
+  .status .bars{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+  .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:3px}
+  .status .line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .tr{left:976.8px;top:0;width:303.2px;height:107.2px}
+  .icons{position:absolute;right:12px;top:12px;display:flex;gap:8px}
+  .icons>span{width:44px;height:44px;border-radius:50%;background:rgba(244,230,199,.92);
+              display:grid;place-items:center;font-size:15px;color:#3a2a1c}
+  .pill{position:absolute;right:0;top:72.7px;width:183px;height:30px;border-radius:15px;
+        background:var(--pill);display:flex;align-items:center;justify-content:space-around;
+        font-size:16px;font-weight:600}
+  .pill .sep{width:1px;height:18px;background:rgba(255,255,255,.35)}
+  .rail{left:16px;top:150px;display:flex;flex-direction:column;gap:10px}
+  .rail>span{width:44px;height:44px;border-radius:10px;background:rgba(244,230,199,.9);
+             display:grid;place-items:center;font-size:15px;color:#3a2a1c}
+  .quest{left:16px;top:300px;width:270px;font-size:12px;color:var(--ink)}
+  .quest b{color:var(--accent);font-weight:600}
+  .feed{left:390px;top:540px;width:420px;height:76px;display:flex;flex-direction:column;
+        justify-content:flex-end;align-items:center;gap:6px}
+  .toast{background:rgba(6,8,8,.66);border:1px solid var(--edge);border-radius:8px;
+         padding:6px 14px;font-size:15px;font-weight:500}
+  .prompt{font-size:14px;color:rgba(245,247,242,.86);text-align:center}
+  .stick{left:29.7px;top:561.7px;width:125.5px;height:125.5px;border-radius:50%;
+         border:1px solid rgba(255,255,255,.25);background:rgba(10,14,14,.28)}
+  .stick::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;
+         margin:-27px 0 0 -27px;border-radius:50%;background:rgba(244,230,199,.55)}
+  .radial{left:990px;top:430px;width:280px;height:280px;border-radius:50%;
+          border:1px dashed rgba(237,204,140,.45)}
+  .orb{position:absolute;left:1152px;top:584px;width:112px;height:112px;border-radius:50%;
+       background:radial-gradient(circle at 35% 30%,#e8d6b0,#9c7f4e);opacity:.9}
+  .orb::after{content:"⚔";position:absolute;inset:0;display:grid;place-items:center;
+       font-size:34px;color:#2b2016}
+  .wedge{position:absolute;border-radius:50%;border:1px solid rgba(244,230,199,.35)}
+  .bottom{left:409.6px;top:649.2px;width:399.6px;height:43.6px;border-radius:13px;
+          background:var(--bar);border:1px solid rgba(2,25,33,.5);display:flex;
+          align-items:center;gap:10px;padding:0 12px;font-size:14px}
+  .bottom .b{width:30px;height:30px;border-radius:50%;background:rgba(244,230,199,.9);
+             display:grid;place-items:center;color:#2b2016;font-size:13px}
+  .bottom .sys{flex:1;color:rgba(255,255,255,.9);font-size:12px}
+  /* touch overlay */
+  .t44{position:absolute;border-radius:50%;border:2px solid #6fcf5a;background:rgba(111,207,90,.16)}
+  .t44::after{content:"44dp";position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+              font-size:9px;color:#6fcf5a;white-space:nowrap}
+  .now{position:absolute;border-radius:50%;border:2px solid #d24a3f;background:rgba(210,74,63,.18)}
+  .now::after{content:attr(data-l);position:absolute;left:50%;top:-14px;transform:translateX(-50%);
+              font-size:9px;color:#f0a49c;white-space:nowrap}
+  .safe{position:absolute;border:2px solid #4aa3ff;background:rgba(74,163,255,.08)}
+  .safe::after{content:attr(data-l);position:absolute;left:6px;top:2px;font-size:9px;color:#9ecbff}
+  .hidden{display:none}
+  .legend{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .legend b{color:var(--ink);font-weight:600}
+  .scale{width:1280px;transform-origin:top left}
+</style>
+</head>
+<body>
+<h1>Mùa Hè Năm Ấy — kiểm bố cục HUD trên canvas 1280×720</h1>
+<p class="note">Toạ độ lấy từ code: status (10,10) 336×82 · TopRight x 976.8 · pill 183×30 @ y72.7 · thanh đáy 399.6×43.6 @ (409.6, 649.2) · joystick 125.5 @ (29.7, 561.7) · vòng chiêu 280×280 @ (990,430) · orb 112 @ (1152,584) · feed 420×76 @ (390,540).</p>
+
+<div class="controls">
+  <button id="btn-zones" aria-pressed="true">Vùng HUD</button>
+  <button id="btn-touch" aria-pressed="false">Overlay chạm (88 px = 44 dp)</button>
+  <button id="btn-safe" aria-pressed="false">Vùng an toàn</button>
+</div>
+
+<div class="scale" id="scale">
+<div id="stage">
+  <div class="zone status glass" data-zone><span class="tag">Status 336×82</span>
+    <div class="line"><span>Cấp 7</span><span>✦ 320/500</span></div>
+    <div class="bars">
+      <div class="bar"><i style="width:78%;background:#d24a3f"></i></div>
+      <div class="bar"><i style="width:56%;background:#e0b24a"></i></div>
+      <div class="bar"><i style="width:64%;background:#4aa3ff"></i></div>
+    </div>
+  </div>
+
+  <div class="zone tr" data-zone><span class="tag">TopRight 303×107</span>
+    <div class="icons"><span>🎁</span><span>🛒</span><span>🎒</span><span>🔔</span><span>☰</span></div>
+    <div class="pill"><span>● 1240</span><span class="sep"></span><span>♥ 87</span></div>
+  </div>
+
+  <div class="rail" data-zone><span>🏆</span><span>👥</span><span>📍</span></div>
+
+  <div class="quest" data-zone><span class="tag" style="position:static">Nhiệm vụ ghim</span>
+    <div style="margin-top:6px">Đưa <b>3 con cá rô</b> cho bà nội · 2/3</div>
+    <div style="color:var(--muted);font-size:11px;margin-top:2px">còn 1 — ven suối, buổi chiều</div>
+  </div>
+
+  <div class="zone feed" data-zone style="border-style:none"><span class="tag">feed 420×76</span>
+    <div class="toast">Đã ghi vào bộ sưu tập: Cá rô đồng</div>
+    <div class="prompt">E · Mở khóa hòm (Quý)</div>
+  </div>
+
+  <div class="stick" data-zone><span class="tag">Joystick 164 ⌀</span></div>
+
+  <div class="radial" data-zone><span class="tag">Vòng chiêu 280×280</span>
+    <div class="orb"></div>
+    <div class="wedge" style="left:70px;top:40px;width:70px;height:70px"></div>
+    <div class="wedge" style="left:120px;top:10px;width:70px;height:70px"></div>
+    <div class="wedge" style="left:20px;top:110px;width:70px;height:70px"></div>
+  </div>
+
+  <div class="zone bottom" data-zone style="border-style:none"><span class="tag" style="top:-15px">Thanh đáy 399×44</span>
+    <span class="b">📖</span><span class="b">🎒</span><span class="b">⏸</span>
+    <span class="sys">Chào mừng trở lại Mùa Hè Năm Ấy</span>
+  </div>
+
+  <!-- overlay: 88px targets -->
+  <div id="touch" class="hidden">
+    <div class="t44" style="left:36px;top:600px;width:88px;height:88px"></div>
+    <div class="t44" style="left:890px;top:560px;width:88px;height:88px"></div>
+    <div class="t44" style="left:890px;top:452px;width:88px;height:88px"></div>
+    <div class="t44" style="left:1160px;top:420px;width:88px;height:88px"></div>
+    <div class="t44" style="left:30px;top:452px;width:88px;height:88px"></div>
+    <div class="now" data-l="nút 44 px hiện tại = 22 dp" style="left:1210px;top:16px;width:44px;height:44px"></div>
+    <div class="now" data-l="hotbar 58 px = 29 dp" style="left:900px;top:660px;width:58px;height:58px"></div>
+  </div>
+
+  <!-- overlay: safe area -->
+  <div id="safe" class="hidden">
+    <div class="safe" data-l="gesture 48 px" style="left:0;right:0;bottom:0;height:48px"></div>
+    <div class="safe" data-l="tai/notch 40 px" style="left:0;top:0;bottom:0;width:40px"></div>
+    <div class="safe" data-l="tai/notch 40 px" style="right:0;top:0;bottom:0;width:40px"></div>
+    <div class="safe" data-l="camera 24 px" style="left:0;right:0;top:0;height:24px"></div>
+  </div>
+</div>
+</div>
+
+<div class="legend">
+  <b>Đọc hình:</b> viền xanh lá = vùng chạm 88 px (44 dp trên điện thoại 20:9, scale 0.5). Viền đỏ = kích thước hiện tại trong code.
+  Thanh đáy hiện tại (y 649–693) rơi vào vùng gesture 48 px → phải nhấc lên. Nút 44 px của HUD = 22 dp → dưới ngưỡng.
+</div>
+
+<script>
+  const scale = () => {
+    const s = Math.min(1, (window.innerWidth - 40) / 1280);
+    document.getElementById('scale').style.transform = `scale(${s})`;
+    document.getElementById('scale').style.height = (720 * s) + 'px';
+  };
+  addEventListener('resize', scale); scale();
+
+  const pair = (id, target) => {
+    const b = document.getElementById(id), t = document.getElementById(target);
+    b.onclick = () => {
+      const on = b.getAttribute('aria-pressed') === 'true';
+      b.setAttribute('aria-pressed', String(!on));
+      t.classList.toggle('hidden', on);
+    };
+  };
+  pair('btn-touch', 'touch');
+  pair('btn-safe', 'safe');
+  document.getElementById('btn-zones').onclick = e => {
+    const b = e.currentTarget, on = b.getAttribute('aria-pressed') === 'true';
+    b.setAttribute('aria-pressed', String(!on));
+    document.querySelectorAll('[data-zone]').forEach(z => z.style.opacity = on ? .35 : 1);
+  };
+</script>
+</body>
+</html>

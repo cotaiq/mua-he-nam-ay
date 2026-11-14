@@ -8,7 +8,7 @@
 
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/code-GDScript-355570)](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/)
-[![Tests](https://img.shields.io/badge/unit%20tests-954%20passing-3fb950)](#kiểm-thử)
+[![Tests](https://img.shields.io/badge/unit%20tests-1%2C114%20passing-3fb950)](#kiểm-thử)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
 ![Sân bóng làng](docs/screenshots/san-bong.jpg)
@@ -113,7 +113,7 @@ Chất lượng đồ họa đổi trong menu Cài đặt (Thấp, Trung bình, 
 # kiểm tra cú pháp toàn bộ script (nhanh)
 godot --headless --path . --script res://tools/ParseCheck.gd
 
-# 954 bài kiểm thử đơn vị (giao thông, kinh tế, trường học, kỹ năng, ...)
+# 1.114 bài kiểm thử đơn vị (giao thông, kinh tế, trường học, kỹ năng, ...)
 godot --headless --path . --script res://tests/run_tests.gd
 
 # bài kiểm thử tích hợp: chơi game thật, ~25 phút, cần cửa sổ đồ họa

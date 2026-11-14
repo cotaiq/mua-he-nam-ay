@@ -1,467 +1,1001 @@
-# PRD — Mùa Hè Năm Ấy — Giai đoạn tiếp theo
+# PRD — Mùa Hè Năm Ấy — Lộ trình tới Production
 
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
-| **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game` |
-| **Phiên bản PRD** | v1.0 |
+| **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
+| **Phiên bản PRD** | **v2.2** (đối chiếu `TECH-PLAN.md` + `UI-UX.md`; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
-| **Trạng thái** | **Chờ duyệt phạm vi** — chưa chuyển sang thiết kế kỹ thuật |
-| **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*`, `docs/superpowers/plans/*` |
+| **Trạng thái** | **Full scope A→F, chờ duyệt lần cuối** — R1–R3 cam kết, R4 để backlog |
+| **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*` (3 file), `docs/superpowers/plans/*` (12 file), `game/core/CONTRACTS.md` |
 
-> Mọi con số trong tài liệu này được **đếm trực tiếp từ file** ngày 2026-11-14, không lấy từ README hay từ trí nhớ. Chỗ nào là giả định đều ghi rõ **[giả định]**.
+> **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file ngày 2026-11-14**, sau commit baseline `81f76b6`. Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
+>
+> **Quy ước kiểm chứng AC:** `[G]` = chạy game thật (golden path, có ảnh/log); `[T]` = test headless trong `tests/`; `[M]` = đo/đếm bằng lệnh. Theo Q3, `[G]` là cổng chính, `[T]` là cổng phụ.
+
+> **v2.0 — changelog so với v1.1**
+> 1. **Phạm vi: A + B → A→F.** Thêm C (Căn cứ), D (Hang tầng 2–3 + 9 mini-game), E (Phương tiện), F (Lễ hội cuối mùa). Không còn mục "OUT: C/D/E".
+> 2. **Cấu trúc lại thành 3 release** (R1–R3) để mỗi mốc là một bản chơi được, không rời rạc; thêm R4 backlog "đủ spec" chưa cam kết.
+> 3. **Q2 đổi:** asset lên **GitLab** (repo riêng) thay vì GitHub Release, kèm **tối ưu dung lượng cho mobile, không giảm chất lượng** — thêm hạng mục W1.3 và mục tiêu APK.
+> 4. **Q3 đổi:** cổng QC chính là **chạy game thật**, unit test là cổng phụ. CI vẫn giữ nhưng không còn là cổng duy nhất.
+> 5. **Đính chính số liệu:** test runner hôm nay trả **exit code 0** (đo 2 lần), không phải 1 như v1.1 ghi → R6 hạ mức; `plan6-story.md` là **0/16** checkbox, không phải 0/15.
+> 6. **Chẩn đoán mới — "rời rạc":** 2 loại tiền tệ có nguồn nhưng **0 chỗ tiêu** (vật liệu, tem mùa), 1 cờ thời gian có sẵn nhưng **0 nội dung** (lễ hội). Đây là lý do kỹ thuật cho yêu cầu "không rời rạc".
+> 7. **Ước lượng lại:** A+B từ 3 tuần (v1.1) lên **6 tuần**, vì thêm GitLab + tối ưu mobile + cổng QC chạy game thật.
+
+> **v2.1 — đối chiếu `TECH-PLAN.md` (14/11), 4 điểm sửa** — chi tiết ở §1.8
+> 1. **R12 là báo động giả** — `etc2_astc=false` chỉ nằm trong preset Windows, Android không khai báo nên mặc định `true`. W1.3 bỏ việc "sửa etc2_astc".
+> 2. **AC-04.1 đã fail sẵn** — `game/world/Transit.gd` = **1.507** dòng; ghi rõ ngoại lệ và hạn hạ xuống ≤ 1.500 trong W1.5.
+> 3. **`ParseCheck.gd` chỉ phủ 2 mục** (`SceneRebuilder.gd`, `game/world/`) → CI phải dùng **`ParseCheckAll.gd`** quét đệ quy toàn repo; thêm **R13**.
+> 4. **Asset: chốt bundle + manifest, không LFS** trên `git.thuongh.xyz` (`glab` đã đăng nhập, không cần token mới); ngưỡng 1,0 GB tính trên dung lượng tải về (AAB cho store, APK cho QC).
+
+> **v2.2 — đối chiếu `UI-UX.md` (14/11), 4 điểm sửa** — chi tiết ở §1.9
+> 1. **Sửa quy ước đếm dòng.** Số dòng trong v2.0–v2.1 là **dòng không rỗng** nhưng ghi nhãn "tổng dòng". Số thật: **153.484 dòng vật lý / 136.204 dòng không rỗng**; `SceneRebuilder.gd` = **5.605 / 4.967**; `Transit.gd` = **1.643 / 1.507**. Mọi AC về kích thước file từ nay dùng **dòng không rỗng (LOC)** và ghi rõ đơn vị.
+> 2. **AC-06.2 và AC-10.2 mâu thuẫn** ("đúng 5 tab" vs "tab Ảnh của tôi") → chốt **6 tab dọc**: 5 nhóm sưu tầm + **Nhật ký**; ảnh là **khối đầu tab Nhật ký**, không phải tab riêng. Khớp `UI-ALBUM.md` §0.
+> 3. **Thêm W1.8 + US-03B — HUD chạm.** Đo từ code: nút rail 42 px, ô hotbar 58 px, nút hành động 60 px; trên máy 20:9 scale = 0,5 → **21/29/30 dp**, dưới ngưỡng 44 dp. Thiếu nút **Nhảy** và nút **E**. Đây là lỗi parity, không phải tính năng mới → vào R1.
+> 4. **Đính chính số đo tài liệu:** `docs/UI-ALBUM.md` = **910** dòng (không phải 723), `JournalPanel.gd` = **426** (không phải 371), `GameHUD.gd` = **923** (không phải 843).
 
 ---
 
 ## 0. Tóm tắt cho người đọc bận
 
-Game đã có **nội dung rất lớn** — 283.161 dòng GDScript, 1.114 unit test đang pass, một thế giới 4×4 km, 3 truyền thuyết chương 1, hang bí mật, bắn cung, súng sơn, kinh tế, nhiệm vụ, kể chuyện.
+**Kết luận:** game đã đủ *nội dung* nhưng chưa đủ *vòng lặp*. Làm "tất cả" không có nghĩa là thêm thật nhiều thứ mới — nghĩa là **nối 6 vòng lặp đang đứt** và hoàn thành 5 trụ cột đã cam kết trong spec. Lộ trình dưới đây làm đúng việc đó trong **3 release, khoảng 23 tuần [ước lượng]**.
 
-Nhưng **chưa có một dòng source nào nằm trong git**: repo chỉ track 15 file (README, LICENSE, .gitignore, .gitattributes, 10 ảnh, 1 video). Toàn bộ `game/`, `tests/`, `tools/`, `assets/`, `SceneRebuilder.gd`, `project.godot` đang untracked. Một lần hỏng ổ đĩa là mất toàn bộ.
+### 0.1 Ba phát hiện quyết định nội dung tài liệu này
 
-Vì vậy đề xuất của tôi cho giai đoạn tới **không phải** thêm tính năng lớn, mà là:
+| # | Phát hiện | Bằng chứng đo được | Hệ quả |
+|---|---|---|---|
+| 1 | **Vật liệu là tiền chết** | `profile/materials` có 6 loại, được cộng qua `LocalService.grant`; **0 lệnh chi** trong toàn bộ `game/core/actions/` | Cần **C (căn cứ + xưởng chế)** làm chỗ tiêu |
+| 2 | **Tem mùa là tiền chết** | 3 truyền thuyết tặng tem (`cay_gao`, `dinh_thu`, `soi_dau_dan`); **không có cửa hàng mùa** nào | Cần **F (chợ tem cuối mùa)** |
+| 3 | **Lễ hội có cờ, không có nội dung** | `SeasonRules` tính `festival = day >= 29`; grep `le_hoi` = **0 hit** | Cần **F**, nếu không trụ cột 5 chỉ là danh nghĩa |
 
-1. **Đóng gói & Ổn định** (git baseline + CI + tách file 4.967 dòng + dọn rác + sửa tài liệu lệch) — khoảng 60% công sức;
-2. **Album & Nhật ký** — một tính năng rẻ, người chơi thấy ngay, dùng lại state sẵn có — khoảng 40%.
+### 0.2 Lộ trình 3 release
 
-Sau khi có lưới an toàn, các giai đoạn nội dung (Căn cứ → Hang tầng 2–3 → Phương tiện) mới nên chạy. Chi tiết 5 phương án và xếp hạng ở §3. Ba câu hỏi cần chốt ở §9, mỗi câu đã có mặc định để chỉ cần nói "OK".
+| Release | Nội dung | Thời lượng | Bản chơi được cuối release |
+|---|---|---|---|
+| **R1 — Nền & Sổ tay** | A (đóng gói, CI, asset mobile) + B (Album, nhật ký) | **6 tuần** | Clone mới chạy được, CI xanh, APK ≤ 1,0 GB, người chơi có bộ sưu tập + nhật ký |
+| **R2 — Thế giới sâu** | C (căn cứ 5 cấp, chế đồ) + D (9 mini-game, hang tầng 2–3) | **10 tuần** | Vật liệu có chỗ tiêu, trụ cột "giải đố thay vì cày" đóng đủ, hang 3 tầng |
+| **R3 — Mùa hè trọn vẹn** | E (4 phương tiện + cổng dịch chuyển) + F (lễ hội, chợ tem, tổng kết mùa) | **7 tuần** | Một mùa 35 ngày chơi trọn vẹn, tem có chỗ tiêu, tổng kết mùa có danh hiệu |
+
+**Tổng: 23 tuần ≈ 5,5 tháng [ước lượng]** cho 1 dev + agent, có buffer 15% ở từng release. Xem cơ sở ước lượng ở §4.3.
+
+### 0.3 Đề xuất mặc định (nói "OK" là nhận)
+
+> Duyệt **R1–R3** (23 tuần, Mùa 1 production-ready, 5 trụ cột đóng đủ), để **R4 (đủ spec: vũ khí còn thiếu, truyền thuyết chương 2–3, mùa 2–6)** làm backlog sau khi có người chơi thật. Giữ đúng 3 quyết định đã chốt: full scope, GitLab cho asset, chạy game thật là cổng chính.
+
+Ba câu còn mở nằm ở **§11** — mỗi câu có mặc định, không cần trả lời dài: **Q-04** thiết bị Android tham chiếu (Snapdragon 6xx/7xx, 6 GB, 1080p) · **Q-05** AAB cho store + APK cho QC · **Q-06** nếu vẫn > 1,0 GB thì chia pack theo vùng (+~1 tuần R1).
 
 ---
 
-## 1. Bối cảnh & hiện trạng
+## 1. Hiện trạng (đo lại 2026-11-14, sau baseline `81f76b6`)
 
-### 1.1 Số liệu đo được (2026-11-14)
+### 1.1 Git & repo
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| File `.gd` (trừ `.godot/`, `artifacts/`, `graphify-out/`) | **811** | `game/` 263, `tools/` 124, `tests/` 132, còn lại ở root + `ui/` |
-| Tổng dòng GDScript | **283.161** | `Get-Content \| Measure-Object -Line` trên 811 file |
-| File test | **132** | `tests/`, `tests/core/`, `tests/cave2/` |
-| Hàm `func test_` khai báo | **1.114** | khớp đúng số test chạy được |
-| **Test chạy thật hôm nay** | **1114 run, 0 failed** | `godot --headless --path D:\game --script res://tests/run_tests.gd` |
-| Exit code của test runner | **1** (dù in `TESTS PASSED`) | do leak RID/ObjectDB lúc thoát — xem R6 |
-| Dung lượng `assets/` | **2.042,7 MB** / 3.626 file | |
-| Dung lượng `artifacts/` | **1.845,6 MB** | đã gitignore |
-| Dung lượng `android/build/` | **8.512 MB** / 46.512 file | **chưa** gitignore — xem R2 |
-| Dung lượng `.superpowers/` | **10,8 MB** / 635 file | đã gitignore; chứa **11 bản sao** `SceneRebuilder.gd` |
-| Dung lượng `.git/` | **783 MB** (pack 748,75 MB, 1.399 object thừa) | lịch sử cũ còn sót sau reset |
-| File được git track | **15** | trên 811 file `.gd` + 3.626 asset |
-| Commit | **2** (`a162cf9`, `b33ae6b`), nhánh `main` | remote `github.com/1bilstar/mua-he-nam-ay` |
-| Mục chưa commit | **55** | `git status --short` |
-| Dữ liệu nội dung | 18 JSON ở `assets/data/` + 4 `quests/` + 4 `stories/` | |
-| Mini-game đã làm | **4 / 13** trong spec | `KhoaSo`, `CanhNhip`, `ChuongDa`, `NoiOng` |
-| Save version | **4** | `game/SaveGame.gd: const VERSION := 4` |
-| TODO/FIXME/HACK trong code | **0** | grep thật; các hit là biến `todo`, `shackle` |
+| Nhánh / commit | `main`, **3 commit** (`a162cf9`, `b33ae6b`, `81f76b6`) | `81f76b6` = baseline source |
+| File tracked | **1.384** file, **35,1 MB** | gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
+| Mục chưa commit | **6** (1 sửa + 5 mới) | `M docs/PRD.md`; `??` `TECH-PLAN.md`, `TECH-DESIGN.md`, `UI-ALBUM.md`, `UI-UX.md`, `mockups/` — toàn bộ là tài liệu đang soạn, không phải source |
+| Remote | `github.com/1bilstar/mua-he-nam-ay` | source; asset sẽ sang GitLab (Q2) |
+| `.git` | **782 MB** | còn nợ `git gc` (R8) |
+| `.gitignore` chặn | `assets/`, `android/`, `video/`, `baked/`, `artifacts/`, `node_modules/` | `git check-ignore` xác nhận từng mục |
 
-**File lớn nhất (nợ kỹ thuật):**
+### 1.2 Code & test
 
-| File | Dòng | KB |
+| Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| `SceneRebuilder.gd` | 4.967 | 216,0 |
-| `GameHUD.gd` | 843 | 37,6 |
-| `VerifyGame.gd` | 783 | 40,4 |
-| `game/PlayerController.gd` | 445 | 20,4 |
+| File `.gd` | **532** | `game/` 263, `tests/` 132, `tools/` 124, root 13 |
+| Tổng dòng GDScript | **153.484 dòng vật lý** — **136.204 dòng không rỗng (LOC)** | `game/` 97.056 (86.011 LOC), `tools/` 21.520 (20.016), `tests/` 22.864 (19.319), root 12.044 (10.858) |
+| Hàm `func test_` | **1.114** | khớp số test chạy được |
+| **Chạy thật hôm nay (2 lần)** | **`TESTS PASSED: 1114 run, 0 failed`** | `Godot_v4.7.2-stable_win64_console.exe --headless --path D:/game --script res://tests/run_tests.gd` |
+| **Exit code của runner** | **0** | ✅ đính chính v1.1 (ghi 1). Không tái hiện được leak RID. CI vẫn đọc stdout cho chắc |
+| `assets/` | **2.042,7 MB** / **3.626 file** | không vào git |
+| APK Android hiện có | **1.735 MB** (`artifacts/release/MuaHeNamAy.apk`) | pck mang cả cây asset 2 GB |
+| `.superpowers/sdd/base/` | 357 file / 6,2 MB, gồm 8 bản `SceneRebuilder.gd` | rủi ro sửa nhầm bản |
+| TODO/FIXME/HACK thật trong code | **0** | 20 hit grep đều là `shackle`, biến `todo`, chuỗi "to do", dữ liệu test |
 
-### 1.2 Đã có — đối chiếu 5 trụ cột trong spec
+**Phân rã dung lượng `assets/` (đo theo đuôi file):**
 
-| Trụ cột (`gameplay-design.md` §1) | Trạng thái | Bằng chứng |
+| Đuôi | Số file | Dung lượng | Ghi chú cho W1.3 |
+|---|---|---|---|
+| `.glb` | 1.090 | **775,7 MB** | model; nhiều mesh Meshy, ứng viên LOD + decimate |
+| `.jpg` | 236 | **539,2 MB** | texture; ứng viên re-encode/giảm chiều khi texel density cho phép |
+| `.png` | 207 | **224,3 MB** | UI + mask; ứng viên nén lossless/VRAM |
+| `.bin` | 272 | **224,1 MB** | buffer đi kèm `.glb` |
+| `.res` | 5 | **212,2 MB** | dữ liệu bake |
+| `.json` | 44 | **52,1 MB** | gồm dữ liệu bake lớn; `assets/data` chỉ 116 KB |
+| `.mp3` | 120 | 11,8 MB | audio, dư địa bitrate |
+
+**File lớn nhất (nợ kỹ thuật)** — cột "LOC" = dòng không rỗng, đơn vị dùng cho mọi AC kích thước file:
+
+| File | Dòng vật lý | LOC | KB |
+|---|---|---|---|
+| `SceneRebuilder.gd` | **5.605** | **4.967** | 216,0 |
+| `game/Enemy.gd` | 1.670 | 1.496 | 56,3 |
+| `game/world/Transit.gd` | 1.643 | **1.507** | 65,0 |
+| `game/life/vehicles/Bicycle.gd` | 1.632 | 1.459 | 64,9 |
+| `game/world/Railway.gd` | 1.595 | 1.465 | 64,2 |
+| `game/mountain/Cave.gd` | 1.588 | 1.439 | 59,3 |
+| `game/world/WorldTown.gd` | 1.567 | 1.437 | 60,8 |
+| `game/life/vehicles/Vehicles.gd` | 1.530 | 1.396 | 63,8 |
+| `GameHUD.gd` | **923** | 843 | 37,6 |
+| `VerifyGame.gd` | 849 | 783 | 40,4 |
+
+### 1.3 Hệ thống đã có (đối chiếu 5 trụ cột)
+
+| Trụ cột | Trạng thái | Bằng chứng |
 |---|---|---|
-| **1. Khám phá có thưởng** | ✅ Xong | Thế giới 4×4 km stream, thành phố >5.000 toà nhà, 5 đỉnh, 2 hang, biển FFT, 3 rương kho báu, `game/world/`, `game/mountain/` |
-| **2. Giải đố thay cho cày** | 🟡 Một phần | `game/core/PuzzleRules.gd` + `game/puzzle/` (4 loại), 5 hòm khoá ở `game/cave2/CaveChests.gd`; **thiếu 9 loại** |
-| **3. Chiêu thức mạnh, vui, không máu** | ✅ Xong | `game/PlayerSkills.gd` (36,8 KB), `game/Combat.gd`, `SubdueRules`, công an Minsk, `Finisher`, chữ tượng thanh |
-| **4. Sống cùng làng** | ✅ Xong | `game/life/npc/` (lịch sinh hoạt, Affinity, Witness), trường 3A, chợ, sân bóng 12 đứa trẻ, nghề bảng tin |
-| **5. Không bao giờ hết game** | 🟡 Một phần | `SeasonRules` + `seasons.json` + `DailyRules` chạy; **thiếu** lễ hội cuối mùa, album, căn cứ (3 mục tiêu dài hạn) |
+| **1. Khám phá có thưởng** | ✅ Đủ | Thế giới 4×4 km stream, thành phố >5.000 toà, 5 đỉnh, 2 hang, biển FFT, 3 rương kho báu |
+| **2. Giải đố thay cho cày** | 🟡 **4/13** | `PuzzleRules` 4 loại; 5 hòm; **thiếu 9 loại**; puzzle chỉ có 3 bậc độ khó (Thường/Tốt/Hiếm), thiếu Quý/Huyền thoại |
+| **3. Chiêu thức mạnh, vui, không máu** | ✅ Đủ (thiếu vũ khí phụ) | `PlayerSkills` 21 chiêu, `Combat`, `SubdueRules`, công an Minsk, chữ tượng thanh; 7 vũ khí trong spec mới có 1 (Quạt Ba Tiêu) |
+| **4. Sống cùng làng** | ✅ Đủ | `game/life/npc/` (lịch sinh hoạt, Affinity, Witness), trường 3A, chợ, sân bóng, bảng tin |
+| **5. Không bao giờ hết game** | 🟡 **1/3** | `SeasonRules` + `DailyRules` chạy; **thiếu** album/nhật ký (B), căn cứ (C), lễ hội (F), chợ tem |
 
-**Hệ thống lõi đã hoàn chỉnh:** GameService/State/Rules thuần (`game/core/` 26 file), save v4 có migration, kinh tế (loot/giá/trần ngày/bảo hiểm hòm), nhiệm vụ (9 loại bước, bảng tin 3 việc/ngày, nhập môn nm_1→nm_4, 5 trạm), kể chuyện (3 truyền thuyết chương 1 + StoryRunner + Dialogue + Cutscene + Storybook), bắn cung v2 (4 thử thách + cung sừng), súng sơn (navmesh riêng + bot AI), nước thực (flow map + FFT + surf), HUD theo ảnh tham chiếu, AutoQuality, Android export.
+**Hệ thống lõi đã hoàn chỉnh:** GameService/State/Rules thuần (`game/core/` 35 file), save v4 có migration, kinh tế (loot/giá/trần ngày/bảo hiểm hòm), nhiệm vụ (**19 quest** trong 3 file JSON + quest sinh từ truyện), kể chuyện (3 truyền thuyết + StoryRunner + Dialogue + Cutscene + Storybook), bắn cung v2, súng sơn (navmesh + bot), nước thực, HUD, AutoQuality, Android export, xe đạp (1.459 dòng + pose + physics riêng).
 
-### 1.3 Còn dở / còn treo
+### 1.4 Còn dở / còn thiếu — bảng gốc
 
-| # | Hạng mục | Trạng thái thật | Nguồn |
+| # | Hạng mục | Trạng thái thật | Bằng chứng | Phase |
+|---|---|---|---|---|
+| 1 | Album + nhật ký + tổng kết mùa | Chỉ có tab "Bộ sưu tập" trong Sổ tay (danh sách vật liệu) | `game/quest/JournalPanel.gd` **426 dòng**, 3 tab | **B** |
+| 2 | Căn cứ bí mật 5 cấp | **0 dòng code** | grep `can_cu` = 0 | **C** |
+| 3 | Xưởng chế đồ | **0 dòng code** | grep `craft` chỉ hit 1 UI shop | **C** |
+| 4 | 9 mini-game còn lại | 4/13 | `PuzzleRules.KINDS` 4 khoá | **D** |
+| 5 | Hòm Quý / Huyền thoại | Không có; `resolved_tier()` **âm thầm hạ** về bậc thấp nhất | `chests.json` max `hiem`; 5 hòm | **D** |
+| 6 | Hang tầng 2–3 | Chỉ tầng 1: 7 phòng, 5 hòm, 4 bẫy, 1 trại | `cave_rooms.json` 2,6 KB | **D** |
+| 7 | 2 bẫy còn thiếu (sàn sập, khí ngủ) | 4/6 loại | `TrapRules` chỉ `darts/boulder/net/bats` | **D** |
+| 8 | Phương tiện: diều lượn, thuyền thúng, Cân đẩu vân, cổng dịch chuyển | **0 dòng code** | grep = 0; xe đạp đã có | **E** |
+| 9 | Lễ hội cuối mùa | Cờ `festival` có, nội dung **0** | `SeasonRules:42`; grep `le_hoi` = 0 | **F** |
+| 10 | Cửa hàng tem mùa | **0** | 3 nguồn tem, 0 chỗ tiêu | **F** |
+| 11 | 7 vũ khí + 4 bí kíp trong spec | 1 vũ khí (Quạt Ba Tiêu), 2 bí kíp có trang | `pages.json` 2 mục | **R4** |
+| 12 | Truyền thuyết chương 2–3 | 3/5 truyện (chương 1) | `assets/data/stories/` 3 file thật | **R4** |
+| 13 | Chế độ chụp ảnh | **0** | grep `photo` chỉ hit tên prop | **B** (Should) |
+| 14 | Mùa 2–6 (mưa bão, Trung thu, Tết, lúa chín, diều) | Chỉ có tên trong `seasons.json` | `rotation` 6 mục, 1 mùa có nội dung | **R4** |
+
+### 1.5 Chẩn đoán "rời rạc" — 6 vòng lặp bị đứt
+
+Đây là phần trả lời trực tiếp yêu cầu "không rời rạc, thiếu gameplay như hiện tại".
+
+| # | Vòng lặp | Có nguồn? | Có chỗ tiêu / kết thúc? | Trạng thái | Phase đóng |
+|---|---|---|---|---|---|
+| L1 | **Vật liệu** (6 loại: tre, gỗ, dây thừng, sắt vụn, đá màu, ngọc hang) | ✅ hang, ven sông, phá bẫy | ❌ **0 lệnh chi** trong `game/core/actions/` | **Đứt** | C |
+| L2 | **Tem mùa** | ✅ 3 truyền thuyết, lễ hội (chưa có) | ❌ **0 cửa hàng** | **Đứt** | F |
+| L3 | **Bộ sưu tập** | ✅ câu cá, hái hoa, bắt côn trùng | ❌ không có nơi ghi nhận "gặp lần đầu" | **Đứt** | B |
+| L4 | **Tiến trình mùa** | ✅ 35 ngày, thời tiết, chợ phiên | ❌ không có tổng kết, không có cao trào (lễ hội) | **Đứt** | B + F |
+| L5 | **Độ hiếm 5 bậc** | ✅ `rarity.json`, loot, bảo hiểm hòm | ❌ hòm Quý/Huyền thoại không tồn tại; puzzle chỉ 3 bậc | **Đứt** | D |
+| L6 | **Di chuyển** | ✅ đi bộ, xe đạp, chiêu Bay | ❌ không có leo/nước/bay đường dài; 4 phương tiện trong spec = 0 dòng | **Đứt** | E |
+
+**Hệ quả người chơi cảm nhận được:** chơi 2 giờ thì mọi thứ đã thấy; không có lý do quay lại ngày mai ngoài 3 việc bảng tin; nhặt vật liệu xong không biết để làm gì.
+
+### 1.6 Nợ kỹ thuật & rủi ro
+
+| Mã | Rủi ro | Mức | Bằng chứng | Xử lý ở |
+|---|---|---|---|---|
+| **R1** | ~~Source không nằm trong git~~ | ✅ Đã xử lý | `81f76b6`, 1.384 file | — |
+| **R2** | ~~`android/build/` 8,5 GB chưa gitignore~~ | ✅ Đã xử lý | `git ls-files android` = 0 | — |
+| **R3** | `assets/` 2 GB không vào git → clone mới chưa chạy được | 🟠 Cao | chưa có repo asset, chưa có script tải | **W1.2** |
+| **R4** | APK **1.735 MB**, pck mang cả cây asset | 🟠 Cao (mobile) | đo từ `artifacts/release/` | **W1.3** |
+| **R5** | `SceneRebuilder.gd` 4.967 LOC gánh dựng cảnh + vòng lặp + camera + input + service + quick travel + ngày mới | 🟠 Cao | 216 KB | **W1.5** |
+| **R6** | ~~Test runner trả exit code 1~~ | 🟢 Hạ mức | đo hôm nay: **exit 0**; v1.1 ghi 1 | W1.4 (vẫn parse stdout) |
+| **R7** | Không có CI | 🟠 Cao | không có `.github/` | **W1.4** |
+| **R8** | `.superpowers/sdd/base/` 8 bản `SceneRebuilder.gd` cũ | 🟡 TB | 357 file / 6,2 MB | **W1.6** |
+| **R9** | `.git` 782 MB chưa `git gc` | 🟡 TB | đo hôm nay | **W1.6** |
+| **R10** | Tài liệu lệch (xem §1.7) | 🟡 TB | D3–D6 | **W1.7** |
+| **R11** | `puzzles.json` chỉ 3 bậc, `resolved_tier()` hạ bậc âm thầm → hòm Quý ra đề Thường | 🟠 Cao (khi làm D) | `PuzzleRules.gd:22-35` | **W4.1** |
+| **R12** | ~~`export_presets.cfg` Android đặt `texture_format/etc2_astc=false`~~ | ✅ **Báo động giả** | kiểm lại `export_presets.cfg`: `etc2_astc=false` chỉ nằm trong `[preset.0.options]` (**Windows**); `[preset.1.options]` (Android) không khai báo → engine mặc định `true`. Sửa theo cảnh báo cũ sẽ sửa preset Windows và APK **không đổi byte nào** | — (không sửa gì) |
+| **R13** | `tools/ParseCheck.gd` chỉ quét `SceneRebuilder.gd` + `game/world/` → `core/`, `life/`, `ui/` không được parse-check | 🟠 Cao (khi bật CI) | đọc `ParseCheck.gd:6` — danh sách chỉ 2 mục; `DirAccess.get_files_at` không đệ quy | **W1.4** (`ParseCheckAll.gd`) |
+
+### 1.7 Tài liệu lệch thực tế (doc drift)
+
+| # | Tài liệu | Câu sai | Thực tế | Trạng thái |
+|---|---|---|---|---|
+| D1 | `CLAUDE.md` dòng 52 | "is not a git repo" | đã ghi đúng: git repo, `main`, remote | ✅ Đã sửa |
+| D2 | plan files | "không commit" | đã bỏ quy ước chặn commit | ✅ Đã sửa |
+| D3 | `README.md` dòng 11 + 116 | "954 bài kiểm thử" | **1.114** | ❌ Còn |
+| D4 | `README.md` ~dòng 108 | "Chất lượng đồ hoạ đổi trong menu Cài đặt" | từ 2026-10-16 `AutoQuality` tự chỉnh, không còn menu | ❌ Còn |
+| D5 | `2026-09-30-plan6-story.md` | **0/16** checkbox | nội dung đã ship (3 truyện + runner) | ❌ Còn (v1.1 ghi 0/15 — đếm lại là 16) |
+| D6 | `README.md` phần build | không nói APK 1,7 GB / cần GitLab asset | người mới clone sẽ không chạy được | ❌ Còn (thêm ở W1.7) |
+| D7 | `docs/TECH-DESIGN.md` (**848 dòng**, 15:20) | viết theo **PRD v1.0**, phạm vi chỉ "A phần còn lại + B" | `docs/TECH-PLAN.md` (**730 dòng**) mới là bản full-scope; TECH-DESIGN đã lỗi thời | ❌ Còn — cần đánh dấu superseded ở W1.7, tránh 2 nguồn sự thật |
+| D8 | Chính PRD này (v2.0–v2.1) + `TECH-PLAN.md` | ghi "tổng 136.204 dòng", `SceneRebuilder` 4.967, `Transit` 1.507 | đó là **dòng không rỗng**; dòng vật lý là **153.484 / 5.605 / 1.643** | ✅ Đã sửa ở v2.2 (§1.2) |
+| D9 | PRD v2.0 §12.1 + `TECH-PLAN.md` | `UI-ALBUM.md` = 723 dòng | **910 dòng**, 65,2 KB | ✅ Đã sửa ở v2.2 (§12.1) |
+| D10 | PRD v2.0–v2.1 | `JournalPanel.gd` = 371 dòng; `GameHUD.gd` = 843 | **426** dòng; **923** dòng (843 là LOC) | ✅ Đã sửa ở v2.2 (§1.4, §1.2) |
+
+### 1.8 Đối chiếu `TECH-PLAN.md` — 3 đính chính đã áp vào PRD
+
+Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm bằng file thật rồi sửa:
+
+| # | PRD v2.0 nói | Kiểm lại | Đã sửa |
 |---|---|---|---|
-| 1 | Hang Bí Mật tầng 2–3 | Chỉ có tầng 1 (`assets/data/cave_rooms.json` 2,7 KB) | spec §6, dự án con 8 |
-| 2 | 9 mini-game còn lại (ghép tranh, mê cung bi, cân đĩa, gương, Hà Nội, ô ăn quan, Sokoban, câu đố dân gian, hòm huyền thoại) | Chưa có | spec §6 bảng |
-| 3 | Căn cứ bí mật 5 cấp | **Không có code** (0 hit `can_cu`) | spec §9, dự án con 9 |
-| 4 | Phương tiện: diều lượn, thuyền thúng, Cân đẩu vân, cổng dịch chuyển | **Không có code** (0 hit) | spec §5, dự án con 7 |
-| 5 | Lễ hội cuối mùa (tuần 29–35) | **Không có** (0 hit `le_hoi`) | spec §3, §9 |
-| 6 | Album + nhật ký tự động + tổng kết mùa | Chỉ có Sổ tay nhiệm vụ (`JournalPanel.gd`) | spec §9, dự án con 12 |
-| 7 | Truyền thuyết chương sau (Cây đa, Hang sau thác) | Chưa có | spec §8, dự án con 10 |
-| 8 | Plan 6 (kể chuyện) | **Nội dung đã có** (3 story JSON + StoryRunner) nhưng file plan đánh dấu **0/16 checkbox** | `plan6-story.md` |
+| C1 | R12: Android preset đặt `etc2_astc=false` | **Sai.** `export_presets.cfg`: `etc2_astc=false` chỉ nằm trong `[preset.0.options]` (Windows); `[preset.1.options]` (Android) không khai báo → mặc định `true` | R12 → báo động giả; W1.3 không còn việc "sửa etc2_astc" |
+| C2 | AC-04.1: không file `.gd` > 1.500 dòng | **Đã fail sẵn.** `game/world/Transit.gd` = **1.507** dòng | AC-04.1 + S3 ghi rõ ngoại lệ, phải hạ trong W1.5 |
+| C3 | AC-03.2: CI đỏ khi `ParseCheck` báo lỗi | **Đúng trên giấy.** `ParseCheck.gd:6` chỉ quét `SceneRebuilder.gd` + `game/world/` (không đệ quy); `core/`, `life/`, `ui/` chưa từng được parse | AC-03.2 + AC-04.2 + W1.4 → `ParseCheckAll.gd` quét đệ quy toàn repo; thêm **R13** |
+| C4 | Q2: "kiểm hạn mức tier GitLab rồi chọn LFS/bundle" | Instance là `git.thuongh.xyz` (CE self-hosted, API 19.5.3), `glab` đã đăng nhập | W1.2 + AC-02.7 chốt **bundle + manifest, không LFS**; không cần token mới |
 
-### 1.4 Nợ kỹ thuật & rủi ro
+### 1.9 Đối chiếu `UI-UX.md` + `UI-ALBUM.md` — 4 điểm đã áp vào PRD
 
-| Mã | Rủi ro | Mức | Bằng chứng |
+@UI-Designer bàn giao 14/11; tôi kiểm lại từng điểm bằng file thật:
+
+| # | UI nêu | Kiểm lại | Đã áp vào PRD |
 |---|---|---|---|
-| **R1** | **Source không nằm trong git** — mất ổ là mất tất cả | 🔴 Nghiêm trọng | 15 file tracked / 811 file `.gd` |
-| **R2** | `android/build/` 8,5 GB chưa gitignore — một `git add .` sẽ nuốt 46.512 file rác vào lịch sử | 🔴 Nghiêm trọng | `.gitignore` không có `android/` |
-| **R3** | `assets/` 2 GB: GitHub chặn file >100 MB, repo >1 GB sẽ bị cảnh báo. Chưa có LFS | 🔴 Cao | `.gitattributes` không khai báo LFS |
-| **R4** | `SceneRebuilder.gd` 4.967 dòng gánh: dựng cảnh, vòng lặp game, camera, input, service wiring, quick travel, ngày mới | 🟠 Cao | 216 KB; CLAUDE.md tự ghi "refactoring fragile code (the player controller in SceneRebuilder)" |
-| **R5** | Không có CI: 1.114 test chỉ chạy khi ai đó nhớ chạy tay | 🟠 Cao | không có `.github/` |
-| **R6** | Test runner trả **exit code 1** dù pass → CI ngây thơ sẽ đỏ mãi | 🟠 Trung bình | đo hôm nay: `TESTS PASSED: 1114 run, 0 failed`, exit 1 |
-| **R7** | `.superpowers/sdd/base/` giữ 11 bản `SceneRebuilder.gd` + 4 bản `VerifyGame.gd` cũ → sửa nhầm bản là mất code | 🟡 Trung bình | 635 file / 10,8 MB |
-| **R8** | `.git` 783 MB với 1.399 object không còn tham chiếu (tàn dư lịch sử cũ) | 🟡 Trung bình | `git count-objects -vH` |
-| **R9** | Tài liệu lệch thực tế (xem §1.5) → agent/người mới làm sai quy trình | 🟡 Trung bình | 5 điểm |
-| **R10** | File rác `nul` (0 byte) ở root — vá lỗi Windows, không phải mã | 🟢 Thấp | `D:\game\nul` |
+| U1 | AC-06.2 ("đúng 5 tab") mâu thuẫn AC-10.2 ("tab Ảnh của tôi") | **Đúng.** `UI-ALBUM.md` §0 chốt **6 tab dọc**: 5 nhóm sưu tầm + **Nhật ký**; "Tổng kết mùa" là **nút ở chân rail**, không phải tab | AC-06.2 → 6 tab; AC-10.2 → ảnh là **khối đầu tab Nhật ký**, tối đa 12 |
+| U2 | Nút chạm quá nhỏ trên điện thoại (21/29/30 dp) | **Đúng.** `GameHUD.gd:639` `actions.custom_minimum_size.y = 42` (rail); hotbar 58, nút hành động 60. Với `stretch canvas_items` + `aspect keep`, máy 20:9 (800×360 dp) cho scale **0,5** → 21/29/30 dp, dưới ngưỡng 44 dp. Đổi `aspect = expand` không cứu (vẫn khớp chiều cao) | Thêm **W1.8** + **US-03B**, ngưỡng **88 px logic (= 44 dp)**; chỉ sửa 3 file HUD, không đổi `project.godot` |
+| U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → **bỏ hotbar trên touch** (vòng chiêu đã phủ 15 chiêu) |
+| U4 | Số đo tài liệu lệch: `UI-ALBUM.md` 910 dòng, `JournalPanel.gd` 426, `GameHUD.gd` 923 | **Đúng cả ba** (đo lại: 910 / 426 / 923) | §1.2, §1.4, §12.1 đã sửa; ghi thành D8–D10 ở §1.7 |
 
-### 1.5 Tài liệu lệch thực tế (doc drift) — cần sửa
-
-| # | Tài liệu | Câu sai | Thực tế |
-|---|---|---|---|
-| D1 | `CLAUDE.md` dòng 52 | "`D:\game` **is not** a git repo, so there's no commit step." | Là git repo, nhánh `main`, 2 commit, remote GitHub |
-| D2 | `CLAUDE.md` dòng 31 (gián tiếp) + plan files | "Không phải git repo: **không commit**" | Như trên — quy ước này đang chặn việc tạo baseline |
-| D3 | `README.md` badge + §Kiểm thử | "954 bài kiểm thử" | **1.114** test |
-| D4 | `README.md` §Chạy game | "Chất lượng đồ hoạ đổi trong menu Cài đặt (Thấp, Trung bình, Cao, Siêu thực)" | Từ 2026-10-16 **không còn menu chất lượng**; `AutoQuality` tự chỉnh |
-| D5 | `plan6-story.md` | 0/16 checkbox | Nội dung đã ship (3 story + runner) — plan chưa được tick |
+**Ghi nhận thêm (không phải lỗi của UI):** `UI-ALBUM.md` §1.4 nêu đúng — `ui/` **không phải** thư mục script; các panel thật nằm ở `game/quest/JournalPanel.gd` và `game/ui/MapPanel.gd`. PRD từ v2.2 dùng đường dẫn thật.
 
 ---
 
-## 2. Vấn đề & người dùng mục tiêu
+## 2. Vấn đề, người dùng, tiêu chí thành công
 
 ### 2.1 Vấn đề
 
-**Vấn đề 1 — với người chơi:** game đã có rất nhiều *hoạt động* nhưng chưa có *kết quả được ghi nhận*. Người chơi câu được con cá hiếm, gặp con nai đầu tiên, mở hòm Quý — rồi không có chỗ nào để thấy lại. Spec gọi đây là trụ cột 5 ("không bao giờ hết game") và dự án con 12 (Album + nhật ký) nhưng chưa làm. Hệ quả: động lực quay lại hằng ngày yếu, dù nội dung đã đủ.
+**V1 — với người chơi: nội dung rời rạc.** 153k dòng code (136k LOC) và 19 nhiệm vụ, nhưng 6 vòng lặp ở §1.5 đều đứt. Người chơi không có mục tiêu dài hạn, không có nơi tiêu vật liệu, không có lý do quay lại sau khi xem hết. Đây là lý do "thiếu gameplay" dù số tính năng nhiều.
 
-**Vấn đề 2 — với đội làm game (người dùng nội bộ):** không có lưới an toàn. 283k dòng code không nằm trong version control, 1.114 test không chạy tự động, một file 4.967 dòng là điểm nghẽn cho mọi thay đổi. Mỗi tính năng mới trong hoàn cảnh này đều đắt hơn mức cần thiết và có xác suất mất mát không thể phục hồi.
+**V2 — với đội làm game: nền chưa đủ an toàn để làm nội dung lớn.** Source đã vào git (rủi ro mất trắng hết), nhưng không CI, một file 4.967 LOC, và asset 2 GB chưa có đường phân phối. Làm C/D/E trên nền này là nhân rủi ro hồi quy lên 6 tuần nội dung.
 
-### 2.2 Người dùng mục tiêu
+**V3 — với người chơi mobile: sản phẩm chưa giao được.** APK 1.735 MB vượt xa ngưỡng tải thoải mái của cửa hàng ứng dụng và vượt dung lượng thiết bị phổ thông.
 
-| Persona | Mô tả | Nhu cầu chính |
-|---|---|---|
-| **P1 — Người chơi hoài niệm / phụ huynh** | 25–45 tuổi, chơi buổi tối 30–60 phút, thích không khí làng quê 90 | Thấy tiến bộ của mình, có lý do mở game lại |
-| **P2 — Người chơi nhỏ tuổi** | 8–12 tuổi, chơi trên PC/Android | Bộ sưu tập dễ hiểu, phần thưởng nhìn thấy được |
-| **P3 — Dev/agent làm game** (nội bộ) | Làm tính năng theo plan, thường là agent tự động | Build xanh, test nhanh, file vừa phải, tài liệu đúng |
+### 2.2 Persona
 
-> P3 là người dùng thật của giai đoạn này: họ là người hưởng lợi trực tiếp từ CI, git baseline và việc tách file.
+| Persona | Mô tả | Nhu cầu chính | Phase phục vụ |
+|---|---|---|---|
+| **P1 — Người chơi hoài niệm** | 25–45 tuổi, 30–60 phút/buổi tối | Thấy tiến bộ, có chuyện để kể lại | B, C, F |
+| **P2 — Người chơi nhỏ tuổi** | 8–12 tuổi, PC + Android | Bộ sưu tập dễ hiểu, phần thưởng nhìn thấy | B, D |
+| **P3 — Người chơi mobile** | điện thoại tầm trung, tải qua store | Tải nhanh, không nóng máy, điều khiển chạm | A (W1.3), D (UI chạm) |
+| **P4 — Dev/agent** (nội bộ) | làm tính năng theo plan | Build xanh, file vừa, tài liệu đúng | A |
 
-### 2.3 Tiêu chí thành công của giai đoạn
+### 2.3 Tiêu chí thành công
 
-| # | Tiêu chí | Cách đo |
-|---|---|---|
-| S1 | Không thể mất source do sự cố máy | `git clone` từ remote trên máy khác dựng lại được project và chạy 1.114 test |
-| S2 | Mọi thay đổi đều được kiểm tra tự động | Một PR cố tình làm hỏng 1 test → CI đỏ trong < 10 phút |
-| S3 | Không file nào quá lớn để sửa an toàn | Không file `.gd` nào > 1.500 dòng trong `game/` |
-| S4 | Người chơi thấy được tiến bộ của mình | Album mở được, hiển thị đúng số mục đã gặp; nhật ký có ≥ 1 dòng sau một ngày chơi |
-| S5 | Không hồi quy | 1.114 test vẫn pass, `ParseCheck` 0 `SCRIPT ERROR` |
-
----
-
-## 3. Năm phương án phạm vi
-
-| Mã | Phương án | Mục tiêu | Giá trị cho người chơi | Phức tạp | Rủi ro |
-|---|---|---|---|---|---|
-| **A** | **Đóng gói & Ổn định** | git baseline, CI, tách `SceneRebuilder.gd`, dọn rác, sửa doc | ⭐ (gián tiếp: ít bug hơn, ra bản nhanh hơn) | **M** | Thấp–TB: tách file sai thứ tự gây hồi quy |
-| **B** | **Album & Nhật ký** | bộ sưu tập (cá, hoa, côn trùng, vật phẩm hang, tem), nhật ký tự động mỗi ngày, trang tổng kết mùa | ⭐⭐⭐⭐ (thấy tiến bộ, lý do quay lại) | **S–M** | Thấp: chủ yếu thêm mới, đụng save v5 |
-| **C** | **Căn cứ bí mật** | chòi 5 cấp, xưởng chế, tủ trưng bày, giường nghỉ, bạn ghé chơi | ⭐⭐⭐⭐⭐ (mục tiêu dài hạn, tiêu xu/vật liệu) | **M–L** | TB: cân bằng kinh tế, thêm nguồn thu mới |
-| **D** | **Hang tầng 2–3 + 9 mini-game** | mở rộng hang, thêm 9 loại đố | ⭐⭐⭐⭐ (trụ cột "giải đố thay vì cày") | **L** | Cao: khối lượng nội dung lớn, pipeline bake hang, gánh test |
-| **E** | **Phương tiện & di chuyển** | diều lượn, thuyền thúng, Cân đẩu vân (bay), cổng dịch chuyển | ⭐⭐⭐⭐⭐ (cảm giác tự do, mở chiều dọc) | **L** | Cao: vật lý bay/thuyền đụng `PlayerController` + camera — vùng dễ vỡ nhất |
-
-### 3.1 Xếp hạng
-
-| Hạng | Phương án | Lý do |
-|---|---|---|
-| 1 | **A** | Là điều kiện tiên quyết của mọi thứ khác. Chi phí thấp, xoá rủi ro không thể phục hồi (R1–R3). Không làm bây giờ thì mọi phương án sau đều đứng trên nền không an toàn. |
-| 2 | **B** | Tỉ lệ giá-trị/công sức tốt nhất trong 4 phương án nội dung. Tái dùng `profile/unlocks`, `records`, `materials`, quest state — gần như không thêm hệ thống mới. Là "quả chín" để có kết quả nhìn thấy ngay sau giai đoạn nền. |
-| 3 | **C** | Mục tiêu dài hạn mạnh nhất còn thiếu, và spec đã có sẵn bảng giá (200/600/1.500/3.500/8.000 xu) nên ít mơ hồ. Nhưng cần B xong (album/tủ trưng bày là một phần của căn cứ) và cần nền kinh tế ổn định. |
-| 4 | **D** | Giá trị cao nhưng đắt nhất và phụ thuộc pipeline bake hang. Nên làm khi đã có CI để bắt hồi quy. |
-| 5 | **E** | Rủi ro kỹ thuật cao nhất (đụng player controller + camera + physics). Nên làm sau khi `SceneRebuilder.gd` đã được tách — nếu không, mọi thay đổi chuyển động đều rơi vào file 4.967 dòng. |
-
-### 3.2 Đề xuất mặc định
-
-> **Giai đoạn tới = A (60% công sức) + B (40% công sức), khoảng 3 tuần.**
-
-Lý do: A là điều kiện sống còn và rẻ; B là tính năng duy nhất trong 4 phương án nội dung mà (a) không cần hệ thống mới, (b) không đụng file dễ vỡ, (c) cho người chơi một lý do quay lại *ngay trong giai đoạn này*. Làm A rồi B cũng tạo đúng thứ tự phụ thuộc cho C: tủ trưng bày của căn cứ chính là Album nhìn từ trong game.
-
-**Nếu người dùng muốn một tính năng "to" thay vì nền tảng:** chọn **C (Căn cứ)**, và vẫn phải làm A.1 (git baseline) trong 1 ngày trước khi bắt đầu — đó là điều kiện không thương lượng.
+| # | Tiêu chí | Cách đo | Cổng |
+|---|---|---|---|
+| S1 | Clone mới dựng lại được | clone GitHub + tải asset GitLab + `--headless --import` + test → `TESTS PASSED: 1114 run, 0 failed` | R1 |
+| S2 | Mọi push được kiểm tra | PR cố tình hỏng 1 assert → CI đỏ < 10 phút; revert → xanh | R1 |
+| S3 | Không file nào quá lớn | không file `.gd` nào trong `game/` > 1.500 **LOC** (dòng không rỗng; ngoại lệ duy nhất: `Transit.gd` phải xuống ≤ 1.500 trong W1.5) | R1 |
+| S4 | Giao được trên mobile | APK ≤ **1,0 GB** (từ 1.735 MB), ảnh A/B không khác biệt ở khoảng cách chơi | R1 |
+| S5 | Người chơi thấy tiến bộ | Album mở được, đúng số mục; nhật ký có ≥ 1 dòng sau 1 ngày chơi | R1 |
+| S6 | Vật liệu có chỗ tiêu | chơi 1 giờ nhặt được ≥ 5 vật liệu và tiêu được trong căn cứ/xưởng | R2 |
+| S7 | Trụ cột giải đố đóng | 13/13 mini-game chơi được; hòm Quý ra đề Quý (không hạ bậc) | R2 |
+| S8 | Một mùa chơi trọn vẹn | từ ngày 1 đến 35: có lễ hội, tiêu được tem, có trang tổng kết + danh hiệu | R3 |
+| S9 | Không hồi quy | 1.114 test vẫn xanh + golden path 12 mục không mục nào fail | mỗi release |
 
 ---
 
-## 4. Phạm vi IN / OUT (phương án mặc định A + B)
+## 3. "Đầy đủ" nghĩa là gì — đối chiếu 5 trụ cột
 
-### 4.1 IN — Workstream 1: Đóng gói & Ổn định
+Yêu cầu của người dùng là "đầy đủ, ready for production, không rời rạc". Tài liệu này định nghĩa "đầy đủ" thành **3 mức**, để không có chỗ mơ hồ:
+
+| Mức | Định nghĩa | Gồm | Thời lượng | Cam kết? |
+|---|---|---|---|---|
+| **Đủ trụ cột** | 5 trụ cột trong `gameplay-design.md` §1 đóng đủ, 6 vòng lặp ở §1.5 không còn đứt, Mùa 1 chơi trọn vẹn | R1 + R2 + R3 | **23 tuần** | ✅ **Cam kết** |
+| **Đủ spec** | Thêm mọi thứ `gameplay-design.md` liệt kê: 7 vũ khí, 4 bí kíp, 5 truyện, 13 mini-game (đã có ở mức trên), mùa 2–6 | R4 | +16–20 tuần [ước lượng] | ❌ Backlog |
+| **Live service** | Mùa mới vô hạn, online, tài khoản, trao đổi | ngoài spec hiện tại | không ước lượng | ❌ Không làm |
+
+### 3.1 Bảng đóng trụ cột
+
+| Trụ cột | Thiếu gì | Phase đóng | AC nghiệm thu |
+|---|---|---|---|
+| 1. Khám phá có thưởng | Không thiếu; nhưng thưởng khám phá chưa được ghi nhận | B | US-06, US-07 |
+| 2. Giải đố thay cho cày | 9/13 mini-game; 2/5 bậc độ khó; 2 tầng hang; 2 bẫy | D | US-17 → US-21 |
+| 3. Chiêu thức mạnh, vui, không máu | Đủ cho trụ cột; vũ khí phụ là backlog | (R4) | — |
+| 4. Sống cùng làng | Đủ; bạn bè chưa có chỗ chơi chung | C | US-15 |
+| 5. Không bao giờ hết game | Album/nhật ký, căn cứ, lễ hội, chợ tem, tổng kết mùa | B, C, F | US-06 → US-10, US-11, US-27 → US-29 |
+
+### 3.2 Khoảng trống ngoài A–E (đưa vào roadmap, không bỏ sót)
+
+| Khoảng trống | Nơi xử lý | Ghi chú |
+|---|---|---|
+| 9 mini-game còn thiếu | **R2 / D** | 8 cơ chế mới + 1 tổ hợp (Hòm Huyền thoại) |
+| Lễ hội cuối mùa (ngày 29–35) | **R3 / F** | cờ đã có, chỉ thiếu nội dung |
+| Chợ tem mùa | **R3 / F** | chỗ tiêu cho tem |
+| Tổng kết mùa + danh hiệu | **R1/B** (trang) + **R3/F** (danh hiệu, chốt mùa) | |
+| 7 vũ khí + 4 bí kíp còn thiếu | **R4** | không chặn trụ cột nào |
+| Truyền thuyết chương 2–3 (Cây đa, Hang sau thác) | **R4** | phụ thuộc chương 1 đã xong |
+| Mùa 2–6 | **R4** | cần nội dung mới, không phải code |
+| Chế độ chụp ảnh | **R1/B** (Should) | spec §9 có liệt kê |
+| Online / tài khoản / NetService | **Không làm** | spec đã hoãn |
+
+---
+
+## 4. Lộ trình: 6 phase, 3 release
+
+### 4.1 Bảng phase
+
+| Phase | Tên | Mục tiêu | Đầu ra kiểm chứng được | Phụ thuộc | Ước lượng | Cổng ra (exit criteria) |
+|---|---|---|---|---|---|---|
+| **A** | Đóng gói & Ổn định | Clone mới chạy được; CI bắt hồi quy; asset mobile gọn; file 4.967 LOC được tách | `fetch_assets` + CI xanh + APK ≤ 1,0 GB + không file > 1.500 dòng | — | **3 tuần** | S1, S2, S3, S4 |
+| **B** | Album & Nhật ký | Người chơi thấy tiến bộ; "gặp lần đầu" được ghi | Album 6 tab + save v5 | A | **3 tuần** | S5, S9 |
+| **C** | Căn cứ bí mật | Vật liệu có chỗ tiêu; mục tiêu dài hạn | Căn cứ 5 cấp + xưởng chế + tủ trưng bày + save v6 | B | **4 tuần** | S6, S9 |
+| **D** | Hang tầng 2–3 + 9 mini-game | Trụ cột giải đố đóng đủ; hòm Quý/Huyền thoại có thật | 13/13 mini-game, 5 bậc đề, 3 tầng hang, 6/6 bẫy | C | **6 tuần** | S7, S9 |
+| **E** | Phương tiện & di chuyển | Cảm giác tự do, mở chiều dọc | 4 phương tiện + 5 cổng, mỗi thứ có chuỗi mở khoá | D | **4 tuần** | S9 + AC-E |
+| **F** | Lễ hội & Tổng kết mùa | Mùa có cao trào; tem có chỗ tiêu | Tuần lễ hội + chợ tem + tổng kết + danh hiệu | C, E | **3 tuần** | S8, S9 |
+
+### 4.2 Ba release
+
+| Release | Phase | Tuần | Bản chơi được cuối release | Người duyệt thấy gì |
+|---|---|---|---|---|
+| **R1** | A + B | 0–6 | Nền an toàn + bộ sưu tập | Clone mới chạy, CI xanh, APK nhẹ hơn, Album mở được |
+| **R2** | C + D | 6–16 | Kinh tế khép kín + hang 3 tầng | Nhặt vật liệu → xây căn cứ → chế đồ → mở hòm Quý |
+| **R3** | E + F | 16–23 | Mùa hè trọn vẹn | Bay lượn, đi thuyền, lễ hội, tổng kết mùa có danh hiệu |
+
+> Mỗi release phải **chơi được từ đầu đến cuối** bằng save mới và bằng save cũ đã migrate. Không release nào được để tính năng dở dang.
+
+### 4.3 Cơ sở ước lượng (để kiểm tra lại, không phải số bịa)
+
+| Việc | Cơ sở đo được | Suy ra |
+|---|---|---|
+| 1 mini-game mới | 4 loại đã có: Rules 35–212 dòng + Scene 177–276 dòng + test | 9 loại ≈ **3.500–4.500 dòng** |
+| 1 phương tiện | Xe đạp: `Bicycle.gd` 1.459 + `BikePose` + `VehicleRules` ≈ 1.900 dòng | 4 phương tiện ≈ **4.000–5.000 dòng** (cổng dịch chuyển rẻ hơn) |
+| 1 tầng hang | Tầng 1: `SecretCave` 700 + `CaveChests` 819 + `Traps` 529 + `Camp` 180 + data 2,6 KB ≈ 2.400 dòng | 2 tầng ≈ **2.500–3.000 dòng** (tái dùng khung) |
+| Album | Không có mẫu tương đương; `JournalPanel` **426 dòng** là mẫu gần nhất | ≈ **1.500 dòng** + data (khớp `UI-ALBUM.md`: 910 dòng spec) |
+| Căn cứ + xưởng chế | Không có mẫu; gồm Rules + UI + data + cân bằng | ≈ **3.000–3.500 dòng** |
+| Năng suất giả định | 120–200 dòng/ngày cho hệ thống mới có test + chơi thử | dùng để quy đổi ra tuần |
+
+**Vì sao v1.1 ước A+B = 3 tuần mà bản này 6 tuần:** v1.1 chỉ tính CI + tách file + Album. Bản này thêm **repo asset GitLab + pipeline tối ưu mobile (APK 1.735 MB → ≤ 1,0 GB) + cổng QC chạy game thật**. Ba việc đó chưa từng nằm trong ước lượng cũ. Đây là ước lượng trung thực hơn, không phải phình phạm vi.
+
+### 4.4 Vì sao thứ tự A → B → C → D → E → F
+
+- **A trước tiên:** không có CI và không tách file thì 6 tuần nội dung của D sẽ tạo hồi quy âm thầm.
+- **B trước C:** tủ trưng bày của căn cứ chính là Album nhìn từ trong game; làm B trước thì C không phải viết lại.
+- **C trước D:** D tạo ra rất nhiều vật liệu mới (hòm Quý, huyền thoại); nếu chưa có chỗ tiêu thì D lại đẻ thêm tiền chết.
+- **D trước E:** lông khỉ vàng (mở Cân đẩu vân) nằm trong hang; cổng dịch chuyển cần đá khắc ở tầng 3.
+- **E trước F:** lễ hội có thi thả diều và đua thuyền — cần E xong mới có hoạt động thật.
+- **F cuối:** chốt mùa, cần C (căn cứ để trưng bày danh hiệu) và E (hoạt động thi đấu).
+
+---
+
+## 5. Phạm vi IN / OUT
+
+### 5.1 Phase A — Đóng gói & Ổn định
 
 | Mã | Việc | Ghi chú |
 |---|---|---|
-| W1.1 | **Git baseline**: commit toàn bộ source (`.gd`, `.tscn`, `project.godot`, `shaders/`, `tests/`, `tools/`, `ui/`, `assets/data/`, `assets/places.json`, `assets/world/*.json`), bổ sung `.gitignore` cho `android/`, `.superpowers/`, `nul` | Không đưa `assets/` 2 GB vào lịch sử thường |
-| W1.2 | **Chiến lược asset**: chọn LFS hoặc phát hành asset pack riêng (xem câu hỏi Q2) | Chặn cứng ở 100 MB/file của GitHub |
-| W1.3 | **CI**: workflow chạy `ParseCheck` (grep `SCRIPT ERROR`/`Parse Error`) + `run_tests.gd`, parse stdout chứ không tin exit code | Bắt buộc vì R6 |
-| W1.4 | **Tách `SceneRebuilder.gd`** theo ranh giới đã có sẵn trong code (camera / quick travel / service wiring / new-day / dựng cảnh) — **chỉ di chuyển code, không đổi hành vi** | Từng bước, mỗi bước test xanh |
-| W1.5 | **Dọn rác & sửa doc**: xoá `.superpowers/sdd/base` cũ, `git gc`, sửa D1–D5 | |
-| W1.6 | **README/CLAUDE.md** khớp thực tế: 1.114 test, không còn menu chất lượng, có git | |
+| W1.1 | ✅ **Baseline git — XONG 14/11/2026** | `81f76b6`, 1.384 file, 35,1 MB |
+| W1.2 | **Repo asset trên GitLab** (`git.thuongh.xyz`, CE self-hosted — `glab` đã đăng nhập, không cần token mới) + `tools/fetch_assets.ps1` tải theo tag, kiểm SHA-256 | Architect chốt: **bundle + manifest + `SHA256SUMS`, KHÔNG dùng LFS** (2 GB blob chỉ đọc; LFS bắt mọi clone kéo đủ 2 GB). Asset gốc vẫn giữ trên máy dev vì instance không geo/HA |
+| W1.3 | **Tối ưu asset cho mobile, không giảm chất lượng nhìn thấy** | ASTC/ETC2, LOD cho `.glb`, re-encode `.jpg`/`.png` theo texel density, bitrate audio; mục tiêu APK ≤ 1,0 GB |
+| W1.4 | **CI** (GitHub Actions): `ParseCheckAll.gd` (quét đệ quy toàn `game/`+`tools/`+`tests/`+`SceneRebuilder.gd`) + `run_tests.gd`, đọc stdout; chặn file > 100 MB và `assets/` lọt vào | Không đưa `VerifyGame` vào CI (cần GPU, 25 phút) |
+| W1.5 | **Tách `SceneRebuilder.gd`** (4.967 LOC) theo ranh giới có sẵn: camera / quick travel / service wiring / new-day / dựng cảnh; **kèm hạ `Transit.gd` 1.507 → ≤ 1.500 LOC** | Chỉ di chuyển code, 1 commit/bước, test xanh mỗi bước |
+| W1.6 | **Dọn rác:** `git gc` (782 MB), xoá `.superpowers/sdd/base` (357 file), xoá probe tạm | |
+| W1.7 | **Sửa doc drift D3–D6** | README 954 → 1.114; bỏ menu chất lượng; tick plan6 (0/16); thêm mục "tải asset" vào README |
+| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, bỏ hotbar trên touch, đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
 
-### 4.2 IN — Workstream 2: Album & Nhật ký
+### 5.2 Phase B — Album & Nhật ký
 
 | Mã | Việc | Ghi chú |
 |---|---|---|
-| W2.1 | `assets/data/album.json`: danh mục 5 nhóm (cá, hoa/cây, côn trùng, vật phẩm hang, tem mùa), mỗi mục có `id`, `name`, `kind`, `hint_place`, `tier` | Nội dung là dữ liệu, không hardcode |
-| W2.2 | Rules thuần `game/core/AlbumRules.gd`: `entry_for(kind, id)`, `seen(state, kind, id)`, `completion(state)` | Không đụng scene, test headless được |
-| W2.3 | Handler `album_see` trong `game/core/actions/` — mọi lần "gặp lần đầu" đi qua `service.request()` | Đúng hợp đồng `game/core/CONTRACTS.md` |
-| W2.4 | Panel `game/ui/AlbumPanel.gd`: 5 tab, ô đã gặp hiện ảnh + tên, ô chưa gặp là bóng mờ + gợi ý vùng; mở từ Sổ tay | Tái dùng `Glass.gd`, `RpgMenuFrame` |
-| W2.5 | Nhật ký: mỗi `new_day` ghi **tối đa 1 dòng** tóm tắt từ events của ngày hôm trước (bỏ qua nếu ngày đó không có gì đáng kể) | Tránh spam |
-| W2.6 | Trang tổng kết mùa: sinh khi `SeasonRules` chuyển mùa — số nhiệm vụ xong, xu kiếm, mục album mới | |
-| W2.7 | Save **v5** + migration từ v4 (thêm `profile/album`, `profile/diary`) | `SaveGame.VERSION` 4 → 5 |
-| W2.8 | Hook "gặp lần đầu" vào 5 nguồn: câu cá, hái hoa/thảo dược, bắt côn trùng, mở hòm hang, nhận tem | Mỗi hook 1 dòng gọi service |
+| W2.1 | `assets/data/album.json`: 5 nhóm (cá, hoa/cây, côn trùng, vật phẩm hang, tem), mỗi mục có `id`, `name`, `kind`, `hint_place`, `tier` | Nội dung là dữ liệu |
+| W2.2 | `game/core/AlbumRules.gd` thuần: `entry_for`, `seen`, `completion` | Test headless |
+| W2.3 | Handler `album_see` trong `game/core/actions/` | Đúng `CONTRACTS.md` |
+| W2.4 | `AlbumPanel.gd`: **6 tab** (5 nhóm + Nhật ký), ô đã gặp có ảnh + tên, ô chưa gặp mờ + gợi ý vùng | Mở từ Sổ tay; spec chi tiết `UI-ALBUM.md` |
+| W2.5 | Nhật ký: mỗi `new_day` ghi tối đa 1 dòng từ sự kiện hôm trước | Tránh spam |
+| W2.6 | Trang tổng kết mùa (khung): số nhiệm vụ, xu, mục album mới | F sẽ thêm danh hiệu |
+| W2.7 | Save **v5** + migration v4 → v5 (`profile/album`, `profile/diary`) | |
+| W2.8 | Hook "gặp lần đầu" vào 5 nguồn: câu cá, hái hoa, bắt côn trùng, mở hòm hang, nhận tem | Mỗi hook 1 dòng gọi service |
+| W2.9 | **Chế độ chụp ảnh** (Should): chụp khung hình, lưu tối đa 12 ảnh vào album | Có thể cắt sang R2 nếu R1 căng |
 
-### 4.3 OUT — không làm trong giai đoạn này
+### 5.3 Phase C — Căn cứ bí mật
 
-- ❌ Căn cứ bí mật (C), hang tầng 2–3 (D), phương tiện (E), lễ hội cuối mùa, truyền thuyết chương sau
-- ❌ 9 mini-game còn lại
-- ❌ Chơi mạng / tài khoản / NetService (spec đã hoãn)
-- ❌ Thay đổi cân bằng kinh tế, giá, loot table
-- ❌ Đổi pipeline bake thế giới (`gen_world.py`, `gen_transit.py`) — tránh rebake 8 phút + 20 phút map
-- ❌ Đụng `artifacts/`, `assets/` nặng, `video/`
-- ❌ Viết lại `GameHUD.gd` (chỉ thêm nút mở Album)
+| Mã | Việc | Ghi chú |
+|---|---|---|
+| W3.1 | `assets/data/base.json`: 5 cấp, giá **200 / 600 / 1.500 / 3.500 / 8.000 xu** + vật liệu theo cấp | Giá lấy từ spec §4, không tự đặt |
+| W3.2 | `game/core/BaseRules.gd` thuần: `cost(level)`, `can_upgrade`, `unlocks(level)` | Test headless |
+| W3.3 | Handler `base_upgrade` + `base_craft` trong `game/core/actions/` | Vật liệu tiêu ở đây |
+| W3.4 | `game/life/base/TreeHouse.gd`: chòi trên cây gần sân bóng, hình khối theo cấp | 5 cấp khác nhau nhìn thấy được |
+| W3.5 | `BasePanel.gd`: nâng cấp, xưởng chế, tủ trưng bày | Tái dùng `Glass.gd`, `RpgMenuFrame` |
+| W3.6 | Xưởng chế: công thức trong `assets/data/crafts.json` (trang trí, dụng cụ, đồ ăn) | Không chế vũ khí mạnh (giữ cân bằng) |
+| W3.7 | Giường nghỉ (hồi thể lực + lưu) + bản đồ kho báu (3 điểm chưa mở) | |
+| W3.8 | Bạn bè ghé chơi: 1 trong 3 bạn theo lịch, thoại, +Affinity có trần ngày | Dùng `Friends.gd`, `Affinity` |
+| W3.9 | Save **v6** + migration v5 → v6 (`profile/base`, `profile/crafts`) | |
+
+### 5.4 Phase D — Hang tầng 2–3 + 9 mini-game
+
+| Mã | Việc | Ghi chú |
+|---|---|---|
+| W4.1 | Mở rộng `puzzles.json` lên **5 bậc** cho 4 loại cũ; sửa `resolved_tier()` để **không âm thầm hạ bậc** (trả lỗi rõ) | R11 |
+| W4.2 | 4 mini-game đợt 1: ghép tranh trượt, mê cung bi, cân đĩa đá, câu đố dân gian/ghép chữ | Rules + Scene + test |
+| W4.3 | 4 mini-game đợt 2: gương dẫn tia sáng (3D), Tháp Hà Nội, ô ăn quan, Sokoban đẩy tượng | |
+| W4.4 | **Hòm Huyền thoại**: chuỗi 3 mini-game giới hạn giờ | Tổ hợp, không cơ chế mới |
+| W4.5 | Hang **tầng 2**: 8–10 phòng, 1 trại, 3–5 nhánh, lối tắt 1 chiều, 1 tường giả, 5 hòm (tới Quý) | `cave_rooms_2.json` |
+| W4.6 | Hang **tầng 3**: như trên + hòm Huyền thoại + đá khắc (mở cổng dịch chuyển) | `cave_rooms_3.json` |
+| W4.7 | 2 bẫy mới: **sàn sập** (rơi xuống tầng dưới), **khí ngủ** (mờ màn, đi chậm) | `TrapRules` + `Traps.gd` |
+| W4.8 | Bọn săn kho báu lậu trong hang: tranh hòm, vô hiệu hoá → công an áp giải → thưởng | Dùng `SubdueRules` |
+
+### 5.5 Phase E — Phương tiện & di chuyển
+
+| Mã | Việc | Ghi chú |
+|---|---|---|
+| W5.1 | **Xe đạp địa hình**: nâng cấp từ xe hiện có, mở bằng chuỗi thắng đua đèo | Khác biệt: leo dốc, tốc độ, độ bền |
+| W5.2 | **Diều lượn**: thả từ đỉnh, lượn theo gió, hạ cánh an toàn | Chuỗi cắm cờ đỉnh |
+| W5.3 | **Thuyền thúng**: sông + biển gần bờ, không lên bờ, lật thì về bờ | Chuỗi dọn sông |
+| W5.4 | **Cân đẩu vân**: thay chiêu Bay hiện có, mây ngũ sắc; ai đã có Bay được tặng | Chuỗi 3 lông khỉ vàng |
+| W5.5 | **5 cổng đá cổ**: làng, thác, đỉnh núi, thành phố, biển; mỗi cổng 1 câu đố nhỏ; dịch chuyển tốn nội lực | Cần đá khắc ở D |
+| W5.6 | Chuỗi nhiệm vụ mở khoá cho từng phương tiện | Dữ liệu JSON, không hardcode |
+
+### 5.6 Phase F — Lễ hội & Tổng kết mùa
+
+| Mã | Việc | Ghi chú |
+|---|---|---|
+| W6.1 | **Tuần lễ hội ngày 29–35**: 4 hoạt động thi (đua thuyền/xe đạp, bóng đá, thả diều, bắn ná) | Dùng lại `Races`, `FootballField`, `Archery` |
+| W6.2 | Chợ đêm + pháo hoa đêm | Trang trí + VFX |
+| W6.3 | Điểm thi → tem mùa; bảng điểm theo ngày | Có trần ngày |
+| W6.4 | **Cửa hàng tem mùa**: trang phục, trang trí, danh hiệu; hết mùa tem mất | Chỗ tiêu cho L2 |
+| W6.5 | **Trang tổng kết mùa** hoàn chỉnh + danh hiệu; giữ tiến trình theo spec §3 | Mở rộng W2.6 |
+| W6.6 | Chuyển mùa: quay vòng theo `seasons.json`, giữ cấp/căn cứ/album/phương tiện/quan hệ | Không xoá tiến trình |
+
+### 5.7 OUT — không làm trong R1–R3
+
+- ❌ 7 vũ khí + 4 bí kíp còn thiếu (R4)
+- ❌ Truyền thuyết chương 2–3 (R4)
+- ❌ Mùa 2–6 nội dung (R4)
+- ❌ Chơi mạng / tài khoản / NetService
+- ❌ Thay đổi cân bằng kinh tế đã phát hành (giá, loot, trần ngày) — chỉ **thêm** chỗ tiêu mới
+- ❌ Đổi pipeline bake thế giới (`gen_world.py`, `gen_transit.py`) — tránh rebake 8 + 20 phút
+- ❌ Đụng `artifacts/`, `video/`; `assets/` chỉ đọc để tối ưu, không sửa nội dung nghệ thuật
+- ❌ Viết lại `GameHUD.gd` (chỉ **sửa kích thước/nút cho touch** theo W1.8, và thêm nút mở Album/Căn cứ — không tái cấu trúc)
+- ❌ Setting "Giảm chuyển động" (R1) — animation hiện đều ≤ 250 ms; thêm khi có phản hồi thật từ người chơi
 - ❌ Bất kỳ thay đổi nào làm đỏ 1 trong 1.114 test hiện có
 
 ---
 
-## 5. User stories & Acceptance Criteria
+## 6. User stories & Acceptance Criteria
 
-> Quy ước: mỗi AC phải **kiểm chứng được bằng lệnh hoặc bằng quan sát cụ thể**, không dùng "hoạt động đúng".
+### Phase A — Đóng gói & Ổn định
 
-### Workstream 1 — Đóng gói & Ổn định
+#### US-01 — Baseline git (P4, Must) — ✅ ĐÃ ĐẠT 14/11/2026
+*Là dev, tôi muốn toàn bộ source trong git để sự cố máy không xoá mất 136k dòng.*
 
-#### US-01 — Baseline git (P3, Must)
-*Là một dev, tôi muốn toàn bộ source nằm trong git để một sự cố máy không xoá mất 283k dòng.*
+**AC-01.1** ✅ `[M]` `git ls-files` = **1.384** file; có `project.godot`, `SceneRebuilder.gd`, `game/`, `tests/run_tests.gd`, `shaders/`.
+**AC-01.2** ✅ `[M]` `git status --porcelain` không còn file source nào chưa track; chỉ còn tài liệu đang soạn (`docs/PRD.md`, `docs/TECH-PLAN.md`, `docs/UI-*.md`).
+**AC-01.3** ✅ `[M]` `git ls-files android` = 0; `git ls-files .superpowers` = 0.
+**AC-01.4** ✅ `[M]` file tracked lớn nhất 20,4 MB ≤ 100 MB; tổng 35,1 MB.
+**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1114 run, 0 failed`.
 
-**AC-01.1** Sau khi commit, `git ls-files` trả **≥ 700** file, trong đó có `project.godot`, `SceneRebuilder.gd`, `game/`, `tests/run_tests.gd`, `shaders/`, `tools/`.
-**AC-01.2** `git status --porcelain` trả **rỗng** (không còn mục untracked ngoài thứ đã gitignore).
-**AC-01.3** `git ls-files android` và `git ls-files .superpowers` trả **rỗng**.
-**AC-01.4** `git ls-files | ForEach-Object { (Get-Item $_).Length } | Measure-Object -Maximum` ≤ **100 MB** (giới hạn cứng của GitHub), hoặc file lớn đã nằm trong LFS.
-**AC-01.5** Clone repo ra thư mục khác, chép `assets/` từ bản phát hành, chạy `godot --headless --import` rồi `run_tests.gd` → in `TESTS PASSED: 1114 run, 0 failed`.
+#### US-02 — Asset trên GitLab, gọn cho mobile (P3, P4, Must)
+*Là người chơi mobile, tôi muốn tải game về nhanh và không tốn 1,7 GB dung lượng.*
 
-#### US-02 — CI bắt hồi quy (P3, Must)
-*Là một dev, tôi muốn mỗi push được kiểm tra tự động để không ai merge code làm hỏng 1.114 test.*
+**AC-02.1** `[M]` Repo asset trên GitLab tồn tại, có tag `assets-v1`; `tools/fetch_assets.ps1` tải + giải nén + in `checksum OK`; chạy lại lần 2 không tải lại.
+**AC-02.2** `[M]` Tổng dung lượng asset sau tối ưu ≤ **1,0 GB** (từ 2.042,7 MB), có bảng so sánh từng nhóm trong `docs/ASSET-OPT.md`.
+**AC-02.3** `[M]` Bản cài đặt lại ≤ **1,0 GB** (từ 1.735 MB) — ngưỡng tính trên **dung lượng tải về**: AAB cho store, APK cho QC. Trước khi đo phải sửa cấu hình đang lệch (`export_format="aab"` nhưng `export_path` là `.apk`).
+**AC-02.4** `[G]` Ảnh A/B ở 3 cảnh đại diện (làng lúc 7:00, hang tầng 1, biển lúc 17:00) ở khoảng cách chơi 1–30 m: không thấy khác biệt khi xem cạnh nhau ở 100%; ảnh lưu `artifacts/asset-ab/`.
+**AC-02.5** `[M]` Không texture nào bị giảm độ phân giải hiển thị dưới ngưỡng texel density đã chốt; danh sách ngoại lệ có lý do ghi trong `ASSET-OPT.md`.
+**AC-02.6** `[G]` Trên thiết bị Android tham chiếu, FPS trung bình 60 giây không giảm quá 5% so với bản trước tối ưu; `AutoQuality` giữ cùng mức.
+**AC-02.7** `[M]` Cách chọn LFS/bundle có lý do ghi trong `docs/ASSET-OPT.md` — **đã chốt: bundle + manifest, không LFS** (xem `TECH-PLAN.md` §asset); hạn mức tier ghi kèm.
 
-**AC-02.1** Workflow chạy trên mỗi push và mỗi PR; thời gian < **10 phút**.
-**AC-02.2** Job **đỏ** khi output `ParseCheck` chứa `SCRIPT ERROR` hoặc `Parse Error` (kể cả khi `failures: 0`).
-**AC-02.3** Job **đỏ** khi output test không chứa dòng `TESTS PASSED:` hoặc chứa `failed` khác `0 failed`.
-**AC-02.4** Job **xanh** trên commit baseline dù process trả exit code 1 — chứng minh CI đọc stdout chứ không tin exit code.
-**AC-02.5** Có 1 commit thử cố tình sửa sai 1 assert → CI đỏ; revert → CI xanh. (Kiểm chứng bằng 2 lần chạy thật, không phải suy luận.)
+#### US-03 — CI bắt hồi quy (P4, Must)
+*Là dev, tôi muốn mỗi push được kiểm tra tự động.*
 
-#### US-03 — Tách `SceneRebuilder.gd` không đổi hành vi (P3, Should)
-*Là một dev, tôi muốn file dựng cảnh không còn 4.967 dòng để sửa camera hay quick travel mà không sợ.*
+**AC-03.1** `[M]` Workflow chạy mỗi push + mỗi PR, < **10 phút**.
+**AC-03.2** `[M]` Job **đỏ** khi output parse-check có `SCRIPT ERROR` / `Parse Error` — và parse-check phải là **`ParseCheckAll.gd`** quét **toàn bộ** `game/` + `tools/` + `tests/` + `SceneRebuilder.gd` (đệ quy), không phải `ParseCheck.gd` hiện tại (chỉ 2 mục: `SceneRebuilder.gd`, `game/world/`; `core/`, `life/`, `ui/` chưa từng được parse-check).
+**AC-03.3** `[M]` Job **đỏ** khi output không có `TESTS PASSED:` hoặc có `failed` khác `0 failed`, hoặc số `run` < 1.114.
+**AC-03.4** `[M]` Job **xanh** trên `81f76b6` (đo hôm nay exit 0; CI vẫn parse stdout để không phụ thuộc exit code).
+**AC-03.5** `[M]` Commit cố tình sửa sai 1 assert → đỏ; revert → xanh (2 lần chạy thật).
+**AC-03.6** `[M]` CI đỏ nếu có file tracked > 100 MB hoặc đường dẫn `assets/` lọt vào `git ls-files`.
 
-**AC-03.1** Sau khi tách, **không file `.gd` nào trong `game/` vượt 1.500 dòng**.
-**AC-03.2** `ParseCheck` in `failures: 0` **và** grep không có `SCRIPT ERROR`.
-**AC-03.3** `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed`.
-**AC-03.4** `VerifyGame.gd -- --fresh` chạy hết, không có domain check mới đỏ (so với log trước khi tách).
-**AC-03.5** Mỗi bước tách là **một commit riêng**, chỉ di chuyển code — diff không chứa thay đổi logic (không đổi biểu thức, không đổi thứ tự gọi).
+#### US-03B — HUD chạm dùng được trên điện thoại (P3, Must)
+*Là người chơi mobile, tôi muốn bấm trúng nút, nhảy được và mở hòm được — như trên PC.*
 
-#### US-04 — Tài liệu khớp thực tế (P3, Must)
-**AC-04.1** `CLAUDE.md` không còn câu `"D:\game is not a git repo"`.
-**AC-04.2** `README.md` ghi **1.114** test, không còn **954**.
-**AC-04.3** `README.md` không còn câu "Chất lượng đồ hoạ đổi trong menu Cài đặt".
-**AC-04.4** `plan6-story.md` được tick đúng trạng thái thật (hoặc ghi rõ "đã ship, plan không cập nhật").
+**AC-03B.1** `[G]` Mọi nút chạm có vùng bấm ≥ **88 px logic** (= 44 dp ở scale 0,5); đo bằng rect thật trong Godot + ảnh chụp trên máy Android tham chiếu.
+**AC-03B.2** `[G]` Trên touch có nút **Nhảy** và nút **E**, chỉ hiện khi `is_touch_needed()`; bấm E mở được hòm, bắt đầu hội thoại, lên xe (3 trường hợp chạy thật).
+**AC-03B.3** `[G]` Touch **không** hiện hotbar 15 ô (`GameHUD.gd:893` hiện đang ngược); vòng chiêu vẫn phủ đủ 15 chiêu.
+**AC-03B.4** `[G]` Thanh đáy và joystick cách mép màn hình ≥ **48 dp** (ngoài vùng gesture hệ điều hành).
+**AC-03B.5** `[M]` Chỉ sửa `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
+**AC-03B.6** `[T]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed` sau khi sửa 3 file HUD.
 
-### Workstream 2 — Album & Nhật ký
+#### US-04 — Tách `SceneRebuilder.gd` không đổi hành vi (P4, Must)
+*Là dev, tôi muốn sửa camera hay quick travel mà không sợ file 4.967 LOC.*
 
-#### US-05 — Xem bộ sưu tập (P2, Must)
-*Là một người chơi nhỏ, tôi muốn mở một trang thấy mình đã bắt được những con cá, hái những bông hoa nào, để biết còn thiếu gì.*
+**AC-04.1** `[M]` Sau khi tách, không file `.gd` nào trong `game/` > **1.500 LOC** — **đơn vị = dòng không rỗng**, đo bằng `python -c "sum(1 for l in open(f,'rb').read().split(b'\n') if l.strip())"`. Ngoại lệ duy nhất: `game/world/Transit.gd` (**1.507 LOC / 1.643 dòng vật lý**) được giữ đến hết W1.5 nhưng phải xuống ≤ 1.500 trong cùng phase A; nếu không, AC này **fail** (hiện đã fail sẵn, không phải xanh).
+> *Vì sao ghi đơn vị:* đo theo **dòng vật lý** thì 7 file vượt 1.500 (`Enemy.gd` 1.670, `Transit.gd` 1.643, `Bicycle.gd` 1.632, `Railway.gd` 1.595, `Cave.gd` 1.588, `WorldTown.gd` 1.567, `Vehicles.gd` 1.530). Đây là nợ thật, nhưng **ngoài phạm vi R1** — ghi nhận ở §1.2, không đưa vào AC để tránh biến R1 thành cuộc tái cấu trúc 7 file.
 
-**AC-05.1** Từ Sổ tay mở được tab **Bộ sưu tập** bằng phím/chuột, không cần điều kiện tiến trình.
-**AC-05.2** Album có đúng **5 tab**: Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem. Mỗi tab hiện `đã gặp / tổng` (ví dụ `7/24`).
-**AC-05.3** Mục đã gặp: hiện tên + hình. Mục chưa gặp: ô mờ, không lộ tên, có gợi ý vùng (ví dụ "ven suối", "trên núi").
-**AC-05.4** Mọi `id` trong `assets/data/album.json` phải tồn tại trong `items.json`/`materials.json`/`loot_tables.json` — kiểm bằng `DataStore.problems()`, trả rỗng.
-**AC-05.5** Test `tests/core/test_album_rules.gd`: 1 mục gặp 2 lần chỉ đếm 1; `completion()` đúng ở 0%, 50%, 100%; state hỏng (id lạ) không crash.
-**AC-05.6** Mở album khi đang trong hội thoại/câu đố/súng sơn → panel không mở (không chồng UI), có test.
+**AC-04.2** `[M]` `ParseCheckAll.gd` (xem AC-03.2) báo `failures: 0` trên toàn repo; grep không có `SCRIPT ERROR`.
+**AC-04.3** `[M]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed`.
+**AC-04.4** `[G]` Golden path 12 mục (Phụ lục A) chạy hết, không mục nào fail; log + ảnh trong `artifacts/golden/`.
+**AC-04.5** `[M]` Mỗi bước tách là 1 commit riêng, diff chỉ di chuyển code (không đổi biểu thức, không đổi thứ tự gọi).
 
-#### US-06 — Ghi nhận "gặp lần đầu" qua service (P2, Must)
-*Là người chơi, khi tôi câu được con cá đầu tiên, album tự ghi — tôi không phải bấm gì.*
+#### US-05 — Tài liệu khớp thực tế (P4, Must)
+**AC-05.1** ✅ `[M]` `CLAUDE.md` dòng 52 ghi đúng git repo + remote + danh sách versioned.
+**AC-05.2** `[M]` `README.md` ghi **1.114** test ở badge và phần Kiểm thử.
+**AC-05.3** `[M]` `README.md` không còn câu "Chất lượng đồ hoạ đổi trong menu Cài đặt"; thay bằng mô tả `AutoQuality`.
+**AC-05.4** `[M]` `2026-09-30-plan6-story.md` được tick đủ 16/16 hoặc ghi rõ "đã ship, plan không cập nhật".
+**AC-05.5** `[M]` `README.md` có mục "Tải asset" trỏ `fetch_assets.ps1` + GitLab; người mới làm theo chạy được.
 
-**AC-06.1** Câu cá lần đầu một loài → state có `profile/album/ca/<id> = {day, place}`; lần 2 không đổi `day`.
-**AC-06.2** Hái hoa/thảo dược, bắt côn trùng, mở hòm hang, nhận tem — mỗi nguồn ghi đúng nhóm của nó.
-**AC-06.3** Việc ghi đi qua `service.request("album_see", ...)`, **không** ghi trực tiếp `core.data` (kiểm bằng grep: không có `core.data["profile"]["album"]` ngoài handler).
-**AC-06.4** Có toast nhẹ khi mục mới được ghi ("Đã ghi vào bộ sưu tập: Cá rô đồng"), và **không** toast khi đã có.
-**AC-06.5** `album_see` với `kind`/`id` không tồn tại → `ok: false`, không ghi state, không crash.
+### Phase B — Album & Nhật ký
 
-#### US-07 — Nhật ký hằng ngày (P1, Should)
-*Là người chơi lớn tuổi, tôi muốn mỗi ngày chơi xong có một dòng ghi lại chuyện đã xảy ra, như một cuốn nhật ký.*
+#### US-06 — Xem bộ sưu tập (P2, Must)
+*Là người chơi nhỏ, tôi muốn thấy mình đã bắt được cá gì, hái hoa nào, còn thiếu gì.*
 
-**AC-07.1** Sau một ngày chơi có ít nhất 1 sự kiện đáng kể (xong nhiệm vụ, mở hòm, thắng thử thách), lúc 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó.
-**AC-07.2** Ngày không có sự kiện nào → **không** có dòng (không ghi "hôm nay không có gì").
-**AC-07.3** Nhật ký giữ tối thiểu **30** dòng gần nhất; dòng cũ hơn bị cắt, không làm phình save.
-**AC-07.4** Câu chữ nằm trong `assets/data/` (mẫu câu + tham số), không viết trong code.
-**AC-07.5** Test: giả lập 3 ngày (có/không/có sự kiện) → đúng 2 dòng, đúng thứ tự, đúng nội dung.
+**AC-06.1** `[G]` Từ Sổ tay mở được tab **Bộ sưu tập**, không cần điều kiện tiến trình.
+**AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng`. "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1)
+**AC-06.3** `[G]` Mục đã gặp: tên + hình + ngày gặp. Mục chưa gặp: ô mờ, **không lộ tên**, có gợi ý vùng.
+**AC-06.4** `[T]` Mọi `id` trong `album.json` tồn tại trong `items/materials/loot_tables`; `DataStore.problems()` trả rỗng.
+**AC-06.5** `[T]` `test_album_rules.gd`: gặp 2 lần đếm 1; `completion()` đúng ở 0/50/100%; state hỏng không crash.
+**AC-06.6** `[G]` Mở Album khi đang hội thoại/câu đố/súng sơn → panel không mở, game không pause chồng.
 
-#### US-08 — Save v5 không mất tiến trình (P1, Must)
-*Là người chơi đang có save cũ, tôi muốn mở game sau khi cập nhật và vẫn còn nguyên tiến trình.*
+#### US-07 — Ghi nhận "gặp lần đầu" (P2, Must)
+*Là người chơi, câu được con cá đầu tiên thì album tự ghi, tôi không phải bấm gì.*
 
-**AC-08.1** `SaveGame.VERSION` = 5; load file v4 → migrate, không mất xu/cấp/vật phẩm/nhiệm vụ/truyền thuyết.
-**AC-08.2** Save v5 mở lại được bằng chính bản v5 (round-trip: ghi → đọc → so sánh state).
-**AC-08.3** File save hỏng/không đọc được → game vẫn vào được bằng save mới, không crash (hành vi hiện có phải giữ).
-**AC-08.4** Test `tests/core/test_save_v5.gd` phủ: v4 đầy đủ, v4 thiếu khoá, v5 round-trip, file rác.
+**AC-07.1** `[G]` Câu cá lần đầu một loài → `profile/album/ca/<id> = {day, place}`; lần 2 không đổi `day`.
+**AC-07.2** `[G]` Hái hoa, bắt côn trùng, mở hòm hang, nhận tem — mỗi nguồn ghi đúng nhóm.
+**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài handler.
+**AC-07.4** `[G]` Toast nhẹ khi mục mới ("Đã ghi vào bộ sưu tập: Cá rô đồng"); **không** toast khi đã có.
+**AC-07.5** `[T]` `album_see` với `kind`/`id` lạ → `ok: false`, không ghi state, không crash.
+
+#### US-08 — Nhật ký hằng ngày (P1, Should)
+*Là người chơi lớn tuổi, mỗi ngày chơi xong có một dòng như cuốn nhật ký.*
+
+**AC-08.1** `[G]` Sau ngày có ≥ 1 sự kiện đáng kể, 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó.
+**AC-08.2** `[T]` Ngày không có sự kiện → không có dòng.
+**AC-08.3** `[M]` Nhật ký giữ tối thiểu 30 dòng gần nhất; dòng cũ bị cắt.
+**AC-08.4** `[M]` Câu chữ nằm trong `assets/data/` (mẫu câu + tham số), không hardcode.
+**AC-08.5** `[T]` Giả lập 3 ngày (có/không/có) → đúng 2 dòng, đúng thứ tự, đúng nội dung.
+
+#### US-09 — Save v5 không mất tiến trình (P1, Must)
+**AC-09.1** `[T]` `SaveGame.VERSION` = 5; load v4 → migrate, không mất xu/cấp/vật phẩm/nhiệm vụ/truyền thuyết.
+**AC-09.2** `[T]` Save v5 round-trip: ghi → đọc → so sánh state.
+**AC-09.3** `[G]` Save hỏng → vào được bằng save mới, không crash; giữ bản `.bak`.
+**AC-09.4** `[T]` `test_save_v5.gd` phủ: v4 đầy đủ, v4 thiếu khoá, v5 round-trip, file rác.
+
+#### US-10 — Chụp ảnh kỷ niệm (P1, Should)
+*Là người chơi, tôi muốn chụp lại khoảnh khắc đẹp và treo nó trong album.*
+
+**AC-10.1** `[G]` Bật chế độ chụp bằng phím tắt/nút HUD; ẩn HUD, khoá di chuyển, có khung ngắm.
+**AC-10.2** `[G]` Chụp xong ảnh vào **khối đầu tab Nhật ký** (không phải tab riêng), tối đa **12** ảnh; ảnh thứ 13 hỏi xoá ảnh cũ.
+**AC-10.3** `[G]` Ảnh lưu trong save (đường dẫn + thumbnail), không phình save quá 2 MB.
+**AC-10.4** `[T]` Chụp khi đang hội thoại/câu đố → không mở; state ảnh sai định dạng → bỏ qua, không crash.
+
+### Phase C — Căn cứ bí mật
+
+#### US-11 — Nâng cấp căn cứ 5 cấp (P1, Must)
+*Là người chơi, tôi muốn có chỗ của riêng mình và thấy nó lớn dần.*
+
+**AC-11.1** `[G]` Căn cứ cấp 1 mua được với **200 xu** + vật liệu theo `base.json`; UI xác nhận trước khi trừ.
+**AC-11.2** `[G]` Đủ 5 cấp đúng giá **200 / 600 / 1.500 / 3.500 / 8.000 xu**; mỗi cấp đổi hình khối nhìn thấy được.
+**AC-11.3** `[T]` Thiếu xu hoặc thiếu vật liệu → `ok: false`, **không** trừ gì (atomic).
+**AC-11.4** `[T]` Nâng cấp khi đã cấp 5 → `ok: false, error: max_level`.
+**AC-11.5** `[G]` State `profile/base = {level, built_day}`; load lại save vẫn đúng cấp.
+**AC-11.6** `[T]` `BaseRules.cost(n)` khớp `base.json`; test cho cả 5 cấp.
+
+#### US-12 — Xưởng chế đồ (P1, Must) — chỗ tiêu cho vật liệu
+*Là người chơi, tôi nhặt tre với đá cả buổi, giờ tôi muốn đổi chúng thành thứ dùng được.*
+
+**AC-12.1** `[G]` Căn cứ cấp ≥ 2 mở xưởng chế; dưới cấp đó panel báo "cần nâng cấp".
+**AC-12.2** `[G]` Chế được ≥ **6** món từ `crafts.json` (trang trí, dụng cụ, đồ ăn); mỗi món hiện công thức + số lượng đang có.
+**AC-12.3** `[T]` Chế đủ nguyên liệu → trừ đúng vật liệu, thêm đúng vật phẩm; thiếu → `ok: false`, không trừ.
+**AC-12.4** `[M]` **Không còn vật liệu chết:** có ≥ 1 công thức dùng mỗi loại trong 6 loại (`tre`, `go`, `day_thung`, `sat_vun`, `da_mau`, `ngoc_hang`); test đối chiếu.
+**AC-12.5** `[T]` Công thức trỏ nguyên liệu không tồn tại → `DataStore.problems()` báo, panel bỏ qua món đó.
+
+#### US-13 — Tủ trưng bày (P2, Must)
+*Là người chơi nhỏ, tôi muốn khoe con cá hiếm nhất của mình.*
+
+**AC-13.1** `[G]` Căn cứ cấp ≥ 3 mở tủ; chọn được 1 mục từ Album để trưng bày.
+**AC-13.2** `[G]` Tủ hiện đúng hình + tên mục đã chọn; đổi mục thì đổi ngay.
+**AC-13.3** `[T]` Chọn mục chưa gặp hoặc id lạ → `ok: false`, giữ mục cũ.
+**AC-13.4** `[G]` Album rỗng → tủ hiện ô trống có gợi ý, không crash.
+
+#### US-14 — Giường nghỉ & bản đồ kho báu (P1, Should)
+**AC-14.1** `[G]` Ngủ ở căn cứ: hồi thể lực, lưu game, chuyển ngày như ngủ ở nhà.
+**AC-14.2** `[G]` Bản đồ kho báu (cấp ≥ 4) đánh dấu **3** điểm kho báu chưa mở; mở rồi thì dấu biến mất.
+**AC-14.3** `[T]` Bản đồ không lộ điểm đã mở; không lộ quá 3 điểm cùng lúc.
+
+#### US-15 — Bạn bè ghé chơi (P1, Should)
+*Là người chơi, tôi muốn căn cứ có người đến chơi, không chỉ là cái chòi trống.*
+
+**AC-15.1** `[G]` Căn cứ cấp ≥ 2: mỗi ngày có **1** trong 3 bạn ghé theo lịch (chiều/tối), có thoại riêng.
+**AC-15.2** `[G]` Nói chuyện với bạn → +Affinity, có trần 1 lần/ngày/bạn.
+**AC-15.3** `[T]` Gọi 2 lần trong cùng ngày → lần 2 không cộng Affinity.
+**AC-15.4** `[G]` Bạn không kẹt trong hình khối căn cứ; rời đi đúng giờ.
+
+#### US-16 — Save v6 (P1, Must)
+**AC-16.1** `[T]` `SaveGame.VERSION` = 6; v4 → v6 và v5 → v6 đều migrate đúng.
+**AC-16.2** `[T]` Round-trip v6; save v6 thiếu khoá `base`/`crafts` → bù mặc định, không crash.
+**AC-16.3** `[G]` Người chơi cũ mở game sau cập nhật: cấp, xu, vật phẩm, album, nhiệm vụ nguyên vẹn.
+
+### Phase D — Hang tầng 2–3 + 9 mini-game
+
+#### US-17 — 8 cơ chế mini-game mới (P2, Must)
+*Là người chơi, tôi muốn mỗi hòm là một câu đố khác nhau, không phải 4 kiểu lặp lại.*
+
+**AC-17.1** `[T]` Mỗi loại mới có `Rules.generate/verify` thuần + test: cùng `seed` → cùng đề; `verify` đúng/sai chính xác.
+**AC-17.2** `[G]` Mỗi loại chơi được bằng chuột + bàn phím **và** chạm (kéo/thả hoặc chạm), không cần phím tắt riêng.
+**AC-17.3** `[G]` Giải sai → hòm khoá **60 giây** và **đổi đề** ở lần mở sau.
+**AC-17.4** `[T]` `puzzles.json` có đủ **5 bậc** cho cả 12 loại cơ chế; `DataStore.problems()` rỗng.
+**AC-17.5** `[T]` `resolved_tier(kind, "quy")` trả `"quy"` khi bậc đó tồn tại; nếu thiếu → trả `""` + lỗi, **không hạ bậc**.
+**AC-17.6** `[G]` Hòm Quý ra đề Quý (đo bằng `puzzle.tier` trong phản hồi service).
+
+#### US-18 — Hòm Huyền thoại (P1, Should)
+*Là người chơi, tôi muốn một phần thưởng xứng với công sức cả mùa.*
+
+**AC-18.1** `[G]` Hòm Huyền thoại yêu cầu **3 mini-game liên tiếp** trong giới hạn thời gian hiển thị rõ.
+**AC-18.2** `[G]` Sai giữa chuỗi → khoá 60 giây, chuỗi reset về câu 1 (không mất vật phẩm).
+**AC-18.3** `[T]` Phần thưởng luôn ở bậc Huyền thoại, không bị pity hạ bậc.
+**AC-18.4** `[G]` Chỉ tồn tại **1** hòm Huyền thoại trong hang tầng 3; mở rồi không mở lại.
+
+#### US-19 — Hang tầng 2 (P1, Must)
+*Là người chơi, tôi muốn hang sâu hơn, không phải 7 phòng rồi hết.*
+
+**AC-19.1** `[G]` Vào tầng 2 từ tầng 1 bằng lối rõ ràng (không cần quick travel dev).
+**AC-19.2** `[G]` Tầng 2 có **8–10 phòng**, **1 trại nghỉ**, **3–5 nhánh**, ≥ 1 lối tắt một chiều, ≥ 1 tường giả.
+**AC-19.3** `[G]` Tường giả mở được bằng cách bắn công tắc bằng ná hoặc soi đèn pin.
+**AC-19.4** `[G]` Có **5 hòm** (Thường → Quý); mỗi hòm dùng mini-game khác nhau.
+**AC-19.5** `[M]` `cave_rooms_2.json` hợp lệ; không phòng nào chồng lên phòng khác; mọi phòng nối được từ lối vào.
+**AC-19.6** `[G]` Trại nghỉ: hồi sinh, lưu, dịch chuyển về làng; dùng được sau khi ngất.
+
+#### US-20 — Hang tầng 3 + 2 bẫy mới (P1, Must)
+**AC-20.1** `[G]` Tầng 3 có 8–10 phòng, 1 trại, hòm Huyền thoại, và **đá khắc** (vật phẩm mở cổng dịch chuyển).
+**AC-20.2** `[G]` Bẫy **sàn sập**: đứng lên → rơi xuống hồ ngầm tầng dưới, không mất đồ, không kẹt.
+**AC-20.3** `[G]` Bẫy **khí ngủ**: màn hình mờ + đi chậm 5 giây, hết thì hồi; không giết người chơi.
+**AC-20.4** `[T]` `TrapRules` có 6 loại; cooldown và điều kiện kích hoạt có test.
+**AC-20.5** `[G]` Ngất trong hang → tỉnh ở trại gần nhất, không mất KN.
+
+#### US-21 — Bọn săn kho báu lậu (P1, Should)
+**AC-21.1** `[G]` Ở tầng 2–3 có kẻ tranh hòm; vô hiệu hoá theo luật `SubdueRules` (không máu).
+**AC-21.2** `[G]` Vô hiệu hoá xong → công an tới nhận (đi bộ nếu xe không vào được) → thưởng xu + huy hiệu.
+**AC-21.3** `[T]` Không trói kịp → kẻ tỉnh và bỏ chạy, không kẹt vĩnh viễn trong hình học.
+
+### Phase E — Phương tiện & di chuyển
+
+#### US-22 — Xe đạp địa hình (P2, Should)
+**AC-22.1** `[G]` Thắng giải đua đèo → xưởng xe tặng xe địa hình; khác xe hiện có ở leo dốc và tốc độ.
+**AC-22.2** `[G]` Xe leo được dốc mà xe cũ phải xuống dắt; không xuyên địa hình ở 3 cung đường thử.
+**AC-22.3** `[G]` Xe không bao giờ mất: bỏ quá 400 m hoặc rơi nước → sáng hôm sau ở sân nhà; trả 10 xu để gọi ngay.
+
+#### US-23 — Diều lượn (P1, Must)
+*Là người chơi, tôi muốn thả diều từ đỉnh núi và bay qua thung lũng.*
+
+**AC-23.1** `[G]` Mở bằng chuỗi cắm cờ đỉnh; chỉ thả được từ đỉnh có gió (HUD hiện hướng gió).
+**AC-23.2** `[G]` Lượn có quán tính, mất độ cao dần, không bay ngược gió vô hạn.
+**AC-23.3** `[G]` Hạ cánh: chạm đất an toàn, không sát thương; hạ xuống nước → ướt và về bờ.
+**AC-23.4** `[G]` Thoát giữa chừng (phím/nút) → về điểm an toàn gần nhất, không rơi tự do.
+**AC-23.5** `[T]` `GliderRules` thuần: đường bay theo gió + seed tái lập được.
+
+#### US-24 — Thuyền thúng (P1, Must)
+**AC-24.1** `[G]` Mở bằng chuỗi dọn sông; đặt/xuống thuyền ở sông và biển gần bờ.
+**AC-24.2** `[G]` Thuyền chỉ đi trên nước; chạm bờ thì dừng, không leo lên đất.
+**AC-24.3** `[G]` Sóng lớn (mùa mưa bão/thời tiết mưa) → thuyền lật, người chơi về bờ, không mất đồ.
+**AC-24.4** `[G]` Không kẹt dưới đáy biển/trong hình học; có nút "về bờ" luôn dùng được.
+**AC-24.5** `[T]` `BoatRules` thuần: lực đẩy, cản nước, ngưỡng lật có test.
+
+#### US-25 — Cân đẩu vân (P1, Must)
+**AC-25.1** `[G]` Mở bằng chuỗi "Truyền nhân Tề Thiên": 3 lông khỉ vàng trong hang + câu đố miếu đỉnh.
+**AC-25.2** `[G]` Bay bằng mây ngũ sắc, thay chiêu Bay cũ; tốc độ/độ cao không kém chiêu cũ.
+**AC-25.3** `[G]` Người chơi đã có chiêu Bay trước cập nhật được **tặng** Cân đẩu vân, không phải làm lại chuỗi (migration).
+**AC-25.4** `[G]` Không bay xuyên địa hình; chạm trần hang thì dừng.
+
+#### US-26 — 5 cổng đá cổ (P1, Must)
+**AC-26.1** `[G]` Có đúng **5** cổng: làng, thác, đỉnh núi, thành phố, biển; mỗi cổng có câu đố nhỏ riêng.
+**AC-26.2** `[G]` Kích hoạt cổng cần đá khắc tương ứng; chưa có → báo thiếu, không mở.
+**AC-26.3** `[G]` Dịch chuyển chỉ giữa 2 cổng **đã kích hoạt**, tốn nội lực theo khoảng cách; hết nội lực → không đi.
+**AC-26.4** `[G]` Không dịch chuyển khi đang trong hội thoại/câu đố/trên phương tiện khác; không kẹt ở đầu nhận.
+**AC-26.5** `[T]` `GateRules` thuần: chi phí, điều kiện, danh sách đích hợp lệ có test.
+
+### Phase F — Lễ hội & Tổng kết mùa
+
+#### US-27 — Tuần lễ hội ngày 29–35 (P1, Must)
+*Là người chơi, tôi muốn mùa có cao trào, không phải 35 ngày giống nhau.*
+
+**AC-27.1** `[G]` Từ ngày 29, làng đổi trang trí, có chợ đêm và **4 hoạt động thi**: đua thuyền/xe đạp, bóng đá, thả diều, bắn ná.
+**AC-27.2** `[G]` Mỗi hoạt động thi được ≥ 1 lần/ngày, có bảng điểm hiện trong ngày.
+**AC-27.3** `[G]` Đêm có pháo hoa; không giật lag quá 10% FPS so với đêm thường.
+**AC-27.4** `[G]` Ngày 35 kết thúc lễ hội; ngày 36 quay vòng mùa theo `seasons.json`.
+**AC-27.5** `[T]` `SeasonRules` vẫn đúng: ngày 29–35 `festival = true`, ngày 36 sai; test biên 28/29/35/36.
+
+#### US-28 — Cửa hàng tem mùa (P1, Must) — chỗ tiêu cho tem
+**AC-28.1** `[G]` Chợ đêm có quầy tem: ≥ 6 món (trang phục, trang trí, danh hiệu), giá bằng tem.
+**AC-28.2** `[G]` Mua được khi đủ tem; mua xong trừ đúng, món đã mua không mua lại.
+**AC-28.3** `[G]` Hết mùa: tem còn lại **mất**, đồ đã mua **giữ** (đúng spec §3).
+**AC-28.4** `[T]` Mua khi thiếu tem → `ok: false`, không trừ; mua trùng → `already_owned`.
+
+#### US-29 — Tổng kết mùa & danh hiệu (P1, Must)
+**AC-29.1** `[G]` Khi chuyển mùa, hiện trang tổng kết: số nhiệm vụ xong, xu kiếm, mục album mới, số bạn thân, điểm lễ hội.
+**AC-29.2** `[G]` Trang tổng kết cấp **1 danh hiệu** theo thành tích (≥ 3 mức), danh hiệu lưu vào hồ sơ.
+**AC-29.3** `[G]` Tiến trình giữ lại đúng spec §3: cấp, căn cứ, album, vũ khí, bí kíp, phương tiện, quan hệ, trang phục.
+**AC-29.4** `[T]` Người chơi chưa gặp mục nào → trang vẫn mở, hiện 0, không chia cho 0.
+
+#### US-30 — Không còn tiền chết (P1, Must) — AC tổng của "không rời rạc"
+**AC-30.1** `[M]` Bảng đối chiếu trong PRD §1.5: cả 6 vòng lặp đều có nguồn **và** chỗ tiêu; test kinh tế khẳng định mỗi loại tiền tệ có ≥ 1 lệnh chi.
+**AC-30.2** `[T]` Test mô phỏng 1 giờ chơi: nhặt vật liệu → nâng cấp/chế → có thay đổi state nhìn thấy được.
+**AC-30.3** `[G]` Chơi 30 phút từ save mới: mở được Album, thấy nhật ký, thấy căn cứ (nếu đủ xu), thấy 1 hòm mới.
 
 ---
 
-## 6. Sơ đồ Mermaid
+## 7. Sơ đồ Mermaid
 
-### 6.1 Luồng chính của giai đoạn
+### 7.1 Lộ trình 3 release
+
+```mermaid
+flowchart LR
+    A["A. Đóng gói và Ổn định<br/>3 tuần<br/>CI, asset mobile, tách file"] --> B["B. Album và Nhật ký<br/>3 tuần<br/>save v5"]
+    B --> R1{"R1<br/>Nền và Sổ tay<br/>tuần 0-6"}
+    R1 --> C["C. Căn cứ bí mật<br/>4 tuần<br/>vật liệu có chỗ tiêu"]
+    C --> D["D. Hang tầng 2-3<br/>+ 9 mini-game<br/>6 tuần"]
+    D --> R2{"R2<br/>Thế giới sâu<br/>tuần 6-16"}
+    R2 --> E["E. Phương tiện<br/>4 tuần"]
+    E --> F["F. Lễ hội và Tổng kết mùa<br/>3 tuần"]
+    F --> R3{"R3<br/>Mùa hè trọn vẹn<br/>tuần 16-23"}
+    R3 --> P["Production-ready Mùa 1<br/>5 trụ cột đóng đủ"]
+    P -.-> R4["R4 backlog<br/>vũ khí, chương 2-3, mùa 2-6"]
+```
+
+### 7.2 Sáu vòng lặp sau khi đóng
 
 ```mermaid
 flowchart TD
-    A["Hiện trạng: 811 file .gd, 1114 test pass<br/>15 file trong git"] --> B{"Duyệt phạm vi?"}
-    B -- "Chưa duyệt" --> Z["Dừng: PRD chờ"]
-    B -- "Duyệt A + B" --> C["W1.1 Git baseline<br/>commit source + .gitignore"]
-    C --> D["W1.3 CI: parse + 1114 test<br/>parse stdout, không tin exit code"]
-    D --> E["W1.4 Tách SceneRebuilder.gd<br/>từng bước, test xanh mỗi bước"]
-    E --> F["W1.5 Dọn rác + sửa doc drift D1-D5"]
-    F --> G["W2.1 album.json + AlbumRules"]
-    G --> H["W2.3 handler album_see + hook 5 nguồn"]
-    H --> I["W2.4 AlbumPanel + W2.5 nhật ký"]
-    I --> J["W2.7 save v5 + migration"]
-    J --> K{"S1-S5 đạt?"}
-    K -- "Không" --> L["Sửa, chạy lại CI"]
-    L --> K
-    K -- "Có" --> M["Bàn giao: @UI-Designer polish, @Architect review<br/>→ giai đoạn C (Căn cứ)"]
+    M1["Nhặt vật liệu<br/>hang, sông, bẫy"] --> C1["Căn cứ 5 cấp"]
+    M1 --> C2["Xưởng chế đồ"]
+    C1 --> C3["Mở tủ, giường, bản đồ"]
+    C2 --> C4["Trang trí, dụng cụ, đồ ăn"]
+    S1["Tem từ truyền thuyết"] --> F1["Chợ tem mùa"]
+    S2["Tem từ lễ hội ngày 29-35"] --> F1
+    F1 --> F2["Trang phục, danh hiệu"]
+    X1["Xu từ việc, bán cá"] --> C1
+    X1 --> F3["Chợ phiên, đồ ăn, đạn"]
+    A1["Gặp loài, mở hòm, nhận tem"] --> B1["Album 6 tab<br/>5 nhóm + Nhật ký"]
+    B1 --> C3
+    B1 --> F4["Trang tổng kết mùa"]
+    F2 --> F4
 ```
 
-### 6.2 Đường đi của một mục album (bắt buộc qua service)
+### 7.3 Nâng cấp căn cứ (tuần tự, atomic)
 
 ```mermaid
 sequenceDiagram
-    participant S as Scene nguồn
-    participant UI as Toast và AlbumPanel
+    participant P as Người chơi
+    participant UI as BasePanel
     participant SVC as LocalService
-    participant R as AlbumRules thuần
-    participant ST as CoreState JSON
+    participant R as BaseRules
+    participant ST as CoreState
 
-    S->>SVC: await request("album_see", {kind, id, place})
-    SVC->>R: entry_for(kind, id)
-    alt id không tồn tại
-        R-->>SVC: null
-        SVC-->>S: {ok: false, error: "unknown_entry"}
-    else đã gặp trước đó
-        R-->>SVC: entry
-        SVC-->>S: {ok: true, events: []}
-    else lần đầu
-        R-->>SVC: entry
-        SVC->>ST: set_at("profile/album/<kind>/<id>", {day, place})
-        SVC-->>S: {ok: true, events: [album_new, toast]}
-        S->>UI: hiện toast "Đã ghi vào bộ sưu tập"
+    P->>UI: bấm "Nâng cấp"
+    UI->>SVC: await request("base_upgrade", {})
+    SVC->>R: can_upgrade(state)
+    alt đang ở cấp 5
+        R-->>SVC: max_level
+        SVC-->>UI: ok false, error max_level
+    else thiếu xu hoặc vật liệu
+        R-->>SVC: cannot_afford
+        SVC-->>UI: ok false, error cannot_afford
+    else đủ điều kiện
+        R-->>SVC: cost của cấp kế
+        SVC->>ST: trừ xu, trừ vật liệu, đặt level
+        SVC-->>UI: ok true, events nâng cấp
+        UI->>P: hiện căn cứ cấp mới
     end
 ```
 
-### 6.3 Vòng đời một mục album
+### 7.4 Một hòm mới (áp dụng cho cả 9 mini-game)
+
+```mermaid
+sequenceDiagram
+    participant P as Người chơi
+    participant H as CaveChests
+    participant SVC as LocalService
+    participant PR as PuzzleRules
+    participant PS as PuzzleScene mới
+
+    P->>H: tương tác hòm
+    H->>SVC: await request("chest_puzzle", {id})
+    SVC->>PR: generate(kind, tier, seed gồm attempt)
+    PR-->>SVC: puzzle đã bỏ khoá "_"
+    SVC-->>H: ok true, puzzle
+    H->>PS: mở cảnh chơi, khoá điều khiển nhân vật
+    P->>PS: giải và gửi đáp án
+    PS->>SVC: await request("chest_try", {id, answer})
+    alt đúng
+        SVC-->>H: ok true, loot, toast
+        H->>P: mở hòm, nhận đồ
+    else sai
+        SVC-->>H: ok false, wait 60
+        H->>P: hòm khoá 60 giây, đề đổi lần sau
+    end
+```
+
+### 7.5 Trạng thái một phương tiện
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ChuaGap: album.json có mục
-    ChuaGap --> DaGap: album_see lần đầu
-    DaGap --> DaGap: album_see lần sau (không đổi day)
-    DaGap --> [*]: tổng kết mùa (chỉ đếm, không xoá)
-    note right of ChuaGap
-        UI: ô mờ + gợi ý vùng
-        Không lộ tên
-    end note
-    note right of DaGap
-        UI: hình + tên + ngày gặp
+    [*] --> Khoa: chưa làm chuỗi
+    Khoa --> SanSang: hoàn thành chuỗi nhiệm vụ
+    SanSang --> DangDung: E để dùng
+    DangDung --> SanSang: E để xuống
+    DangDung --> GapSuCo: rơi nước, lật, hết nội lực
+    GapSuCo --> SanSang: về điểm an toàn, không mất đồ
+    SanSang --> [*]: hết mùa vẫn giữ
+    note right of Khoa
+        Diều: cần đỉnh có gió
+        Thuyền: cần mặt nước
+        Cân đẩu vân: thay chiêu Bay
     end note
 ```
 
 ---
 
-## 7. Edge cases
+## 8. Edge cases
 
-| # | Tình huống | Hành vi mong đợi | Kiểm bằng |
-|---|---|---|---|
-| E1 | `album_see` với `id` không có trong `album.json` | `ok: false`, không ghi state, không crash | AC-06.5 |
-| E2 | Câu cùng một loài cá lần 2 | Không tạo mục mới, không toast, không đổi `day` | AC-05.5, AC-06.4 |
-| E3 | Người chơi đổi ngày máy về quá khứ | Nhật ký không ghi trùng ngày; album không mất mục | test ngày âm/giảm |
-| E4 | Mở Album khi đang trong câu đố / hội thoại / trận súng sơn | Panel không mở, game không pause chồng | AC-05.6 |
-| E5 | Mở Album đúng lúc `new_day` đang chạy (6:00) | Không có 2 lần ghi nhật ký cho 1 ngày | test race: gọi 2 lần liền |
-| E6 | Save v4 có `profile` thiếu khoá `album`/`diary` | Migration bù khoá rỗng, không crash | AC-08.1 |
-| E7 | Save v5 bị sửa tay, `album` là chuỗi thay vì dict | Load bỏ qua phần hỏng, giữ phần còn lại, log 1 dòng | AC-08.3 |
-| E8 | Người chơi xoá save giữa chừng | Vào game mới bình thường, album rỗng, không crash | thủ công |
-| E9 | `assets/data/album.json` thiếu file / JSON sai | `DataStore.problems()` báo lỗi; game vẫn chạy, album tab rỗng | test DataStore |
-| E10 | Mục album trỏ tới item đã bị xoá khỏi `items.json` | `problems()` báo; UI hiện ô "không rõ", không crash | AC-05.4 |
-| E11 | Tổng kết mùa khi người chơi chưa gặp mục nào | Trang tổng kết vẫn mở, hiện 0, không chia cho 0 | test `completion()` = 0 |
-| E12 | CI chạy trên máy không có GPU | Chỉ chạy `--headless`; không gọi `VerifyGame`/capture | AC-02.1 |
-| E13 | `git add .` vô tình nuốt `android/build` 8,5 GB | `.gitignore` chặn trước; CI có bước kiểm `git ls-files android` rỗng | AC-01.3 |
-| E14 | Tách `SceneRebuilder.gd` làm mất thứ tự khởi tạo (service trước, scene sau) | Test + VerifyGame bắt; nếu đỏ thì revert bước đó, không sửa tiếp | AC-03.3, AC-03.4 |
-| E15 | Hai agent cùng sửa `SceneRebuilder.gd` | Chỉ 1 làn sở hữu file tại một thời điểm (quy ước đã có trong plan) | review PR |
+| # | Phase | Tình huống | Hành vi mong đợi | Kiểm bằng |
+|---|---|---|---|---|
+| E1 | A | `fetch_assets` chạy khi đã có asset | Không tải lại, in `checksum OK` | AC-02.1 |
+| E2 | A | Checksum sai / tải dở | Dừng, báo rõ file nào, không ghi đè asset đang dùng | AC-02.1 |
+| E3 | A | Tối ưu làm texture mờ ở cảnh đêm | Hoàn nguyên texture đó, ghi ngoại lệ vào `ASSET-OPT.md` | AC-02.4/02.5 |
+| E4 | A | APK vẫn > 1,0 GB sau tối ưu | Không release; báo rõ nhóm nào còn nặng, cắt LOD/decimate tiếp | AC-02.3 |
+| E5 | A | CI chạy trên máy không GPU | Chỉ `--headless`; không gọi `VerifyGame`/capture | AC-03.1 |
+| E6 | A | Runner đổi hành vi exit code | CI vẫn đúng vì đọc stdout | AC-03.3/03.4 |
+| E7 | A | `git add .` nuốt `android/build` | `.gitignore` chặn; CI kiểm `git ls-files android` rỗng | AC-03.6 |
+| E8 | A | Tách file làm mất thứ tự khởi tạo | Test + golden path bắt; revert bước đó, không sửa tiếp | AC-04.3/04.4 |
+| E9 | B | `album_see` với id lạ | `ok: false`, không ghi state, không crash | AC-07.5 |
+| E10 | B | Câu cùng loài cá lần 2 | Không mục mới, không toast, không đổi `day` | AC-06.5/07.4 |
+| E11 | B | Đổi ngày máy về quá khứ | Nhật ký không ghi trùng ngày; album không mất mục | test ngày giảm |
+| E12 | B | Mở Album khi đang câu đố/hội thoại | Panel không mở, không pause chồng | AC-06.6 |
+| E13 | B | Mở Album đúng lúc `new_day` | Không 2 dòng nhật ký cho 1 ngày | test gọi 2 lần liền |
+| E14 | B | Save v4 thiếu khoá `album`/`diary` | Migration bù rỗng, không crash | AC-09.1 |
+| E15 | B | Ảnh chụp thứ 13 | Hỏi xoá ảnh cũ, không tự xoá | AC-10.2 |
+| E16 | C | Thiếu 1 vật liệu khi nâng cấp | `ok: false`, **không trừ xu** (atomic) | AC-11.3 |
+| E17 | C | Nâng cấp khi đang ở cấp 5 | `max_level`, không trừ | AC-11.4 |
+| E18 | C | Chế món khi túi đầy | `ok: false`, không trừ nguyên liệu | AC-12.3 |
+| E19 | C | Bạn ghé chơi lúc người chơi đang ngủ | Không spawn chồng; hôm sau mới ghé | AC-15.1 |
+| E20 | C | Save v5 có `base` sai kiểu (chuỗi) | Bỏ qua phần hỏng, giữ phần còn lại, log 1 dòng | AC-16.2 |
+| E21 | D | Hòm Quý nhưng `puzzles.json` thiếu bậc Quý | `ok: false` + lỗi rõ, **không** âm thầm ra đề Thường | AC-17.5 |
+| E22 | D | Giải sai rồi thoát cảnh giữa chừng | Hòm vẫn khoá 60 giây; lần sau đề khác | AC-17.3 |
+| E23 | D | Sàn sập làm rơi ra ngoài hình học hang | Đẩy về phòng gần nhất, không mất đồ | AC-20.2 |
+| E24 | D | Người chơi chơi mini-game bằng chạm | Mọi loại chơi được không cần bàn phím | AC-17.2 |
+| E25 | D | Kẻ săn kho báu bị kẹt trong tường | Tự giải phóng sau 10 giây hoặc teleport về điểm spawn | AC-21.3 |
+| E26 | E | Thả diều khi hết gió | Không cất cánh, HUD báo "chờ gió" | AC-23.1 |
+| E27 | E | Hạ cánh xuống mái nhà/vực | Về điểm an toàn gần nhất, không sát thương | AC-23.3/23.4 |
+| E28 | E | Thuyền lật giữa biển xa bờ | Về bờ an toàn, không mất đồ, thuyền hồi sau 1 ngày | AC-24.3/24.4 |
+| E29 | E | Dịch chuyển khi hết nội lực | `ok: false`, đứng yên tại cổng | AC-26.3 |
+| E30 | E | Người chơi có chiêu Bay từ save cũ | Được tặng Cân đẩu vân khi migrate, không phải làm lại chuỗi | AC-25.3 |
+| E31 | F | Lễ hội nhưng người chơi vào giữa tuần 29 | Tham gia phần còn lại, không lỡ toàn bộ | AC-27.1 |
+| E32 | F | Hết mùa khi đang trong lễ hội | Tổng kết chạy sau khi rời hoạt động, không cắt giữa cảnh thi | AC-29.1 |
+| E33 | F | Mua món tem đã mua | `already_owned`, không trừ tem | AC-28.4 |
+| E34 | F | Đổi ngày máy để ăn tem 2 lần | Trần ngày theo `core_day_index()`, không cày lại được | test trần |
+| E35 | F | Người chơi chưa gặp mục album nào | Trang tổng kết hiện 0, không chia cho 0 | AC-29.4 |
+| E36 | All | Save hỏng giữa 2 phiên bản | Vào game mới, giữ `.bak`, không crash | AC-09.3/16.3 |
 
 ---
 
-## 8. Rủi ro & giả định
+## 9. Rủi ro & giả định
 
-### 8.1 Rủi ro của giai đoạn
+### 9.1 Rủi ro
 
 | Mã | Rủi ro | Xác suất | Tác động | Giảm thiểu |
 |---|---|---|---|---|
-| G1 | Tách `SceneRebuilder.gd` gây hồi quy khó tìm | TB | Cao | Tách từng bước, 1 commit/bước, test + VerifyGame mỗi bước; bước nào đỏ thì revert |
-| G2 | Asset 2 GB không đưa lên git được → clone mới không chạy | Cao | TB | Chọn LFS hoặc asset pack riêng (Q2); CI chỉ cần source + `assets/data` |
-| G3 | CI đỏ vì exit code 1 (R6) | Chắc chắn | TB | Parse stdout (AC-02.3/02.4) |
-| G4 | Album thành "danh sách chết" — người chơi không quan tâm | TB | TB | Gắn phần thưởng nhỏ khi hoàn thành bộ (spec §4 đã có "hoàn thành bộ sưu tập được thưởng lớn") |
-| G5 | Save v5 làm hỏng save của người chơi thật | Thấp | Rất cao | Migration có test v4 đầy đủ/thiếu khoá/rác; giữ bản backup `.bak` trước khi ghi |
-| G6 | Phình phạm vi: Album kéo theo trang trí, tủ trưng bày, căn cứ | Cao | TB | OUT ở §4.3 là chốt; mọi thêm mới phải qua duyệt lại PRD |
+| G1 | Tách `SceneRebuilder.gd` gây hồi quy khó tìm | TB | Cao | 1 commit/bước; test + golden path mỗi bước; bước đỏ thì revert |
+| G2 | Instance GitLab self-hosted không geo/HA — mất máy là mất asset gốc | TB | Cao | Đã chốt bundle + `SHA256SUMS`; **giữ bản asset gốc trên máy dev** + 1 ổ ngoài; phương án dự phòng: chia pack theo vùng |
+| G3 | Tối ưu không đưa APK xuống ≤ 1,0 GB mà không giảm chất lượng | TB | Cao | Ưu tiên LOD + decimate + dedupe trước khi giảm texture; nếu vẫn không đạt thì chia asset theo tiến trình tải (nêu ở W1.3, cần duyệt lại) |
+| G4 | CI đỏ vì exit code | Thấp | TB | Đo hôm nay exit 0; vẫn parse stdout |
+| G5 | Album thành danh sách chết | TB | TB | Gắn thưởng khi hoàn thành bộ + tủ trưng bày (C) + trang tổng kết (F) |
+| G6 | Phình phạm vi giữa chừng | Cao | Cao | OUT §5.7 là chốt; mọi thêm mới phải sửa PRD và duyệt lại |
+| G7 | Save v5/v6 làm hỏng save người chơi thật | Thấp | Rất cao | Migration có test v4/v5; giữ `.bak`; không đổi nghĩa khoá cũ |
+| G8 | Hang tầng 2–3 vượt công vì pipeline bake | TB | Cao | Tái dùng khung `SecretCave` + `cave_rooms.json`; không đổi pipeline bake thế giới |
+| G9 | Phương tiện đụng `PlayerController` + camera (vùng dễ vỡ) | Cao | Cao | Chỉ làm sau W1.5 (đã tách); mỗi phương tiện 1 Rules riêng, không sửa chung |
+| G10 | Căn cứ 8.000 xu quá xa với nhịp 200–300 xu/giờ | TB | TB | Đo nhịp thật trong R2; nếu cấp 5 cần > 30 giờ thì hạ giá hoặc thêm nguồn vật liệu |
+| G11 | 9 mini-game nhàm, trùng cơ chế | TB | TB | Mỗi loại 1 cơ chế khác nhau (kéo, xoay, cân, ánh sáng, xếp, đẩy); playtest 3 người trước khi làm đợt 2 |
+| G12 | Lễ hội khó test vì phụ thuộc ngày thật | Cao | TB | Thêm chế độ tua ngày trong `VerifyGame`/debug (không đưa vào bản phát hành) |
+| G13 | Mini-game mới không chơi được bằng chạm | TB | Cao (mobile) | AC-17.2 bắt buộc chạm; test trên thiết bị tham chiếu mỗi đợt |
+| G14 | 9 mini-game + 2 tầng hang làm nổ số test, chậm CI | TB | TB | Shard test (đã có `test_parallel.py`); CI giữ < 10 phút |
 
-### 8.2 Giả định (cần kiểm chứng)
+### 9.2 Giả định (cần kiểm chứng)
 
-| # | Giả định | Cần kiểm chứng bởi |
+| # | Giả định | Kiểm bởi |
 |---|---|---|
-| A1 | Người chơi thật sự muốn một bộ sưu tập | **[giả định]** — chưa có dữ liệu người chơi; nên thử với 3–5 người trước khi đầu tư màn hình lớn |
-| A2 | `assets/` có thể tách khỏi repo mà vẫn dựng lại được | kiểm bằng clone khô |
-| A3 | Tách `SceneRebuilder.gd` không cần đổi API nội bộ | đọc kỹ trước khi bắt đầu; nếu phải đổi API thì chia nhỏ hơn nữa |
-| A4 | 1.114 test là baseline đúng, không có test bị skip ngầm | runner in `1114 run, 0 failed`; cần xác nhận không có `--only` mặc định |
-| A5 | Album 5 nhóm là đủ cho mùa 1 | spec §9 liệt kê 5 nhóm; có thể thiếu "ảnh chụp" — chưa làm chế độ chụp ảnh |
+| A1 | Người chơi muốn bộ sưu tập và căn cứ | **[giả định]** — chưa có dữ liệu người chơi; thử 3–5 người sau R1 |
+| A2 | Asset tách khỏi repo vẫn dựng lại được | clone khô ở AC-01.5 |
+| A3 | Tách `SceneRebuilder` không cần đổi API nội bộ | đọc kỹ trước; nếu phải đổi thì chia nhỏ hơn |
+| A4 | 1.114 test là baseline đúng, không skip ngầm | runner in `1114 run`; xác nhận không có `--only` mặc định |
+| A5 | APK ≤ 1,0 GB đạt được mà mắt thường không thấy khác | đo A/B ở AC-02.4; nếu không đạt, xem G3 |
+| A6 | Nhịp 200–300 xu/giờ vẫn đúng sau khi thêm C | đo trong R2 (G10) |
+| A7 | Người chơi chấp nhận 1 mùa 35 ngày là "đủ dài" | **[giả định]** — cần thử với người chơi thật |
+| A8 | Nội dung tiếng Việt trong `assets/data` hiển thị đúng trên mọi nền tảng | kiểm bằng ảnh chụp UI trên Android + Windows |
 
 ---
 
-## 9. Câu hỏi cần người dùng chốt
+## 10. Quyết định đã chốt (2026-11-14)
 
-> Chỉ 3 câu. Mỗi câu có **đề xuất mặc định** — nếu đồng ý cả ba, chỉ cần trả lời "OK".
+### Q1 — Phạm vi? → **ĐÃ CHỐT: tất cả A→F, một lộ trình tới production**
 
-### Q1 — Phạm vi giai đoạn này?
+Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm trong roadmap: 9 mini-game (D), hang tầng 2–3 (D), căn cứ (C), 4 phương tiện (E), lễ hội + chợ tem + tổng kết (F), và các mục ngoài A–E (vũ khí, truyện chương 2–3, mùa 2–6) nằm ở **R4 backlog** — có tên, có ước lượng, không bị bỏ sót.
 
-**Đề xuất mặc định:** **A + B** — "Đóng gói & Ổn định" (git baseline, CI, tách `SceneRebuilder.gd`, dọn rác, sửa doc) cộng "Album & Nhật ký", khoảng 3 tuần.
+### Q2 — Asset 2 GB lên repo thế nào? → **ĐÃ CHỐT: GitLab + tối ưu cho mobile**
 
-Lý do: source hiện không nằm trong git (rủi ro mất không phục hồi được), và Album là tính năng rẻ nhất trong 4 phương án nội dung mà vẫn cho người chơi kết quả thấy được.
+- Source giữ GitHub (`github.com/1bilstar/mua-he-nam-ay`); **asset sang repo GitLab riêng**, tải bằng `tools/fetch_assets.ps1` + checksum.
+- **Bắt buộc tối ưu dung lượng cho mobile, không giảm chất lượng**: mục tiêu APK **≤ 1,0 GB** (từ 1.735 MB), kiểm bằng ảnh A/B ở 3 cảnh (AC-02.4).
+- Repo asset: `git.thuongh.xyz` (CE self-hosted, `glab` đã đăng nhập). Cách đóng gói **đã chốt: bundle + manifest + `SHA256SUMS`, không LFS** — LFS bắt mọi clone kéo đủ 2 GB và trả bandwidth cho thứ ta không dùng; asset gốc vẫn giữ trên máy dev vì instance không geo/HA.
 
-Các lựa chọn khác: **C** Căn cứ bí mật · **D** Hang tầng 2–3 + 9 mini-game · **E** Phương tiện & di chuyển.
+### Q3 — Mức QC trước merge? → **ĐÃ CHỐT: chạy game thật là cổng chính, unit test sau**
 
-### Q2 — Đưa asset 2 GB lên repo thế nào?
-
-**Đề xuất mặc định:** **Source + dữ liệu lên GitHub, asset nặng phát hành riêng.**
-- Vào git: `.gd`, `.tscn`, `project.godot`, `shaders/`, `tests/`, `tools/`, `ui/`, `assets/data/`, `assets/places.json`, `assets/world/*.json`, `export_presets.cfg`.
-- Không vào git: `assets/` 2 GB (model, texture, audio), `android/build` 8,5 GB, `artifacts/`, `video/`.
-- Asset đóng gói thành `assets-pack-v1.zip` đính kèm GitHub Release, có script `tools/fetch_assets.ps1` tải và giải nén.
-
-Lý do: GitHub chặn file > 100 MB và phàn nàn repo > 1 GB; LFS miễn phí chỉ 1 GB storage/tháng nên 2 GB asset sẽ tốn phí và vẫn chậm. Cách này giữ repo nhẹ (~30–50 MB) và CI chạy nhanh.
-
-Phương án khác: **Git LFS toàn bộ `assets/`** (đơn giản hơn cho dev, tốn phí) · **Đưa tất cả lên, chấp nhận repo nặng** (không khuyến nghị).
-
-### Q3 — Mức kiểm soát chất lượng bắt buộc trước khi merge?
-
-**Đề xuất mặc định:** **CI bắt buộc parse + toàn bộ 1.114 test; `VerifyGame` chạy tay cuối mỗi workstream.**
-- Mỗi PR: `ParseCheck` 0 `SCRIPT ERROR` **và** `TESTS PASSED: <n> run, 0 failed`, với `n` không giảm.
-- Test mới bắt buộc cho: mọi action mới (`album_see`), migration save, `AlbumRules`.
-- `VerifyGame` (25 phút, cần GPU) **không** đưa vào CI — chạy tay trước khi kết thúc giai đoạn, log lưu vào `artifacts/`.
-
-Lý do: CI headless chạy được ở mọi nơi; `VerifyGame` cần cửa sổ GPU nên sẽ làm CI chậm và dễ flaky.
-
-Phương án khác: **thêm `VerifyGame -- --only=<domain>` vào CI** (chậm hơn, cần runner có GPU) · **chỉ parse, test chạy tay** (không khuyến nghị).
+- **Cổng chính:** golden path 12 mục (Phụ lục A) chạy trên bản build thật, có log + ảnh trong `artifacts/golden/`; chạy cuối **mỗi release** và trước mỗi merge lớn.
+- **Cổng phụ:** CI `ParseCheckAll.gd` (toàn repo, đệ quy) + `TESTS PASSED: 1114 run, 0 failed` trên mỗi push; không tin exit code.
+- `VerifyGame` (25 phút, cần GPU) chạy tay cuối mỗi phase, không đưa vào CI.
 
 ---
 
-## 10. Bàn giao
+## 11. Ba câu hỏi cần chốt (mỗi câu có mặc định — "OK" là nhận cả ba)
 
-### 10.1 Tài liệu
+> **Đã đóng ở v2.2:** Q-01 (phạm vi) — người dùng chốt **"tất cả, đầy đủ"** 14/11. Q-03 (cổng QC) — chốt **"chạy game thật trước, unit test sau"**. Q-02 (ngưỡng mobile) — đang áp dụng mặc định, sẽ xác nhận bằng số đo thật ở W1.3.
+>
+> Ba câu dưới đây là phần **còn mở**, lấy từ `TECH-PLAN.md` §11 (do @Architect nêu) — đều là quyết định không thể suy ra từ code.
+
+### Q-04 — Thiết bị Android tham chiếu để đo?
+
+**Đề xuất mặc định:** **máy tầm trung 2021–2023** — Snapdragon 6xx/7xx, **6 GB RAM**, màn 1080p, Android 12+. Ghi đúng model vào `docs/ASSET-OPT.md` **trước** khi đo APK/FPS, và dùng đúng máy đó cho mọi lần đo sau.
+
+*Vì sao hỏi:* ngưỡng "không giảm chất lượng" và "FPS không giảm quá 5%" chỉ so sánh được nếu thiết bị cố định. Không có model, AC-02.6 không kiểm chứng được.
+
+### Q-05 — Phát hành AAB hay APK?
+
+**Đề xuất mặc định:** **AAB cho store, APK cho QC**; ngưỡng **1,0 GB** tính trên **dung lượng người chơi tải về**. Trước khi đo phải sửa cấu hình đang lệch: `export_presets.cfg` ghi `export_format="aab"` nhưng `export_path` là `...apk`.
+
+*Vì sao hỏi:* hai định dạng cho hai con số khác nhau; nếu không chốt trước, mỗi bên báo một số và không ai sai.
+
+### Q-06 — Nếu sau tối ưu vẫn > 1,0 GB thì sao?
+
+**Đề xuất mặc định:** **chia pack theo vùng** (base + 3 vùng), tải phần đang chơi — thêm **~1 tuần** vào R1. Chỉ làm nếu số đo thật ở W1.3 vẫn vượt; không làm trước.
+
+*Vì sao hỏi:* đây là quyết định **kiến trúc runtime** (streaming asset), không phải tinh chỉnh export — làm muộn sẽ phải sửa cả đường load.
+
+### Ghi chú: 5 câu của @UI-Designer — PM đã tự quyết, không đưa lên người dùng
+
+Đây là **lỗi parity/defect**, không phải lựa chọn phạm vi, nên tôi chốt luôn theo đề xuất của UI (đều nằm trong "ready for production"):
+
+| Câu | Chốt | Nơi ghi |
+|---|---|---|
+| Sửa kích thước chạm ngay R1? | **Có** — 3 file HUD, không đổi `project.godot` | W1.8, AC-03B.5 |
+| Thêm nút Nhảy + nút E? | **Có** — 88 px, chỉ hiện ở touch | AC-03B.2 |
+| Hotbar 15 ô trên touch? | **Bỏ** — vòng chiêu đã phủ 15 chiêu | AC-03B.3 |
+| Setting "Giảm chuyển động"? | **Không ở R1** — animation hiện ≤ 250 ms | OUT §5.7 |
+| Ảnh chụp để đâu? | **Khối đầu tab Nhật ký**, tối đa 12 | AC-06.2, AC-10.2 |
+
+---
+
+## 12. Bàn giao
+
+### 12.1 Tài liệu
 
 | Tài liệu | Đường dẫn |
 |---|---|
 | PRD này | `D:\game\docs\PRD.md` |
-| Spec gameplay gốc | `docs/superpowers/specs/2026-09-29-gameplay-design.md` |
+| Spec gameplay gốc (5 trụ cột, kinh tế, hang, căn cứ) | `docs/superpowers/specs/2026-09-29-gameplay-design.md` |
 | Spec bắn cung + súng sơn | `docs/superpowers/specs/2026-10-18-archery-paintball-design.md` |
 | Spec nước thực | `docs/superpowers/specs/2026-10-24-realistic-water-design.md` |
 | Bản đồ đợt 1 + trạng thái plan | `docs/superpowers/plans/2026-09-29-wave1-overview.md` |
 | Hợp đồng service/state | `game/core/CONTRACTS.md` |
+| Kế hoạch kỹ thuật (bàn giao @Architect) | `D:\game\docs\TECH-PLAN.md` |
+| Thiết kế UI/UX (bàn giao @UI-Designer) | `D:\game\docs\UI-UX.md` (**849 dòng**) |
+| Spec Album + Nhật ký chi tiết | `D:\game\docs\UI-ALBUM.md` (**910 dòng**) |
+| Mockup HUD (mở bằng trình duyệt) | `D:\game\docs\mockups\ui-hud.html` |
 
-### 10.2 Việc tiếp theo (sau khi người dùng duyệt)
+### 12.2 Việc của từng bên (khi người dùng duyệt)
 
-1. **@Architect** — chốt kiến trúc cho W1.4 (ranh giới tách `SceneRebuilder.gd`), W1.3 (hình dạng CI), W2.7 (save v5 + migration), và review rủi ro G1/G5.
-2. **@UI-Designer** — luồng màn hình Album (5 tab, ô mờ, gợi ý vùng), vị trí nút mở trong Sổ tay, và cách hiển thị toast "mục mới" không chồng HUD.
-3. **Tôi (@ProductSpec)** — cập nhật PRD thành v1.1 khi phạm vi chốt, và viết acceptance test dạng checklist cho từng workstream.
+| Bên | Việc |
+|---|---|
+| **@Architect** | W1.2 (repo asset `git.thuongh.xyz`, bundle + manifest), W1.3 (pipeline tối ưu + chỉ số), W1.4 (CI + `ParseCheckAll.gd`), W1.5 (ranh giới tách `SceneRebuilder` + hạ `Transit.gd`), save v5/v6, kiến trúc C/D/E (Rules mới, `base.json`, `cave_rooms_2/3.json`, `GliderRules`/`BoatRules`/`GateRules`) |
+| **@UI-Designer** | **W1.8** (HUD chạm: 3 file, ngưỡng 88 px, nút Nhảy + E, bỏ hotbar touch), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
+| **@ProductSpec** | Giữ Phụ lục A (golden path), viết checklist nghiệm thu từng release, cập nhật PRD khi phạm vi đổi, kiểm số liệu trước mỗi release |
 
-### 10.3 Trạng thái
+### 12.3 Trạng thái
 
-**DỪNG.** PRD đang ở trạng thái *chờ duyệt phạm vi*. Chưa có thiết kế kỹ thuật, chưa có code, chưa commit, chưa export. Trả lời Q1–Q3 (hoặc "OK" để nhận cả ba mặc định) để mở giai đoạn.
+**CHỜ DUYỆT LẦN CUỐI — v2.2.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v2.1) và `UI-UX.md` + `UI-ALBUM.md` (v2.2). Còn **3 câu mở** (Q-04…Q-06, §11) — đều có mặc định, nói "OK" là chạy. Chưa có code mới, chưa commit, chưa export.
+
+**Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
+
+---
+
+## Phụ lục A — Golden path 12 mục (cổng QC chính)
+
+Chạy trên build thật, save mới, ~30 phút. Mỗi mục ghi **Đạt/Không** + ảnh chụp.
+
+| # | Mục | Kỳ vọng |
+|---|---|---|
+| 1 | Vào game mới, tạo nhân vật | Vào được làng, không lỗi script |
+| 2 | Nhập môn (Mẹ → trưởng thôn → bảng tin) | 4 bước xong, nhiệm vụ đầu tiên nhận được |
+| 3 | Làm 1 việc bảng tin | Nhận thưởng xu, nhiệm vụ đánh dấu xong |
+| 4 | Câu 1 con cá | Cá vào túi; nếu có B: toast album |
+| 5 | Mở 1 hòm hang | Mini-game mở, giải được, nhận đồ |
+| 6 | Ngủ 1 đêm ở nhà | Sang ngày mới, có tiền tiêu vặt, nhật ký (B) |
+| 7 | Mở Album (B) | 6 tab, đúng số đã gặp, ảnh ở đầu tab Nhật ký |
+| 8 | Mở Sổ tay (J) | 3 tab, nhiệm vụ đúng trạng thái |
+| 9 | Đi xe đạp 100 m | Lên/xuống xe, không xuyên địa hình |
+| 10 | Vào hang tầng 1 | Vào được, có trại, có hòm |
+| 11 | Nói chuyện 1 NPC | Hội thoại mở/đóng, không kẹt |
+| 12 | Lưu và load lại | Vị trí, xu, nhiệm vụ, album/base giữ nguyên |
+
+**Mở rộng theo release:** R2 thêm "nâng cấp căn cứ + chế 1 món + mở hòm Quý + xuống hang tầng 2"; R3 thêm "thả diều + đi thuyền + dịch chuyển cổng + chơi 1 hoạt động lễ hội + xem tổng kết mùa".
