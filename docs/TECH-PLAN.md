@@ -570,7 +570,7 @@ Quy ước chung (đã có trong `CONTRACTS.md`): handler **thuần**, trả `{o
 | 9 | Tách S3 interaction + S4 wiring | `ui/`, `core/` | 8 | như trên |
 | 10 | Sửa doc drift D3–D6 | `README.md`, plan6 | — | AC-05.2→05.5 |
 | 11 | Album: data + `AlbumRules` + `AlbumActions` | `assets/data/album.json`, `core/` | 2 | AC-06.4/06.5, AC-07.5 |
-| 12 | Album UI 5 tab (bàn giao @UI-Designer) | `ui/AlbumPanel.gd` | 11 | AC-06.1→06.3, 06.6 |
+| 12 | Album UI 6 tab (bàn giao @UI-Designer) | `ui/AlbumPanel.gd` | 11 | AC-06.1→06.3, 06.6 |
 | 13 | Hook 5 nguồn | câu cá, hoa, côn trùng, hòm, tem | 11 | AC-07.1→07.4 |
 | 14 | Nhật ký | `diary_write` + data mẫu câu | 11 | AC-08.1→08.5 |
 | 15 | Save v5 + migration | `SaveGame.gd` | 11,14 | AC-09.1→09.4 |
@@ -745,3 +745,4 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.1 | 2026-11-14 | ADR-04: thêm cột **dòng thực chuyển** và đính chính — S1–S5 chuyển **2.729** dòng, còn **~2.876** (không phải "~2.100"), nên **không đạt 1.500 LOC trong R1** | Cộng lại dải dòng thật trong file 5.605 dòng, không dùng ước lượng |
 | v1.1 | 2026-11-14 | §8.1 thêm **W1.8 HUD chạm**, chốt **4 file** (thêm `HudRadialLayout.gd`) | `BUTTON := 60.0` nằm ở `HudRadialLayout.gd:9`, sửa ở call-site sẽ lệch vòng chiêu |
 | v1.1 | 2026-11-14 | Đồng bộ với PRD v2.2: Album **6 tab** | PRD v2.2 đổi "5 tab + ảnh rời" thành 6 tab, ảnh trong Nhật ký |
+| v1.2 | 2026-11-14 | §8.2 dòng 12: **Album UI 6 tab** (bản cũ còn sót "5 tab") | Đối chiếu PRD v2.3 + UI-UX.md; AC-06.2 chốt 6 tab, dòng 573 là chỗ duy nhất còn lệch |

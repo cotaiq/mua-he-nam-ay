@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.2** (đối chiếu `TECH-PLAN.md` + `UI-UX.md`; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.3** (đối chiếu `TECH-PLAN.md` v1.1 + `UI-UX.md`; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
 | **Trạng thái** | **Full scope A→F, chờ duyệt lần cuối** — R1–R3 cam kết, R4 để backlog |
@@ -218,7 +218,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 | # | UI nêu | Kiểm lại | Đã áp vào PRD |
 |---|---|---|---|
 | U1 | AC-06.2 ("đúng 5 tab") mâu thuẫn AC-10.2 ("tab Ảnh của tôi") | **Đúng.** `UI-ALBUM.md` §0 chốt **6 tab dọc**: 5 nhóm sưu tầm + **Nhật ký**; "Tổng kết mùa" là **nút ở chân rail**, không phải tab | AC-06.2 → 6 tab; AC-10.2 → ảnh là **khối đầu tab Nhật ký**, tối đa 12 |
-| U2 | Nút chạm quá nhỏ trên điện thoại (21/29/30 dp) | **Đúng.** `GameHUD.gd:639` `actions.custom_minimum_size.y = 42` (rail); hotbar 58, nút hành động 60. Với `stretch canvas_items` + `aspect keep`, máy 20:9 (800×360 dp) cho scale **0,5** → 21/29/30 dp, dưới ngưỡng 44 dp. Đổi `aspect = expand` không cứu (vẫn khớp chiều cao) | Thêm **W1.8** + **US-03B**, ngưỡng **88 px logic (= 44 dp)**; chỉ sửa 3 file HUD, không đổi `project.godot` |
+| U2 | Nút chạm quá nhỏ trên điện thoại (21/29/30 dp) | **Đúng.** Rail 42 px: `game/ui/MapPanel.gd:36` `const RAIL_BTN := 42.0`; hotbar 58, nút hành động 60 (`game/HudRadialLayout.gd:9` `const BUTTON := 60.0`). Với `stretch canvas_items` + `aspect keep`, máy 20:9 (800×360 dp) cho scale **0,5** → 21/29/30 dp, dưới ngưỡng 44 dp. Đổi `aspect = expand` không cứu (vẫn khớp chiều cao) | Thêm **W1.8** + **US-03B**, ngưỡng **88 px logic (= 44 dp)**; chỉ sửa **4 file HUD** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`), không đổi `project.godot` |
 | U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → **bỏ hotbar trên touch** (vòng chiêu đã phủ 15 chiêu) |
 | U4 | Số đo tài liệu lệch: `UI-ALBUM.md` 910 dòng, `JournalPanel.gd` 426, `GameHUD.gd` 923 | **Đúng cả ba** (đo lại: 910 / 426 / 923) | §1.2, §1.4, §12.1 đã sửa; ghi thành D8–D10 ở §1.7 |
 
@@ -251,7 +251,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 |---|---|---|---|
 | S1 | Clone mới dựng lại được | clone GitHub + tải asset GitLab + `--headless --import` + test → `TESTS PASSED: 1114 run, 0 failed` | R1 |
 | S2 | Mọi push được kiểm tra | PR cố tình hỏng 1 assert → CI đỏ < 10 phút; revert → xanh | R1 |
-| S3 | Không file nào quá lớn | không file `.gd` nào trong `game/` > 1.500 **LOC** (dòng không rỗng; ngoại lệ duy nhất: `Transit.gd` phải xuống ≤ 1.500 trong W1.5) | R1 |
+| S3 | Không file nào quá lớn | `SceneRebuilder.gd` **≤ 3.000 dòng vật lý** cuối R1, **≤ 1.500 LOC** cuối R2 (sau S6/S7); file mới ≤ 800 LOC; mọi file `.gd` khác trong `game/` ≤ 1.500 **LOC** (dòng không rỗng; ngoại lệ duy nhất: `Transit.gd` phải xuống ≤ 1.500 trong W1.5) | R1 + R2 |
 | S4 | Giao được trên mobile | APK ≤ **1,0 GB** (từ 1.735 MB), ảnh A/B không khác biệt ở khoảng cách chơi | R1 |
 | S5 | Người chơi thấy tiến bộ | Album mở được, đúng số mục; nhật ký có ≥ 1 dòng sau 1 ngày chơi | R1 |
 | S6 | Vật liệu có chỗ tiêu | chơi 1 giờ nhặt được ≥ 5 vật liệu và tiêu được trong căn cứ/xưởng | R2 |
@@ -303,7 +303,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 | Phase | Tên | Mục tiêu | Đầu ra kiểm chứng được | Phụ thuộc | Ước lượng | Cổng ra (exit criteria) |
 |---|---|---|---|---|---|---|
-| **A** | Đóng gói & Ổn định | Clone mới chạy được; CI bắt hồi quy; asset mobile gọn; file 4.967 LOC được tách | `fetch_assets` + CI xanh + APK ≤ 1,0 GB + không file > 1.500 dòng | — | **3 tuần** | S1, S2, S3, S4 |
+| **A** | Đóng gói & Ổn định | Clone mới chạy được; CI bắt hồi quy; asset mobile gọn; `SceneRebuilder.gd` (5.605 dòng vật lý) được tách | `fetch_assets` + CI xanh + APK ≤ 1,0 GB + `SceneRebuilder` ≤ 3.000 dòng vật lý cuối R1 | — | **3 tuần** | S1, S2, S3, S4 |
 | **B** | Album & Nhật ký | Người chơi thấy tiến bộ; "gặp lần đầu" được ghi | Album 6 tab + save v5 | A | **3 tuần** | S5, S9 |
 | **C** | Căn cứ bí mật | Vật liệu có chỗ tiêu; mục tiêu dài hạn | Căn cứ 5 cấp + xưởng chế + tủ trưng bày + save v6 | B | **4 tuần** | S6, S9 |
 | **D** | Hang tầng 2–3 + 9 mini-game | Trụ cột giải đố đóng đủ; hòm Quý/Huyền thoại có thật | 13/13 mini-game, 5 bậc đề, 3 tầng hang, 6/6 bẫy | C | **6 tuần** | S7, S9 |
@@ -354,10 +354,10 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 | W1.2 | **Repo asset trên GitLab** (`git.thuongh.xyz`, CE self-hosted — `glab` đã đăng nhập, không cần token mới) + `tools/fetch_assets.ps1` tải theo tag, kiểm SHA-256 | Architect chốt: **bundle + manifest + `SHA256SUMS`, KHÔNG dùng LFS** (2 GB blob chỉ đọc; LFS bắt mọi clone kéo đủ 2 GB). Asset gốc vẫn giữ trên máy dev vì instance không geo/HA |
 | W1.3 | **Tối ưu asset cho mobile, không giảm chất lượng nhìn thấy** | ASTC/ETC2, LOD cho `.glb`, re-encode `.jpg`/`.png` theo texel density, bitrate audio; mục tiêu APK ≤ 1,0 GB |
 | W1.4 | **CI** (GitHub Actions): `ParseCheckAll.gd` (quét đệ quy toàn `game/`+`tools/`+`tests/`+`SceneRebuilder.gd`) + `run_tests.gd`, đọc stdout; chặn file > 100 MB và `assets/` lọt vào | Không đưa `VerifyGame` vào CI (cần GPU, 25 phút) |
-| W1.5 | **Tách `SceneRebuilder.gd`** (4.967 LOC) theo ranh giới có sẵn: camera / quick travel / service wiring / new-day / dựng cảnh; **kèm hạ `Transit.gd` 1.507 → ≤ 1.500 LOC** | Chỉ di chuyển code, 1 commit/bước, test xanh mỗi bước |
+| W1.5 | **Tách `SceneRebuilder.gd`** (**5.605 dòng vật lý / 4.967 LOC**) theo ranh giới có sẵn: camera / quick travel / service wiring / new-day / dựng cảnh — vòng **S1–S5**; mục tiêu cuối R1 là **≤ 3.000 dòng vật lý** (vòng S6/S7 đưa xuống ≤ 1.500 LOC ở R2); **kèm hạ `Transit.gd` 1.507 → ≤ 1.500 LOC** | Chỉ di chuyển code, 1 commit/bước, test xanh mỗi bước |
 | W1.6 | **Dọn rác:** `git gc` (782 MB), xoá `.superpowers/sdd/base` (357 file), xoá probe tạm | |
 | W1.7 | **Sửa doc drift D3–D6** | README 954 → 1.114; bỏ menu chất lượng; tick plan6 (0/16); thêm mục "tải asset" vào README |
-| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, bỏ hotbar trên touch, đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
+| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, bỏ hotbar trên touch, đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
 
 ### 5.2 Phase B — Album & Nhật ký
 
@@ -478,13 +478,15 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-03B.2** `[G]` Trên touch có nút **Nhảy** và nút **E**, chỉ hiện khi `is_touch_needed()`; bấm E mở được hòm, bắt đầu hội thoại, lên xe (3 trường hợp chạy thật).
 **AC-03B.3** `[G]` Touch **không** hiện hotbar 15 ô (`GameHUD.gd:893` hiện đang ngược); vòng chiêu vẫn phủ đủ 15 chiêu.
 **AC-03B.4** `[G]` Thanh đáy và joystick cách mép màn hình ≥ **48 dp** (ngoài vùng gesture hệ điều hành).
-**AC-03B.5** `[M]` Chỉ sửa `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
-**AC-03B.6** `[T]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed` sau khi sửa 3 file HUD.
+**AC-03B.5** `[M]` Chỉ sửa **4 file**: `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
+> *Vì sao 4 file:* đường kính nút hành động **không nằm trong `GameHUD.gd`** mà ở `game/HudRadialLayout.gd:9` `const BUTTON := 60.0`; `ring_position()` trừ `BUTTON * 0.5` để căn tâm, nên sửa ở call-site `GameHUD.gd:402–404` sẽ **lệch cả vòng chiêu**. Đổi hằng số ở nguồn là cách duy nhất giữ vòng chiêu tròn.
+**AC-03B.6** `[T]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed` sau khi sửa 4 file HUD.
 
 #### US-04 — Tách `SceneRebuilder.gd` không đổi hành vi (P4, Must)
 *Là dev, tôi muốn sửa camera hay quick travel mà không sợ file 4.967 LOC.*
 
-**AC-04.1** `[M]` Sau khi tách, không file `.gd` nào trong `game/` > **1.500 LOC** — **đơn vị = dòng không rỗng**, đo bằng `python -c "sum(1 for l in open(f,'rb').read().split(b'\n') if l.strip())"`. Ngoại lệ duy nhất: `game/world/Transit.gd` (**1.507 LOC / 1.643 dòng vật lý**) được giữ đến hết W1.5 nhưng phải xuống ≤ 1.500 trong cùng phase A; nếu không, AC này **fail** (hiện đã fail sẵn, không phải xanh).
+**AC-04.1** `[M]` **Mốc tách `SceneRebuilder.gd` (đo cả hai đơn vị):** cuối **R1** (sau vòng S1–S5) file còn **≤ 3.000 dòng vật lý** (≈ 2.550 LOC); cuối **R2** (sau vòng S6/S7) còn **≤ 1.500 LOC**. Mỗi file **mới** sinh ra từ việc tách ≤ **800 LOC**. Mọi file `.gd` khác trong `game/` ≤ **1.500 LOC** — **đơn vị = dòng không rỗng**, đo bằng `python -c "sum(1 for l in open(f,'rb').read().split(b'\n') if l.strip())"`. Ngoại lệ duy nhất: `game/world/Transit.gd` (**1.507 LOC / 1.643 dòng vật lý**) phải xuống ≤ 1.500 LOC trong W1.5; nếu không, AC này **fail** (hiện đã fail sẵn, không phải xanh).
+> *Vì sao mốc đổi so với v2.2:* S1–S5 chỉ chuyển được **2.729 dòng vật lý**, để lại ~2.550 LOC — mốc "≤ 1.500 LOC trong R1" **không thể đạt**. Bảng cộng dòng đầy đủ ở ADR-04, `TECH-PLAN.md`.
 > *Vì sao ghi đơn vị:* đo theo **dòng vật lý** thì 7 file vượt 1.500 (`Enemy.gd` 1.670, `Transit.gd` 1.643, `Bicycle.gd` 1.632, `Railway.gd` 1.595, `Cave.gd` 1.588, `WorldTown.gd` 1.567, `Vehicles.gd` 1.530). Đây là nợ thật, nhưng **ngoài phạm vi R1** — ghi nhận ở §1.2, không đưa vào AC để tránh biến R1 thành cuộc tái cấu trúc 7 file.
 
 **AC-04.2** `[M]` `ParseCheckAll.gd` (xem AC-03.2) báo `failures: 0` trên toàn repo; grep không có `SCRIPT ERROR`.
@@ -938,7 +940,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 | Câu | Chốt | Nơi ghi |
 |---|---|---|
-| Sửa kích thước chạm ngay R1? | **Có** — 3 file HUD, không đổi `project.godot` | W1.8, AC-03B.5 |
+| Sửa kích thước chạm ngay R1? | **Có** — 4 file HUD, không đổi `project.godot` | W1.8, AC-03B.5 |
 | Thêm nút Nhảy + nút E? | **Có** — 88 px, chỉ hiện ở touch | AC-03B.2 |
 | Hotbar 15 ô trên touch? | **Bỏ** — vòng chiêu đã phủ 15 chiêu | AC-03B.3 |
 | Setting "Giảm chuyển động"? | **Không ở R1** — animation hiện ≤ 250 ms | OUT §5.7 |
@@ -968,14 +970,19 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 | Bên | Việc |
 |---|---|
 | **@Architect** | W1.2 (repo asset `git.thuongh.xyz`, bundle + manifest), W1.3 (pipeline tối ưu + chỉ số), W1.4 (CI + `ParseCheckAll.gd`), W1.5 (ranh giới tách `SceneRebuilder` + hạ `Transit.gd`), save v5/v6, kiến trúc C/D/E (Rules mới, `base.json`, `cave_rooms_2/3.json`, `GliderRules`/`BoatRules`/`GateRules`) |
-| **@UI-Designer** | **W1.8** (HUD chạm: 3 file, ngưỡng 88 px, nút Nhảy + E, bỏ hotbar touch), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
+| **@UI-Designer** | **W1.8** (HUD chạm: 4 file, ngưỡng 88 px, nút Nhảy + E, bỏ hotbar touch), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
 | **@ProductSpec** | Giữ Phụ lục A (golden path), viết checklist nghiệm thu từng release, cập nhật PRD khi phạm vi đổi, kiểm số liệu trước mỗi release |
 
 ### 12.3 Trạng thái
 
-**CHỜ DUYỆT LẦN CUỐI — v2.2.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v2.1) và `UI-UX.md` + `UI-ALBUM.md` (v2.2). Còn **3 câu mở** (Q-04…Q-06, §11) — đều có mặc định, nói "OK" là chạy. Chưa có code mới, chưa commit, chưa export.
+**CHỜ DUYỆT LẦN CUỐI — v2.3.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.1) và `UI-UX.md` + `UI-ALBUM.md`. Còn **3 câu mở** (Q-04…Q-06, §11) — đều có mặc định, nói "OK" là chạy. Chưa có code mới, chưa commit, chưa export.
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
+
+**Sửa đổi v2.3 (so với v2.2):** hai điểm do @Architect kiểm chứng bằng code, đã sửa **đồng bộ mọi chỗ xuất hiện** trong tài liệu (không chỉ dòng được nêu):
+1. **AC-04.1 + S3 + phạm vi A + W1.5** — mốc tách `SceneRebuilder` đổi thành **≤ 3.000 dòng vật lý cuối R1, ≤ 1.500 LOC cuối R2** (mốc cũ "≤ 1.500 LOC trong R1" bất khả thi: S1–S5 chỉ chuyển 2.729 dòng vật lý).
+2. **AC-03B.5/03B.6 + W1.8 + §1.9 U2 + §11 + §12.2 bàn giao** — phạm vi HUD chạm là **4 file**, thêm `game/HudRadialLayout.gd` (hằng số `BUTTON := 60.0` ở `:9`; sửa ở call-site sẽ lệch cả vòng chiêu).
+3. **Đính chính trích dẫn:** rail 42 px nằm ở `game/ui/MapPanel.gd:36 const RAIL_BTN := 42.0`, **không phải** `GameHUD.gd:639` (dòng đó là `actions.custom_minimum_size.y` của hộp thoại cài đặt). Con số 42 đúng, chỗ trích sai.
 
 ---
 
