@@ -17,12 +17,20 @@ extends RefCounted
 
 const WRAITH_SHADER := preload("res://shaders/realism_ghost.gdshader")
 const MIX_SHADER := preload("res://shaders/ghost_wraith_mix.gdshader")
-const NOISE := preload("res://assets/textures/noise_rgba.png")
 
 const HEAD := Vector3(0.0, 1.53, 0.02)
 const HEAD_R := Vector3(0.12, 0.155, 0.13)
 
 static var _dot: Texture2D
+static var _noise: Texture2D
+
+
+# Loaded on first use, not with preload(): the CI parse gate runs on a
+# checkout without assets/ (the 2 GB live in the asset repo) and must parse.
+static func noise_tex() -> Texture2D:
+	if _noise == null:
+		_noise = load("res://assets/textures/noise_rgba.png")
+	return _noise
 
 
 # Soft round glow sprite for particles (a bare QuadMesh draws a hard square).
@@ -138,7 +146,7 @@ class Builder:
 static func _wraith_mat(tint: Color, core_tint: Color, strength: float, core: float, phase: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WRAITH_SHADER
-	m.set_shader_parameter("noise_tex", NOISE)
+	m.set_shader_parameter("noise_tex", noise_tex())
 	m.set_shader_parameter("wraith", true)
 	m.set_shader_parameter("tint", tint)
 	m.set_shader_parameter("core_tint", core_tint)
@@ -151,7 +159,7 @@ static func _wraith_mat(tint: Color, core_tint: Color, strength: float, core: fl
 static func _mix_mat(mode: int, albedo: Color, alpha: float, phase: float, priority: int) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = MIX_SHADER
-	m.set_shader_parameter("noise_tex", NOISE)
+	m.set_shader_parameter("noise_tex", noise_tex())
 	m.set_shader_parameter("mode", mode)
 	m.set_shader_parameter("albedo", albedo)
 	m.set_shader_parameter("alpha", alpha)
