@@ -280,11 +280,15 @@ foreach ($pack in $todo) {
     foreach ($entry in (Get-ChildItem $stagedAssets)) {
         $entries += $entry.Name
         $target = Join-Path $assetsDir $entry.Name
-        if (Test-Path $target) {
+        if (-not (Test-Path $target)) {
+            Move-Item $entry.FullName $target
+        } elseif ($entry.PSIsContainer) {
             $null = robocopy $entry.FullName $target /E /MOVE /NFL /NDL /NJH /NJS /NP
             if ($LASTEXITCODE -ge 8) { Fail "robocopy $($entry.Name) lỗi (exit $LASTEXITCODE)" }
         } else {
-            Move-Item $entry.FullName $target
+            # file lẻ đã có sẵn trong assets/ (vd places.json từ clone sạch): ghi đè
+            Copy-Item $entry.FullName $target -Force
+            Remove-Item $entry.FullName -Force
         }
     }
     Remove-Item $stage -Recurse -Force
