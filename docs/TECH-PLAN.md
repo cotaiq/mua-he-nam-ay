@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
-| **Tài liệu** | TECH-PLAN v1.0 (kiến trúc tổng, phủ R1–R3) |
+| **Tài liệu** | TECH-PLAN v1.3 (kiến trúc tổng, phủ R1–R3) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @Architect (Principal Solution Architect) |
-| **Trạng thái** | **Chờ duyệt cùng PRD v2.2** — chưa sửa code, chưa commit |
-| **Nguồn** | `docs/PRD.md` v2.2, `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14 |
+| **Trạng thái** | **Spec đã khép — PRD v2.4.** R1 bước 1–3 đã gộp `main` (`1d842ab`); tài liệu này chỉ chốt kiến trúc, không chứa code |
+| **Nguồn** | `docs/PRD.md` v2.4, `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14 |
 | **Phạm vi** | A (đóng gói/ổn định), B (album/nhật ký), C (căn cứ), D (hang 2–3 + 9 mini-game), E (phương tiện), F (lễ hội/tổng kết) |
 
 > **Quan hệ với `TECH-DESIGN.md`:** TECH-DESIGN.md (848 dòng) là bản chi tiết của **A + B** — CI, tách `SceneRebuilder`, `album.json`, save v5, asset pack. Tài liệu này là bản **tổng A→F**: nó **kế thừa** TECH-DESIGN cho A/B và **bổ sung** C/D/E/F, đồng thời **sửa 3 điểm** ở TECH-DESIGN/PRD mà lần đo hôm nay cho thấy chưa đúng (§2). Khi hai tài liệu mâu thuẫn: **TECH-PLAN thắng** cho phần kiến trúc, PRD thắng cho phần phạm vi/AC.
@@ -35,9 +35,9 @@
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Commit hiện tại | `81f76b6` (baseline) | `main`, 3 commit |
-| File tracked | 1.384 file / 35,1 MB | từ PRD, khớp `git status` sạch |
-| `.git` | **782 MB** | cần `git gc --aggressive` (W1.6) |
+| Commit hiện tại | `1d842ab` (merge R1 vào `main`); đo tại `f6cd9f6` — **19 commit** | baseline `81f76b6` là 3 commit |
+| File tracked | **1.429 file / 36,8 MB** | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
+| `.git` | **34,4 MB** | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 33,4 MB); W1.6 xong |
 | Remote source | `github.com/1bilstar/mua-he-nam-ay` | giữ nguyên |
 | GitLab | `git.thuongh.xyz`, API **19.5.3**, `enterprise:false` (CE self-hosted) | đã đăng nhập sẵn bằng `glab` (user `thuong.truong`); **không cần xin token mới** |
 | Godot | 4.7.2 stable, `Godot_v4.7.2-stable_win64_console.exe` | `GODOT_BIN` trong `tools/test_parallel.py` |
@@ -731,10 +731,10 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 |---|---|---|
 | **@SWE-Builder** | R1 bước 1→6 (nền: gc, ParseCheckAll, CI, asset repo, census, tối ưu) — **chưa** làm B cho tới khi nền xanh | §8.1, ADR-01/02/03 |
 | **@UI-Designer** | `UI-UX.md`: Album **6 tab** (5 nhóm sưu tầm + Nhật ký), BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết. W1.8 sửa **4 file** — xem §8.1 | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
-| **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7). Còn **1 điểm mới**: P7/AC-04.1 không đạt 1.500 LOC trong R1 — đề nghị đổi mốc thành ≤ 3.000 dòng vật lý cuối R1, ≤ 1.500 LOC cuối R2 | ADR-04, §3 P7 |
-| **@MausBot** | Duyệt Q1–Q3 §11 | — |
+| **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7), **đã đóng P7/AC-04.1** (mốc ≤ 3.000 dòng vật lý cuối R1 / ≤ 1.500 LOC cuối R2) và **đã đồng bộ US-03 AC với CI thật** (PRD v2.4). Còn 1 mục nhỏ đã quyết giữ nguyên: số AC nhảy 16.3 → 16.5, không đánh lại | ADR-04, §3 P7 |
+| **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Việc còn lại: push lên GitHub + chạy Actions thật để đóng AC-03.5 ("2 lần chạy thật") | — |
 
-**Trạng thái:** tài liệu xong, **chưa sửa một dòng code nào, chưa commit, chưa export**. HEAD vẫn `81f76b6`; working tree có `M docs/PRD.md`, `?? docs/TECH-DESIGN.md`, `?? docs/TECH-PLAN.md`.
+**Trạng thái (14/11/2026, sau merge R1):** spec đã khép — PRD **v2.4**, `UI-UX.md` đã đồng bộ **6 tab**; R1 bước 1–3 (parse gate, 5-job CI, track 1,5 MB data asset) đã gộp `main` (`1d842ab`), cây sạch tại `f6cd9f6` (HEAD lúc đo). **Chưa push lên GitHub, chưa export.** Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4.
 
 **Nhật ký sửa đổi**
 
@@ -746,3 +746,4 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.1 | 2026-11-14 | §8.1 thêm **W1.8 HUD chạm**, chốt **4 file** (thêm `HudRadialLayout.gd`) | `BUTTON := 60.0` nằm ở `HudRadialLayout.gd:9`, sửa ở call-site sẽ lệch vòng chiêu |
 | v1.1 | 2026-11-14 | Đồng bộ với PRD v2.2: Album **6 tab** | PRD v2.2 đổi "5 tab + ảnh rời" thành 6 tab, ảnh trong Nhật ký |
 | v1.2 | 2026-11-14 | §8.2 dòng 12: **Album UI 6 tab** (bản cũ còn sót "5 tab") | Đối chiếu PRD v2.3 + UI-UX.md; AC-06.2 chốt 6 tab, dòng 573 là chỗ duy nhất còn lệch |
+| v1.3 | 2026-11-14 | Header + §1.1 + §13: trạng thái thật sau merge — PRD v2.4, `main` @ `f6cd9f6` (merge `1d842ab`), **19 commit**, **1.429 file / 36,8 MB**, `.git` 34,4 MB sau gc; đóng 2 mục bàn giao (P7/AC-04.1, duyệt Q1–Q3) | M6 của review R1: tài liệu còn ghi "chưa commit, HEAD 81f76b6, chờ duyệt" trong khi R1 bước 1–3 đã lên `main` |

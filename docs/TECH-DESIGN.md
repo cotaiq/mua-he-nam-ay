@@ -55,7 +55,7 @@ Quy ước số dòng: **"dòng code" = dòng không rỗng**. Đây là đúng 
 
 **(b) `ParseCheck.gd` hiện chỉ kiểm 46/532 file.** `tools/ParseCheck.gd:6` chỉ đi qua `res://SceneRebuilder.gd` và `res://game/world/` — mà `DirAccess.get_files_at()` **không đệ quy**, nên chỉ 45 file phẳng trong `game/world/`. Nó in `PARSE FAIL` và `PARSE CHECK done, failures: N`, **không bao giờ in `SCRIPT ERROR`**. Vì vậy AC-02.2 ("đỏ khi output ParseCheck chứa `SCRIPT ERROR`") **không thể đạt** với công cụ hiện tại: grep một chuỗi không tồn tại luôn trả rỗng → CI xanh giả. Phải viết `tools/ParseCheckAll.gd` (§2.8).
 
-**(c) Test không cần 2 GB asset — trừ đúng một suite.** Grep toàn bộ `tests/`: chỉ `tests/cave2/test_secret_cave_bake.gd` đọc `res://assets/cave2/floor1_meta.json` + `floor1_mesh.bin`. Không script nào `preload("res://assets/...")`. Nghĩa là **một clone sạch + 1 MB dữ liệu là chạy đủ 1.114 test** — nếu ta đưa `assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json` vào git (§5.1). Đây là điều kiện để CI trên `ubuntu-latest` khả thi trong < 10 phút.
+**(c) Test chỉ cần ~1,5 MB dữ liệu, không cần 2 GB asset — nhưng 17 suite, không phải 1.** Bản trước ghi "trừ đúng một suite" là **sai**: đo lại 14/11/2026, **17 suite** đọc asset thật lúc chạy (audio manifest, world binary, mesh) và nằm trong `tests/needs_assets.txt` — 141 test. Trên clone **không** có `assets/` (đúng trạng thái CI): **973 run + 141 skipped = 1.114, 0 failed**; `run_tests.gd` in `SKIP <path> (assets absent)` cho từng suite, và `tools/ci/ci_check.py` **đỏ** nếu `run + skipped ≠ 1.114`, nên một suite không thể biến mất âm thầm. Cũng sai nốt câu "không script nào `preload("res://assets/...")`": `GhostVisual.gd` từng preload texture và làm đỏ cổng parse trên checkout không asset — đã đổi sang `load()` khi dùng (`cbe188b`). Đưa `assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json` vào git (§5.1) là đủ cho 973 test còn lại — điều kiện để CI trên `ubuntu-latest` khả thi trong < 10 phút.
 
 ### 1.3 PRD lệch code — 12 điểm
 
@@ -556,7 +556,7 @@ Test `tests/core/test_save_v5.gd` (thay `test_save_v4.gd`):
 - v5 có `album` là chuỗi → `upgrade` giữ `{}`, `problems()` không nổ.
 - file rác → `.bak`, `read()` trả `{}` (giữ hành vi cũ).
 
-### 4.8 Contract dữ liệu cho UI (5 tab + nhật ký + tổng kết mùa)
+### 4.8 Contract dữ liệu cho UI (6 tab: 5 nhóm sưu tầm + Nhật ký; "Tổng kết mùa" là nút ở chân rail, không phải tab)
 
 UI **không** đọc `CoreState` trực tiếp và **không** tự ghép câu. Một hàm thuần cấp model:
 
@@ -608,7 +608,7 @@ Mở từ Sổ tay: `JournalPanel` giữ tab "Bộ sưu tập" hiện có (vật
 | `tests/core/test_album_actions.gd` | album_see lần 1/lần 2/lạ; bad_path guard; diary_note + roll 3 ngày (có/không/có); gọi roll 2 lần; days cắt 30; season_roll đổi mùa 1 lần | ~12 |
 | `tests/core/test_diary_rules.gd` | compose: mẫu ưu tiên, ngày trống → {}, marks rỗng + mẫu nền → {}, câu ghép đúng tham số, seed tất định | ~8 |
 | `tests/core/test_save_v5.gd` | §4.7 | ~6 |
-| `tests/ui/test_album_model.gd` | 5 tab, tên ẩn khi chưa gặp, permille, diary mới nhất trước, season.prev | ~6 |
+| `tests/ui/test_album_model.gd` | 6 tab, tên ẩn khi chưa gặp, permille, diary mới nhất trước, season.prev | ~6 |
 | `tests/test_album_panel.gd` | mở/đóng, không mở khi đang hội thoại/puzzle (AC-05.6), Esc | ~4 |
 | `tests/test_data_store.gd` (sửa) | thêm `album` + `diary` vào `problems()` | +2 |
 
@@ -778,7 +778,7 @@ Chặn cứng:
 | W2.2 `AlbumRules` + test | 1,0 | |
 | W2.7 save v5 + `WRITABLE` + test | 1,0 | |
 | W2.3 handler + 5 hook + test | 1,5 | |
-| W2.4 `AlbumModel` + `AlbumPanel` 5 tab | 2,5 | SWE 1,5 + UI-Designer 1,0 (song song) |
+| W2.4 `AlbumModel` + `AlbumPanel` 6 tab | 2,5 | SWE 1,5 + UI-Designer 1,0 (song song) |
 | W2.5 nhật ký (`DiaryRules` + data + UI) | 1,0 | |
 | W2.6 tổng kết mùa | 1,0 | |
 | Buffer + VerifyGame cuối + sửa phát sinh | 1,5 | |
@@ -798,7 +798,7 @@ Với 2 người (SWE + UI-Designer) và W2.4/W2.5 song song với W1.4: **≈ 3
 - `CLAUDE.md` không còn "is not a git repo"; `README.md` ghi đúng số test và bỏ menu chất lượng; `plan6-story.md` được tick hoặc ghi chú "đã ship".
 
 **W2 (B)**
-- 5 tab đúng số mục thật (5/7/5/8/6 = 31); ô chưa gặp không lộ tên, có gợi ý vùng.
+- 6 tab: 5 nhóm sưu tầm đúng số mục thật (5/7/5/8/6 = 31) + Nhật ký; ô chưa gặp không lộ tên, có gợi ý vùng.
 - `album_see` là đường duy nhất ghi `profile/album` (grep: ngoài handler + rules không có `"profile"]["album"`).
 - Save v4 → v5 không mất gì; v5 round-trip; save rác vẫn vào game.
 - Nhật ký: 3 ngày (có/không/có) → đúng 2 dòng, đúng thứ tự; ≤ 30 dòng; câu chữ trong `assets/data/diary.json`.
