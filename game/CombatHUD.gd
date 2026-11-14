@@ -4,30 +4,43 @@ extends Control
 
 const SLOTS := [["Q", "combo", "Gậy", "stick", "act_attack"], ["K", "kame", "Chưởng", "kame", "act_kame"], ["C", "dash", "Lướt", "dash", "act_dive"], ["R", "parry", "Đỡ", "parry", "act_parry"], ["H", "meditate", "Thiền", "meditate", "act_meditate"], ["G", "shield", "Lá chắn", "shield", "act_shield"], ["B", "quake", "Chấn địa", "quake", "act_quake"], ["Z", "kick", "Phi cước", "kick", "act_kick"], ["Y", "dinh_than", "Định thân", "dinh_than", "act_dinh_than"], ["J", "star_leap", "Nhảy sao", "star_leap", "act_star_leap"], ["L", "whirlwind", "Lốc gió", "whirlwind", "act_whirlwind"], ["U", "water_bridge", "Cầu nước", "water", "act_water"], ["P", "heal_aura", "Hồi phục", "heal", "act_heal"], ["M", "fireflies", "Đom đóm", "fireflies", "act_fireflies"], ["", "fan", "Quạt Ba Tiêu", "fan", "act_fan"]]
 const HudArt = preload("res://game/ui/HudArt.gd")
-# The two techniques the reference picture does not show: shown only once learnt.
+# The two techniques the reference picture does not show.
 const EXTRA_DISCS := {"dinh_than": true, "whirlwind": true}
-# The thumb cluster (logical px): the attack orb in the bottom-right corner and
-# the techniques on two concentric arcs round it, each arc centred on the
-# corner's diagonal (MID_DEG, screen degrees: 180 = left, 270 = up). RINGS rows
-# are [disc radius, degrees between neighbours, glyphs]: the inner arc's step is
-# twice the outer's, so every inner disc lines up with every other outer one.
-# GAP is the gap orb to arc and arc to arc; the outer arc's ends keep EDGE off
-# the screen edges, which places the orb. The outer arc's two end places belong
-# to the EXTRA_DISCS, so until they are learnt the arc shows 7, still centred.
+# The thumb cluster (logical px), W1.8d (plan A): the attack orb keeps its
+# corner place and the five everyday techniques sit on a 3 x 3 grid hung from
+# the same corner — cell CELL (a 90 px disc plus a 6 px gap), EDGE off both
+# edges. The orb takes the grid's corner cells, so the fan keeps the five cells
+# round it, from 155 deg (down-left) to 295 deg (up-right), symmetric about
+# MID_DEG 225 (screen degrees: 180 = left, 270 = up). The grid is what keeps
+# every disc a 90 px (45 dp) target inside a 300 x 300 box: a true arc of five
+# 90 px discs cannot fit there while the orb keeps its place.
+# The other nine techniques live behind the "..." button (PAGE), each a 90 px
+# disc on a panel over the middle of the screen, clear of the stick, Jump / E,
+# the orb and the bottom bar.
 const ORB_R := 57.4
 const GAP := 12.0
 const EDGE := 12.0
 const MID_DEG := 225.0
-# W1.8c: 45 px radius = a 90 px disc, so every face is a 44 dp touch target on
-# a phone (0.5 canvas scale). The two arcs widen to 208 deg (26 deg a step,
-# twice that inside) so neighbours keep 7 px of air; the cluster takes the
-# bottom-right quarter and the Jump / E buttons sit in the arc's mouth.
-const RINGS := [[45.0, 52.0, ["kame", "dash", "kick", "parry", "shield"]], [45.0, 26.0, ["dinh_than", "quake", "star_leap", "water", "meditate", "heal", "fireflies", "fan", "whirlwind"]]]
+const DISC_D := 90.0 # 90 logical px = 45 dp at the 0.5 touch scale
+const CELL := 96.0 # disc + 6 px gap: two tap circles never touch
+const ORB_OFF := 117.55 # orb centre off each edge: the place the 15-disc arc gave it
+const MORE_D := 88.0 # the "..." button, 44 dp like Jump / E
+const INNER := ["kame", "dash", "kick", "parry", "shield"]
+# The fan's five grid cells, in angular order (bottom-left -> up-right).
+const INNER_CELLS := [[2, 0], [2, 1], [2, 2], [1, 2], [0, 2]]
+# The "..." button's cell: above the fan's right end, clear of Jump / E and of
+# the quest card / compass that hang in the top-right corner.
+const MORE_CELL := [0, 3]
+# Everything the fan does not show: 14 techniques - 5 = 9 (the 15th disc is
+# the attack orb, which keeps its own place).
+const PAGE := ["meditate", "quake", "dinh_than", "star_leap", "whirlwind", "water", "heal", "fireflies", "fan"]
+# The page: a 5 x 2 grid of the same cells over the middle of the screen.
+const PAGE_RECT := Rect2(330.0, 400.0, 498.0, 236.0)
+const PAGE_COLS := 5
 const HudIcons = preload("res://game/HudIcons.gd")
 const INK := Color(0.96, 0.97, 0.95)
 const MUTED := Color(0.96, 0.97, 0.95, 0.62)
 const GOLD := Color(0.93, 0.8, 0.55)
-const SLOT_SIDE := 88.0 # hotbar cell: 88 logical px = 44 dp at the 0.5 touch scale (W1.8)
 const SLOT_GAP := 6
 const EDGE_GAP := 10 # hotbar sits this far above the screen bottom
 
@@ -43,6 +56,8 @@ var xp_label: Label
 var xp_bar: ProgressBar
 var points_dot: Control
 var hotbar: Control
+var page: Control # the "..." panel: the nine techniques the fan does not show
+var more_button # the "..." disc that opens it
 var slots := []
 var boss_box: VBoxContainer
 var boss_name: Label
@@ -70,45 +85,35 @@ func setup(scene) -> void:
 	xp_bar.offset_top = -4
 	xp_bar.offset_bottom = 0
 	xp_bar.visible = false # not in the reference picture; the level badge shows the level
-	# The skill discs in the bottom-right corner (RINGS, _disc_of): the attack
-	# orb and twelve techniques, learnt or not (locked ones are washed out with a
-	# padlock); dinh_than and whirlwind (EXTRA_DISCS) show only once learnt.
+	# The skill discs in the bottom-right corner (W1.8d): the attack orb and the
+	# five everyday techniques on the corner grid (INNER_CELLS), learnt or not
+	# (locked ones are washed out with a padlock). The other nine sit on the
+	# page behind the "..." button (_build_page).
 	hotbar = Control.new()
 	hotbar.name = "RadialSkills"
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := _disc_box()
 	HudArt.place_rect(hotbar, box, "br")
-	# W1.8 note: the 15 discs ARE the touch skill ring (AC-03B.3's second half:
-	# "vòng chiêu vẫn phủ đủ 15 chiêu"), so touch keeps them — hiding them would
-	# leave mobile with no way to cast. Keyboard still shows them too.
+	# W1.8 note: the discs ARE the touch skill ring, so touch keeps them —
+	# hiding them would leave mobile with no way to cast. Keyboard still shows
+	# them too.
 	hotbar.visible = preload("res://game/AutoQuality.gd").is_touch_needed()
 	add_child(hotbar)
 	for i in range(SLOTS.size()):
 		var s = SLOTS[i]
-		var slot := preload("res://game/HotbarSlot.gd").new()
-		var d := _disc_of(str(s[3]))
-		slot.setup(s[0], s[2], s[3], s[4], d.z * 2.0)
-		var at := Rect2(Vector2(d.x, d.y) - Vector2.ONE * d.z, Vector2.ONE * d.z * 2.0)
-		slot.position = at.position - box.position
-		slot.size = at.size
-		# the picture's glyph, kept where it sat on its own disc, scaled to this one
-		var g := Rect2()
-		if HudArt.has("skill_" + str(s[3])):
-			var pic := HudArt.disc("skill_" + str(s[3]))
-			var k := d.z / pic.z
-			g = HudArt.rect("skill_" + str(s[3]))
-			g = Rect2((g.position - Vector2(pic.x, pic.y)) * k + Vector2(d.x, d.y) - at.position, g.size * k)
-		slot.set_disc(d.z, g)
-		slot.visible = not EXTRA_DISCS.has(str(s[3])) # shown when learnt (_process)
+		var glyph := str(s[3])
+		if glyph != "stick" and not INNER.has(glyph):
+			continue # built on the page instead
+		var d := _disc_of(glyph)
+		var slot := _make_slot(s, Vector2(d.x, d.y) - box.position, d.z)
 		hotbar.add_child(slot)
-		slot.blocked.connect(func(message: String):
-			if game.has_method("_toast"):
-				game._toast(message))
-		var def = preload("res://game/Skills.gd").DEFS.get(s[1])
-		if def != null:
-			slot.tooltip_text += "
-" + str(def.desc)
-		slots.append([slot, slot.cool, s[1]])
+	more_button = preload("res://game/HudMoreButton.gd").new()
+	more_button.name = "MoreSkills"
+	more_button.position = _more_centre() - box.position - Vector2.ONE * MORE_D * 0.5
+	more_button.size = Vector2.ONE * MORE_D
+	more_button.tapped.connect(open_page)
+	hotbar.add_child(more_button)
+	_build_page()
 	# boss bar: top centre, between the top-left and top-right clusters
 	boss_box = VBoxContainer.new()
 	boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,46 +143,155 @@ func setup(scene) -> void:
 	game.combat.respawned.connect(func(): _fade_target = 0.0)
 
 
-# A disc's centre and radius in logical px (RINGS round the orb).
+# A disc's centre and radius in logical px: the orb, or a cell of the fan.
+static func _cell_centre(k: int, m: int) -> Vector2:
+	var r := DISC_D * 0.5
+	return Vector2(HudArt.W - EDGE - r - k * CELL, HudArt.H - EDGE - r - m * CELL)
+
+
 static func _disc_of(glyph: String) -> Vector3:
-	var c := orb_centre()
 	if glyph == "stick":
+		var c := orb_centre()
 		return Vector3(c.x, c.y, ORB_R)
-	var r := ORB_R + GAP
-	for ring in RINGS:
-		var dr: float = ring[0]
-		var glyphs: Array = ring[2]
-		r += dr
-		var i := glyphs.find(glyph)
-		if i >= 0:
-			var a := deg_to_rad(MID_DEG + (float(i) - float(glyphs.size() - 1) * 0.5) * float(ring[1]))
-			return Vector3(c.x + r * cos(a), c.y + r * sin(a), dr)
-		r += dr + GAP
-	return Vector3(c.x, c.y, 0.0)
+	var i := INNER.find(glyph)
+	if i >= 0:
+		var cell: Array = INNER_CELLS[i]
+		var c2 := _cell_centre(int(cell[0]), int(cell[1]))
+		return Vector3(c2.x, c2.y, DISC_D * 0.5)
+	return Vector3.ZERO
 
 
-# The orb's centre: the outer arc's end discs keep EDGE off the right and
-# bottom edges (the arcs are symmetric about the diagonal).
+# The orb's centre: it keeps the corner place the 15-disc arc gave it (the
+# fan and the "..." button are placed from the canvas corner, not from here).
 static func orb_centre() -> Vector2:
-	var r := ORB_R + GAP
-	for ring in RINGS:
-		r += float(ring[0]) * 2.0 + GAP
-	var outer: Array = RINGS[RINGS.size() - 1]
-	var dr: float = outer[0]
-	r -= dr + GAP
-	var half := deg_to_rad(float(outer[1]) * float((outer[2] as Array).size() - 1) * 0.5)
-	var reach := r * cos(deg_to_rad(MID_DEG) + half) # how far right of the orb the up-right end disc sits
-	return Vector2(HudArt.W, HudArt.H) - Vector2.ONE * (EDGE + dr + reach)
+	return Vector2(HudArt.W, HudArt.H) - Vector2.ONE * ORB_OFF
 
 
-# The cluster's box: from the top-left of all discs to the canvas corner (so
-# the discs, hung from the bottom-right corner, keep their places).
+# The "..." button's centre: the fan's cell above the middle of the top row.
+static func _more_centre() -> Vector2:
+	return _cell_centre(int(MORE_CELL[0]), int(MORE_CELL[1]))
+
+
+# The cluster's box: from the top-left of the orb, the five discs and the "..."
+# button to the canvas corner (so the cluster, hung from that corner, keeps its
+# places). 294 x 389 px: the fan alone is 282 x 278, the button sits above it.
 func _disc_box() -> Rect2:
 	var lo := Vector2(INF, INF)
 	for s in SLOTS:
-		var d := _disc_of(str(s[3]))
+		var glyph := str(s[3])
+		if glyph != "stick" and not INNER.has(glyph):
+			continue
+		var d := _disc_of(glyph)
 		lo = lo.min(Vector2(d.x - d.z, d.y - d.z))
+	lo = lo.min(_more_centre() - Vector2.ONE * MORE_D * 0.5)
 	return Rect2(lo, Vector2(HudArt.W, HudArt.H) - lo)
+
+
+# One skill disc at `centre` (parent space), radius `radius`: the picture's
+# glyph kept where it sat on its own disc, the cooldown pie, the locked state
+# and the toast when a locked disc is tapped.
+func _make_slot(s: Array, centre: Vector2, radius: float) -> Control:
+	var slot := preload("res://game/HotbarSlot.gd").new()
+	slot.setup(s[0], s[2], s[3], s[4], radius * 2.0)
+	var at := Rect2(centre - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
+	slot.position = at.position
+	slot.size = at.size
+	var g := Rect2()
+	if HudArt.has("skill_" + str(s[3])):
+		var pic := HudArt.disc("skill_" + str(s[3]))
+		var k := radius / pic.z
+		g = HudArt.rect("skill_" + str(s[3]))
+		g = Rect2((g.position - Vector2(pic.x, pic.y)) * k + centre - at.position, g.size * k)
+	slot.set_disc(radius, g)
+	slot.blocked.connect(func(message: String):
+		if game.has_method("_toast"):
+			game._toast(message))
+	var def = preload("res://game/Skills.gd").DEFS.get(s[1])
+	if def != null:
+		slot.tooltip_text += "
+" + str(def.desc)
+	slots.append([slot, slot.cool, s[1]])
+	return slot
+
+
+# The page behind the "...": a scrim that closes it on an outside tap and a
+# panel of the nine techniques the fan does not show. A tap on a disc casts it
+# and closes the page (a hold casts for as long as it is held, so Thiền works).
+func _build_page() -> void:
+	page = Control.new()
+	page.name = "SkillPage"
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.visible = false
+	# On top of the whole HUD (CombatHUD itself sits at the bottom of GameHUD's
+	# root, so a page added here would draw under the status panel and the
+	# stick); the preview harness without a GameHUD keeps it local.
+	var host: Control = self
+	if hud != null and hud.get("root") != null:
+		host = hud.root
+	host.add_child(page)
+	var scrim := Control.new()
+	scrim.name = "Scrim"
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	scrim.gui_input.connect(func(event: InputEvent):
+		if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
+			close_page())
+	page.add_child(scrim)
+	var panel := Panel.new()
+	panel.name = "PagePanel"
+	panel.position = PAGE_RECT.position
+	panel.size = PAGE_RECT.size
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.03, 0.035, 0.9)
+	sb.border_color = Color(1, 1, 1, 0.14)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(12)
+	sb.anti_aliasing = true
+	panel.add_theme_stylebox_override("panel", sb)
+	page.add_child(panel)
+	var title := _text("Các chiêu khác", 13, MUTED, 600)
+	title.position = PAGE_RECT.position + Vector2(14, 10)
+	page.add_child(title)
+	var origin := PAGE_RECT.position + Vector2(12, 40)
+	var n := 0
+	for glyph in PAGE:
+		var row := int(n / PAGE_COLS)
+		var col := n % PAGE_COLS
+		# the second row holds four: centre it under the five
+		var shift := (PAGE_COLS - mini(PAGE.size() - row * PAGE_COLS, PAGE_COLS)) * 0.5 * CELL if row == 1 else 0.0
+		var centre := origin + Vector2(DISC_D * 0.5 + shift + col * CELL, DISC_D * 0.5 + row * CELL)
+		var s := _slot_of(glyph)
+		var slot := _make_slot(s, centre, DISC_D * 0.5)
+		slot.one_shot = true
+		slot.used.connect(close_page)
+		page.add_child(slot)
+		n += 1
+
+
+# The SLOTS row for a glyph.
+static func _slot_of(glyph: String) -> Array:
+	for s in SLOTS:
+		if str(s[3]) == glyph:
+			return s
+	return []
+
+
+func open_page() -> void:
+	if page == null:
+		return
+	page.visible = true
+
+
+func close_page() -> void:
+	if page == null:
+		return
+	page.visible = false
+
+
+func page_open() -> bool:
+	return page != null and page.visible
 
 
 func _text(value: String, font_size: int, colour: Color, weight: int = 400) -> Label:
@@ -392,8 +506,8 @@ func _process(delta: float) -> void:
 			var ps = game.get("player_skills")
 			locked = ps == null or not ps.dinh_than_unlocked()
 			ratio = 0.0 if ps == null else ps.dinh_than_ratio()
-		if EXTRA_DISCS.has(str(tile.glyph)):
-			tile.visible = not locked
+		# W1.8d: Định thân and Lốc gió live on the page now and show locked
+		# with a padlock instead of being hidden.
 		tile.set_state(locked, not locked and (Input.is_action_pressed(tile.action) or _skill_active(id)))
 		cool.set_locked(locked)
 		cool.set_ratio(ratio)

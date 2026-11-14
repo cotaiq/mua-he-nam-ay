@@ -9,6 +9,9 @@ extends Control
 const HudIcons = preload("res://game/HudIcons.gd")
 const GOLD := Color(0.93, 0.8, 0.55)
 signal blocked(message: String)
+# Emitted after a one-shot slot is released: the page of techniques closes
+# once the tap that cast the skill has ended (W1.8d).
+signal used
 
 var key_text := ""
 var caption := ""
@@ -17,6 +20,7 @@ var action := ""
 var locked := false
 var active := false
 var radial := false
+var one_shot := false # the page's discs: emit `used` on release so the page closes
 var wedge := {} # set_wedge(): drawn as a sector of the skill fan (c is in this control's space)
 var disc_r := 0.0 # set_disc(): a round disc as in the reference HUD picture, radius = the fitted outer radius
 var glyph_rect := Rect2() # the cut-out glyph's rectangle in this control (HudArt "skill_<glyph>")
@@ -111,6 +115,8 @@ func _gui_input(event: InputEvent) -> void:
 	elif down == -3 and _pointer != -99:
 		_pointer = -99
 		Input.action_release(action)
+		if one_shot:
+			used.emit()
 	accept_event()
 	queue_redraw()
 
@@ -126,6 +132,8 @@ func _process(_delta: float) -> void:
 	if _pointer != -99 and (get_tree().paused or (_pointer == -1 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
 		_pointer = -99
 		Input.action_release(action)
+		if one_shot:
+			used.emit()
 
 
 func _has_point(point: Vector2) -> bool:
