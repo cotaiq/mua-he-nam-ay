@@ -18,7 +18,9 @@ extends SceneTree
 #   res://artifacts/    captured screenshots, movies and logs; not source.
 #
 # Output contract (read by the `parse-all` job - keep the wording):
-#   PARSE FAIL: <path>:<line> <message>     one per broken script
+#   PARSE FAIL: <path>[:<line>] <message>   one per broken script; the line is
+#                                           the engine's own, dropped when the
+#                                           engine does not name one
 #   PARSE CHECK ALL: <n> files scanned, failures: <m>
 # Usage: godot --headless --path . --script res://tools/ParseCheckAll.gd
 
@@ -78,19 +80,32 @@ func _parses(path: String) -> bool:
 # process cannot read back. So for a broken file only, ask the engine again in
 # check-only mode and keep its own words: same parser, real line number.
 func _report_failure(path: String) -> void:
-	var line := "0"
+	var line := ""
 	var msg := "does not parse"
 	var out: Array = []
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"),
 			"--check-only", "--script", path]
 	OS.execute(OS.get_executable_path(), args, out, true)
 	var text := "\n".join(out)
-	# check-only reports the first error as "... (res://path.gd:<line>)".
-	var m := RegEx.create_from_string(":" + "(\\d+)\\)").search(text)
-	if m != null:
-		line = m.get_string(1)
+	# check-only names the offending file and line as "... (res://path.gd:<line>)".
+	# Match this file's own path: the output also carries other source locations
+	# (the engine's C++ files, a second resource), and taking the first ":<n>)"
+	# in the whole text reported the same wrong line for every failure.
+	for raw in text.split("\n"):
+		var at := raw.find(path + ":")
+		if at < 0:
+			continue
+		var digits := ""
+		for ch in raw.substr(at + path.length() + 1):
+			if ch < "0" or ch > "9":
+				break
+			digits += ch
+		if digits != "":
+			line = ":" + digits
+			break
 	for raw in text.split("\n"):
 		if raw.contains("Parse Error"):
 			msg = raw.split("Parse Error:", true, 1)[1].strip_edges()
 			break
-	print("PARSE FAIL: %s:%s %s" % [path, line, msg])
+	# No line from the engine: print the message alone rather than a made-up 0.
+	print("PARSE FAIL: %s%s %s" % [path, line, msg])
