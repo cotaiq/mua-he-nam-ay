@@ -27,8 +27,17 @@ def count(text: str) -> int:
     return int(re.sub(r"[.,]|%2C|%2c", "", text))
 
 
+def total_tests() -> int:
+    # First non-comment line: min_tests.txt carries its own explanation.
+    for raw in FLOOR.read_text().splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line:
+            return int(line)
+    raise ValueError(".github/ci/min_tests.txt has no number")
+
+
 def main() -> int:
-    floor = int(FLOOR.read_text().strip())
+    floor = total_tests()
     text = README.read_text("utf-8", "replace")
     seen = []
     for rx in CLAIMS:

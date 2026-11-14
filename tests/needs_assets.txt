@@ -1,0 +1,27 @@
+# Suites that load the real game assets (audio manifest, world binaries,
+# meshes) and so cannot run on a checkout without assets/ - which is what CI
+# has, because binaries live in the asset repo (AC-01.5).
+# tests/run_tests.gd skips exactly these when res://assets/world/overview.bin
+# is absent and prints "SKIP <path> (assets absent)"; with assets present it
+# runs them like any other suite. Measured 2026-11-14: these 17 files hold 141
+# tests, 48 of which fail without assets/ (the rest only test rules).
+#
+# One path per line, res:// optional. Adding a suite that touches assets/?
+# Add it here, or a clean clone will fail it instead of skipping it.
+res://tests/test_audio.gd
+res://tests/test_bow_animations.gd
+res://tests/test_cave_jungle.gd
+res://tests/test_character_create.gd
+res://tests/test_child_look.gd
+res://tests/test_forest_monsters.gd
+res://tests/test_friends.gd
+res://tests/test_grandma.gd
+res://tests/test_herbs.gd
+res://tests/test_house.gd
+res://tests/test_mountains.gd
+res://tests/test_summits.gd
+res://tests/test_treasure.gd
+res://tests/test_treasure_visual.gd
+res://tests/test_wolves.gd
+res://tests/test_world_ocean.gd
+res://tests/test_world_terrain.gd

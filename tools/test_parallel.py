@@ -37,26 +37,28 @@ def main() -> int:
 
     failed: list[str] = []
     total = 0
+    skipped = 0
     slows: list[tuple[int, str]] = []
     for i, out, secs in sorted(results):
-        m = re.search(r"TESTS (PASSED|FAILED): (\d+) run, (\d+) failed", out)
+        m = re.search(r"TESTS (PASSED|FAILED): (\d+) run, (\d+) failed(?:, (\d+) skipped)?", out)
         if m is None:
             failed.append(f"shard {i}: no summary (crashed?)")
             print(f"--- shard {i} output ---\n{out[-3000:]}")
             continue
         total += int(m.group(2))
+        skipped += int(m.group(4) or 0)
         failed += [line[5:] for line in out.splitlines() if line.startswith("FAIL ")]
         for line in out.splitlines():
             if line.startswith("SLOW "):
                 sm = re.match(r"SLOW\s+(\d+) ms\s+(.*)", line)
                 if sm:
                     slows.append((int(sm.group(1)), sm.group(2)))
-        print(f"shard {i}: {m.group(2)} run, {m.group(3)} failed, {secs:.0f}s")
+        print(f"shard {i}: {m.group(2)} run, {m.group(3)} failed, {m.group(4) or 0} skipped, {secs:.0f}s")
 
     for f in failed:
         print("FAIL", f)
-    print(f"TESTS {'PASSED' if not failed else 'FAILED'}: {total} run, {len(failed)} failed "
-          f"in {time.monotonic() - t0:.0f}s wall ({workers} shards)")
+    print(f"TESTS {'PASSED' if not failed else 'FAILED'}: {total} run, {len(failed)} failed, "
+          f"{skipped} skipped in {time.monotonic() - t0:.0f}s wall ({workers} shards)")
     for ms, name in sorted(slows, reverse=True)[:15]:
         print(f"SLOW {ms:6d} ms  {name}")
     return 1 if failed else 0

@@ -27,8 +27,8 @@ def read(path: str) -> str:
     # PowerShell's `>`; decode both so the same command works in both places.
     raw = pathlib.Path(path).read_bytes()
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\x00" in raw[:200]:
-        return raw.decode("utf-16", "replace")
-    return raw.decode("utf-8", "replace")
+        return raw.decode("utf-16", "replace").lstrip("\ufeff")
+    return raw.decode("utf-8", "replace").lstrip("\ufeff")
 
 
 def check_parse(text: str) -> list[str]:
@@ -49,23 +49,39 @@ def check_parse(text: str) -> list[str]:
     return errors
 
 
+def read_total() -> int:
+    """The suite's total test count: first non-comment line of min_tests.txt.
+
+    Total, not floor: every test either runs or is skipped for want of assets,
+    so run + skipped has to equal this and no suite can disappear silently.
+    """
+    for raw in (ROOT / ".github/ci/min_tests.txt").read_text().splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line:
+            return int(line)
+    raise ValueError(".github/ci/min_tests.txt has no number")
+
+
 def check_tests(text: str) -> list[str]:
     errors = []
     if re.search(r"^FAIL ", text, re.M):
         errors += ["tests: " + line for line in re.findall(r"^FAIL .*$", text, re.M)]
     if re.search(r"^TESTS FAILED", text, re.M):
         errors.append("tests: the runner reported failures")
-    m = re.search(r"^TESTS PASSED: (\d+) run, (\d+) failed", text, re.M)
+    m = re.search(r"^TESTS PASSED: (\d+) run, (\d+) failed(?:, (\d+) skipped)?", text, re.M)
     if not m:
         if not re.search(r"^TESTS FAILED", text, re.M):
-            errors.append("tests: no 'TESTS PASSED: <n> run, 0 failed' line (crashed early?)")
+            errors.append("tests: no 'TESTS PASSED: <n> run, 0 failed[, <k> skipped]' line (crashed early?)")
         return errors
-    ran, failed = int(m.group(1)), int(m.group(2))
-    floor = int((ROOT / ".github/ci/min_tests.txt").read_text().strip())
+    ran, failed, skipped = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+    total = read_total()
     if failed:
         errors.append(f"tests: {failed} failed")
-    if ran < floor:
-        errors.append(f"tests: {ran} ran, the floor is {floor} (raise .github/ci/min_tests.txt only with new tests)")
+    if ran + skipped != total:
+        errors.append(
+            f"tests: {ran} ran + {skipped} skipped = {ran + skipped}, expected {total} "
+            "(.github/ci/min_tests.txt) - a suite went missing"
+        )
     return errors
 
 
