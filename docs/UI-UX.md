@@ -12,7 +12,7 @@
 
 > Tài liệu này **không** sửa code, không tạo scene, không đổi schema. Mọi con số là **logical px trên canvas 1280×720** trừ khi ghi rõ "ref" (px trên ảnh tham chiếu 1672×940) hoặc "dp" (đơn vị cảm ứng của thiết bị).
 
-**Quan hệ với `UI-ALBUM.md`:** `UI-ALBUM.md` là **phụ lục B** — đặc tả sâu 5 tab Album, nhật ký, tổng kết mùa (910 dòng, vẫn hiệu lực). Tài liệu này là **bản tổng**, và là nơi duy nhất chốt: hệ thống điều hướng, design system, HUD desktop/mobile, chế độ HUD theo hoạt động, C/D/E/F. Nếu hai tài liệu lệch nhau về B, **tài liệu này thắng** và tôi sẽ sửa phụ lục.
+**Quan hệ với `UI-ALBUM.md`:** `UI-ALBUM.md` là **phụ lục B** — đặc tả sâu Album 6 tab (5 nhóm + Nhật ký), nhật ký, tổng kết mùa (910 dòng, vẫn hiệu lực). Tài liệu này là **bản tổng**, và là nơi duy nhất chốt: hệ thống điều hướng, design system, HUD desktop/mobile, chế độ HUD theo hoạt động, C/D/E/F. Nếu hai tài liệu lệch nhau về B, **tài liệu này thắng** và tôi sẽ sửa phụ lục.
 
 ---
 
@@ -168,7 +168,7 @@ graph TD
   S --> T1[Nhiệm vụ: Đang làm]
   S --> T2[Nhiệm vụ: Đã xong]
   S --> T3[Bộ sưu tập → Mở Album]
-  T3 --> A[ALBUM: 5 tab + Nhật ký + Tổng kết mùa]
+  T3 --> A[ALBUM: 6 tab — 5 nhóm + Nhật ký, nút Tổng kết mùa]
   B --> B1[Nâng cấp 5 cấp]
   B --> B2[Xưởng chế]
   B --> B3[Tủ trưng bày → chọn từ Album]
@@ -602,11 +602,11 @@ A là đóng gói. Ảnh hưởng UI duy nhất:
 5. **Toast "Đã ghi vào bộ sưu tập: …" chỉ 1 lần/mục** (AC-07.4) — và chỉ khi mục **mới**, không phải lần 2.
 6. **Mở Album khi đang hội thoại/mini-game = không mở, không pause chồng** (AC-06.6, E12).
 
-**Hai điểm phải sửa so với PRD (đã báo @ProductSpec):**
+**Hai điểm từng phải sửa so với PRD (đã báo @ProductSpec; B-1 đã đồng bộ ở PRD v2.2):**
 
 | # | Vấn đề | Đề xuất |
 |---|---|---|
-| B-1 | AC-06.2 nói Album có **đúng 5 tab**, AC-10.2 nói ảnh vào **tab "Ảnh của tôi"** → 6 tab | Giữ **5 tab sưu tập + 1 tab Nhật ký**; ảnh là **khối đầu tiên trong Nhật ký** (tối đa 12 thumbnail). AC-06.2 vẫn đúng, AC-10.2 đổi chữ "tab" → "khối ảnh trong Nhật ký" |
+| B-1 | AC-06.2 (v2.2+) nói Album có **đúng 6 tab** — 5 nhóm sưu tầm + **Nhật ký**; AC-10.2 nói ảnh vào **khối đầu tab Nhật ký** | Đã khớp: **5 tab sưu tập + 1 tab Nhật ký**; ảnh là **khối đầu tiên trong Nhật ký** (tối đa 12 thumbnail); "Tổng kết mùa" là **nút ở chân rail**, không phải tab |
 | B-2 | PRD/`TECH-PLAN` ghi `UI-ALBUM.md` 723 dòng; **thực tế 910 dòng** | Sửa số trong PRD §12.1 |
 
 ### 7.3 Phase C — Căn cứ: xem §6.8
@@ -633,7 +633,7 @@ Mỗi màn hình phải có đủ 6 trạng thái. Ô trống = **không đượ
 
 | Màn hình | Loading | Empty | Error | Success | Disabled | Locked |
 |---|---|---|---|---|---|---|
-| Album (5 tab) | lưới mờ 120 ms khi mở | "Chưa gặp con nào ở đây — ra ven suối thử nhé" + 1 gợi ý | data lỗi → banner "Không đọc được bộ sưu tập" + Thử lại | mục mới có chấm son 6 px + toast 1 lần | — | ô chưa gặp |
+| Album (6 tab) | lưới mờ 120 ms khi mở | "Chưa gặp con nào ở đây — ra ven suối thử nhé" + 1 gợi ý | data lỗi → banner "Không đọc được bộ sưu tập" + Thử lại | mục mới có chấm son 6 px + toast 1 lần | — | ô chưa gặp |
 | Nhật ký | 3 dòng xương 80 ms | "Hôm nay chưa có gì — đi ra ngoài đi" | như trên | dòng mới ở đầu, không nhảy scroll | — | — |
 | Tổng kết mùa | số đếm từ 0 → N 400 ms | 0 mọi thứ, không chia 0 | "Chưa chốt được mùa" + Đóng | danh hiệu hiện bằng con dấu son | — | — |
 | Căn cứ | hình khối mờ 200 ms | "Căn cứ cấp 1 — một tấm ván và ước mơ" | "Không đọc được căn cứ" + Thử lại | cấp mới: hình đổi + toast | thiếu vật liệu (nút mờ + lý do) | cấp 5 = "Đã đủ đẹp" |
@@ -753,7 +753,7 @@ Repo đã có bộ capture: `tools/CapturePuzzles.gd`, `tools/CaptureSecretCave.
 | UI-3 | Không có nút `E` (tương tác) trên chạm | không có binding nào ngoài phím | Nút `E` 88 px, chỉ hiện khi `PromptLine` có nội dung |
 | UI-4 | Hotbar 15 ô hiện trên touch, trùng vòng chiêu | `GameHUD.gd:893` `visible = is_touch_needed()` | Ẩn trên touch, giữ trên bàn phím — **cần chạy 2 cờ để xác nhận chủ ý** |
 | UI-5 | `J` mở Sổ, nhưng thành chiêu sau khi học Nhảy Sao | `GameHUD.gd:855-858` | Không thêm phím; Sổ đi bằng nút thanh đáy; `Shift+J` là tắt phụ |
-| UI-6 | AC-06.2 (5 tab) mâu thuẫn AC-10.2 (tab Ảnh) | PRD §6 B | 5 tab + Nhật ký; ảnh là khối trong Nhật ký |
+| UI-6 | AC-06.2 (6 tab: 5 nhóm + Nhật ký) từng mâu thuẫn AC-10.2 (tab Ảnh) — đã đồng bộ ở PRD v2.2 | PRD §1.9 U1 | 6 tab: 5 nhóm sưu tầm + Nhật ký; ảnh là khối trong Nhật ký; Tổng kết mùa là nút chân rail |
 | UI-7 | Panel đặt `focus_mode = FOCUS_NONE` → không dùng được bằng bàn phím | `JournalPanel.gd:207` | Bật focus cho mọi nút trong panel |
 | UI-8 | `SecretCave.gd:11-12` hardcode `floor1` → chưa có nhãn tầng | đọc file | Chip tầng chỉ bật khi có `floor` export (việc của @Architect ở D) |
 
@@ -772,7 +772,7 @@ Mặc định: **bỏ trên touch** (vòng chiêu đã phủ 15 chiêu). Nếu @
 Mặc định: **không ở R1** (mọi animation đã ≤ 250 ms, không parallax). Thêm ở R3 nếu có người chơi phản hồi.
 
 **Q-UI-5 — Ảnh chụp để ở đâu?**
-Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), giữ Album đúng 5 tab như AC-06.2.
+Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), giữ Album đúng 6 tab (5 nhóm + Nhật ký) như AC-06.2.
 
 ---
 
