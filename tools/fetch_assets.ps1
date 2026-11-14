@@ -17,7 +17,8 @@
     Pack cần cài: base, world, audio. Mặc định cả ba.
 
 .PARAMETER Force
-    Bỏ qua dấu .asset-version, tải và giải nén lại (vẫn kiểm checksum).
+    Tải và giải nén lại pack đã có, ghi đè cả file đang được git theo dõi (vẫn kiểm
+    checksum). State của các pack khác trong .asset-version được giữ nguyên.
 
 .PARAMETER Root
     Thư mục gốc của repo code (mặc định là thư mục cha của tools/).
@@ -27,9 +28,9 @@
     credential git đã lưu cho host.
 
 .EXAMPLE
-    pwsh tools/fetch_assets.ps1
-    pwsh tools/fetch_assets.ps1 -Tag assets-v1 -Packs base,world
-    $env:GITLAB_TOKEN = 'glpat-...'; pwsh tools/fetch_assets.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1 -Tag assets-v1 -Packs base,world
+    $env:GITLAB_TOKEN = 'glpat-...'; powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1
 #>
 [CmdletBinding()]
 param(
@@ -65,6 +66,23 @@ function Get-Sha256([string]$Path) {
     $stream = [System.IO.File]::OpenRead($Path)
     try { return ([System.BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLower() }
     finally { $stream.Dispose(); $sha.Dispose() }
+}
+
+function Test-GitTracked([string]$RelativePath) {
+    # true nếu đường dẫn (dạng assets/...) đang được git theo dõi trong $Root
+    $git = Get-Command git.exe -ErrorAction SilentlyContinue
+    if (-not $git) { $git = Get-Command git -ErrorAction SilentlyContinue }
+    if (-not $git) { return $false }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $null = & $git.Source -C $Root ls-files --error-unmatch -- $RelativePath 2>&1
+        return ($LASTEXITCODE -eq 0)
+    } catch {
+        return $false
+    } finally {
+        $ErrorActionPreference = $prev
+    }
 }
 
 function Resolve-Token {
@@ -153,8 +171,10 @@ foreach ($name in $Packs) {
 }
 
 # ---------------------------------------------------------------- trạng thái đã cài
+# Luôn đọc state cũ (kể cả khi -Force) để pack khác không bị xoá khỏi .asset-version;
+# -Force chỉ bỏ qua bước "đã cài đúng sha256, bỏ qua" bên dưới.
 $installed = @{}
-if ((Test-Path $versionFile) -and -not $Force) {
+if (Test-Path $versionFile) {
     try {
         $state = Get-Content $versionFile -Raw -Encoding utf8 | ConvertFrom-Json
         if ($state.tag -eq $Tag -and $state.packs) {
@@ -286,9 +306,16 @@ foreach ($pack in $todo) {
             $null = robocopy $entry.FullName $target /E /MOVE /NFL /NDL /NJH /NJS /NP
             if ($LASTEXITCODE -ge 8) { Fail "robocopy $($entry.Name) lỗi (exit $LASTEXITCODE)" }
         } else {
-            # file lẻ đã có sẵn trong assets/ (vd places.json từ clone sạch): ghi đè
-            Copy-Item $entry.FullName $target -Force
-            Remove-Item $entry.FullName -Force
+            # file lẻ đã có sẵn trong assets/ (vd places.json từ clone sạch):
+            # file đang được git theo dõi thì KHÔNG ghi đè, trừ khi có -Force
+            $rel = 'assets/' + $entry.Name
+            if (-not $Force -and (Test-GitTracked $rel)) {
+                Write-Step ("  giữ file tracked: {0} (dùng -Force để ghi đè)" -f $rel)
+                Remove-Item $entry.FullName -Force
+            } else {
+                Copy-Item $entry.FullName $target -Force
+                Remove-Item $entry.FullName -Force
+            }
         }
     }
     Remove-Item $stage -Recurse -Force

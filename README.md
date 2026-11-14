@@ -100,7 +100,7 @@ Giao diện cảm ứng (cần điều khiển ảo) cũng được hỗ trợ.
 ```bash
 git clone https://github.com/1bilstar/mua-he-nam-ay.git
 cd mua-he-nam-ay
-pwsh tools/fetch_assets.ps1   # tải asset ~1,59 GB, xem mục "Tải asset"
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1   # tải asset ~1,59 GB, xem mục "Tải asset"
 godot --path . 
 ```
 
@@ -116,10 +116,10 @@ Repo code **không** chứa asset (~2 GB mô hình, kết cấu, âm thanh). Ass
 - Script tải: `tools/fetch_assets.ps1`
 
 ```powershell
-# Windows PowerShell 5.1+, đứng ở thư mục repo
-pwsh tools/fetch_assets.ps1              # đủ 3 pack: base, world, audio
-pwsh tools/fetch_assets.ps1 -Packs base  # chỉ phần tối thiểu để boot
-pwsh tools/fetch_assets.ps1 -Force       # tải và giải nén lại dù đã có
+# Windows PowerShell 5.1+ (có sẵn trên Windows 10/11), đứng ở thư mục repo
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1              # đủ 3 pack: base, world, audio
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1 -Packs base  # chỉ phần tối thiểu để boot
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/fetch_assets.ps1 -Force       # tải và giải nén lại dù đã có
 ```
 
 Lần đầu tải 1,59 GB (22 phần, mỗi phần dưới 100 MB), kiểm SHA-256 từng phần và của cả pack rồi mới giải nén vào `assets/`. Chạy lại lần hai không tải byte nào: script in `checksum OK` và thoát. Dấu `.asset-version` trong `assets/` chỉ được ghi **sau** khi pack đã giải nén và kiểm xong, nên lần chạy hỏng giữa chừng sẽ tải tiếp chứ không để lại asset nửa vời.
