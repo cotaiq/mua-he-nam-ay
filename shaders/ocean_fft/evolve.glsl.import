@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cwapf1l3owbk3"
+path="res://.godot/imported/evolve.glsl-b14d7da747c69d1d43a73922043a50ff.res"
+
+[deps]
+
+source_file="res://shaders/ocean_fft/evolve.glsl"
+dest_files=["res://.godot/imported/evolve.glsl-b14d7da747c69d1d43a73922043a50ff.res"]
+
+[params]
+

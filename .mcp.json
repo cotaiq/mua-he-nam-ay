@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": [
+        "blender-mcp"
+      ]
+    },
+    "godot": {
+      "command": "python",
+      "args": [
+        "D:/game/tools/godot_mcp/server.py"
+      ],
+      "env": {
+        "GODOT_PROJECT": "D:/game",
+        "GODOT_BIN": "C:/tools/godot/Godot_v4.7.2-stable_win64_console.exe",
+        "GODOT_GUI_BIN": "C:/tools/godot/Godot_v4.7.2-stable_win64.exe"
+      }
+    },
+    "meshy": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@meshy-ai/meshy-mcp-server"
+      ],
+      "env": {
+        "MESHY_API_KEY": "${MESHY_API_KEY}"
+      }
+    }
+  }
+}

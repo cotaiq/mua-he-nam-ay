@@ -25,3 +25,31 @@ tools/Probe*.gd.uid
 .idea/
 Thumbs.db
 .DS_Store
+tools/_mcp/
+.superpowers/
+
+tools/mocap_server/password.txt
+
+# graphify knowledge-graph output (regenerate with /graphify)
+graphify-out/
+
+# video (Remotion trailer project): dependencies, rendered output, cut clips and music
+video/node_modules/
+video/out/
+video/public/clips/
+video/public/score.wav
+
+# Godot-generated uid sidecars for scratch scripts
+AuditMaterials.gd.uid
+
+# Android SDK + Gradle output (generated, ~8.5 GB)
+/android/
+
+# Large binary content kept local (version with Git LFS before tracking)
+/assets/
+/video/
+
+
+# Node dependencies (tooling only)
+node_modules/
+

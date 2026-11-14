@@ -1,0 +1,122 @@
+{
+ "Jump": {
+  "a": 0.45,
+  "b": 0.78
+ },
+ "Crouch_Idle": {
+  "hold": 0.81
+ },
+ "Hit_Chest": {
+  "a": 0.0,
+  "b": 0.8,
+  "len": 0.4
+ },
+ "Hit_Knockback": {
+  "a": 0.0,
+  "b": 1.8,
+  "len": 0.9
+ },
+ "LayToIdle": {
+  "a": 3.0,
+  "b": 5.9,
+  "len": 1.2
+ },
+ "Consume": {
+  "a": 1.0,
+  "b": 4.5,
+  "len": 1.6
+ },
+ "OverhandThrow": {
+  "a": 1.6,
+  "b": 3.3,
+  "len": 0.95
+ },
+ "Chest_Open": {
+  "a": 0.3,
+  "b": 1.6,
+  "len": 0.9
+ },
+ "Farm_Harvest": {
+  "a": 1.0,
+  "b": 6.0,
+  "len": 2.45
+ },
+ "Farm_PlantSeed": {
+  "a": 0.6,
+  "b": 4.5,
+  "len": 2.7
+ },
+ "Farm_Watering": {
+  "a": 0.3,
+  "b": 3.7,
+  "len": 3.7
+ },
+ "Punch_Cross": {
+  "a": 0.3,
+  "b": 1.0,
+  "len": 0.45
+ },
+ "Sword_Attack": {
+  "a": 0.25,
+  "b": 1.0,
+  "len": 0.5
+ },
+ "Kame_Charge": {
+  "a": 0.6,
+  "b": 1.5
+ },
+ "Kame_Push": {
+  "a": 0.6,
+  "b": 1.6,
+  "len": 0.6
+ },
+ "Spell_Simple_Idle": {
+  "a": 0.6,
+  "b": 1.5,
+  "loop": true
+ },
+ "Spell_Simple_Shoot": {
+  "a": 0.9,
+  "b": 1.5,
+  "len": 0.45
+ },
+ "Skill_Guard": {
+  "a": 0.2,
+  "b": 1.0,
+  "len": 0.7
+ },
+ "Skill_Summon": {
+  "a": 0.2,
+  "b": 1.0,
+  "len": 1.1
+ },
+ "Skill_Spin": {
+  "a": 0.4,
+  "b": 1.0
+ },
+ "Skill_Slam": {
+  "a": 0.7,
+  "b": 1.35,
+  "len": 0.55
+ },
+ "Bow_Draw": {
+  "a": 0.0,
+  "b": 1.1,
+  "len": 0.8
+ },
+ "Bow_Release": {
+  "a": 2.8,
+  "b": 3.3,
+  "len": 0.35
+ },
+ "Gun_Reload": {
+  "a": 0.2,
+  "b": 3.1,
+  "len": 1.6
+ },
+ "Gun_Hit": {
+  "a": 0.0,
+  "b": 1.2,
+  "len": 0.6
+ }
+}

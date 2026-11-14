@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/vfx/kamehameha/kamehameha.gd" id="1"]
+
+[node name="KamehamehaVFX" type="Node3D"]
+script = ExtResource("1")
+power = 0.2000
+beam_width = 0.5000
+bloom = 0.0000
+lightning_enabled = true
+particles_enabled = true
+debris_enabled = true
+shock_enabled = true
+loop = true
+playback_speed = 1.0000
+beam_length = 17.0000

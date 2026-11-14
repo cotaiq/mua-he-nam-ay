@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "target": "Godot 4.3+",
+  "power": 0.2,
+  "beam_width": 0.5,
+  "bloom": 0,
+  "lightning_enabled": true,
+  "particles_enabled": true,
+  "debris_enabled": true,
+  "shock_enabled": true,
+  "loop": true,
+  "playback_speed": 1,
+  "duration_seconds": 10,
+  "beam_length": 17,
+  "forward_axis": "-Z",
+  "motion": "outward",
+  "snapshot_time": 6.037600000047715
+}

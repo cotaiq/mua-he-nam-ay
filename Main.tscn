@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://5v7bb0bt2igb"]
+
+[ext_resource type="Script" uid="uid://djmkkm1elctts" path="res://SceneRebuilder.gd" id="1_scene"]
+
+[node name="Village" type="Node3D" unique_id=142416444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000954099, 0, 0.0046495367)
+script = ExtResource("1_scene")

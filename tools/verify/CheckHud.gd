@@ -1,0 +1,183 @@
+extends RefCounted
+
+# HUD checks and the on-screen-input helpers (split out of
+# VerifyGame.gd). `v` = the verifier tree.
+
+
+# `pos` is on the 1280 x 720 canvas; the event wants window pixels (the
+# window is 1920 x 1080 with canvas_items stretch), so map it through the
+# root viewport's stretch transform.
+static func _to_window(pos: Vector2) -> Vector2:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_final_transform() * pos if tree != null else pos
+
+
+static func _hud_push(pos: Vector2, pressed: bool) -> void:
+	pos = _to_window(pos)
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = pressed
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
+
+
+static func _hud_move(pos: Vector2) -> void:
+	pos = _to_window(pos)
+	var e := InputEventMouseMotion.new()
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	e.position = pos
+	e.global_position = pos
+	Input.parse_input_event(e)
+
+
+# Wave 4 HUD redesign: corner clusters laid out as briefed (status panel as
+# tall as the location panel, hotbar / stick / action cluster 10 px from the
+# edges, nothing overlapping), the tool pill gone, and the on-screen stick
+# and Jump / Run / Dodge buttons driving the real input actions through the
+# GUI (a press on them never starts a camera drag).
+static func run(v, scene, hud) -> void:
+	scene.equip("tay_khong", false)
+	var was_overview: bool = scene.overview
+	scene.overview = false
+	await v._frames(3)
+	var canvas: Vector2 = hud.root.size
+	var status: Rect2 = hud.status_panel.get_global_rect()
+	v._check(status.position.x <= 14.0 and status.position.y <= 14.0, "HUD: the status panel sits in the top-left corner (%s)" % status)
+	# the reference HUD picture's places (artifacts/ui/hud_ref.png, game/ui/HudArt.gd)
+	var art = preload("res://game/ui/HudArt.gd")
+	var hotbar: Rect2 = hud.combat_hud.hotbar.get_global_rect()
+	v._check(absf(canvas.y - hotbar.end.y) < 1.0 and absf(canvas.x - hotbar.end.x) < 1.0, "HUD: the skill discs hang from the bottom-right corner (%s)" % hotbar)
+	var stick: Rect2 = hud.joystick.get_global_rect()
+	var stick_at: Vector2 = art.ref(hud.JOY_CENTRE)
+	v._check(absf(stick.get_center().x - stick_at.x) < 1.0 and absf((canvas.y - stick.get_center().y) - (art.H - stick_at.y)) < 1.0, "HUD: joystick where the picture has it (%s)" % stick)
+	v._check(not hud.action_cluster.visible, "HUD: no Jump / Run / Dodge buttons on screen (Space, Shift, Ctrl/C)")
+	var top_left: Rect2 = status
+	var top_right: Rect2 = hud.top_buttons.get_parent().get_global_rect()
+	v._check(top_right.end.x <= canvas.x + 0.5 and absf(top_right.end.x - canvas.x) < 1.0 and top_right.position.y <= 20.0, "HUD: utility buttons in the top-right corner")
+	var prompt: Rect2 = hud.prompt_label.get_global_rect()
+	var boxes := {"top-left": top_left, "top-right": top_right, "hotbar": hotbar, "stick": stick, "prompt": prompt}
+	var overlaps: Array[String] = []
+	var names := boxes.keys()
+	for i in names.size():
+		for j in range(i + 1, names.size()):
+			if (boxes[names[i]] as Rect2).intersects(boxes[names[j]]):
+				overlaps.append("%s/%s" % [names[i], names[j]])
+	v._check(overlaps.is_empty(), "HUD: corner clusters, hotbar and prompt never overlap %s" % [overlaps])
+	v._check(not ("equipped_label" in hud), "HUD: the equipped-tool pill is gone")
+	# the pinned-quest line and its compass follow the quest book (they replaced the objectives list)
+	var qh = hud.quest_hud
+	v._check(qh != null and hud.get("quest_panel") == null, "HUD: the old objectives panel is gone, the quest line is there")
+	scene.service.set_meta("include_test", true)
+	var quests_before_hud: Dictionary = (scene.core.get_at("quests", {}) as Dictionary).duplicate(true) # the intro chain runs in a fresh game (Q6)
+	var pin_before_hud = scene.core.get_at("profile/flags/pinned_quest", "")
+	scene.core.set_at("quests", {})
+	scene.core.set_at("profile/flags/pinned_quest", "")
+	scene.quest_tracker.refresh_defs()
+	qh.settle = 0.0
+	qh.refresh(true)
+	v._check(not qh.line_visible(), "HUD: no quest, no quest line")
+	scene.core.set_at("quests/t_a", {"s": "active", "step": 0, "n": 0, "day": scene.service.day()})
+	scene.core.set_at("profile/flags/pinned_quest", "t_a")
+	qh.settle = 0.0
+	qh.refresh()
+	await v._frames(4)
+	v._check(qh.line_visible() and qh.line_text() == "Thử A — Nói với Mẹ", "HUD: the pinned quest shows as one line (%s)" % qh.line_text())
+	v._check(hud.book_dot.visible, "HUD: the red dot lights on the Sổ tay button when a quest turns up")
+	var line_rect: Rect2 = qh.get_node("Line").get_global_rect()
+	# the quest card: a title row over the objective row, no wider than LINE_MAX_W plus its right padding
+	v._check(line_rect.size.y > 40.0 and line_rect.size.y < 80.0 and line_rect.size.x <= qh.LINE_MAX_W + 10.0, "HUD: the quest line is one two-row card (%s)" % line_rect)
+	var comp_rect: Rect2 = qh.compass.get_global_rect() if qh.compass != null and qh.compass.visible else Rect2()
+	var quest_boxes := {"line": line_rect, "compass": comp_rect}
+	var quest_overlaps: Array[String] = []
+	for qn in quest_boxes:
+		if (quest_boxes[qn] as Rect2).size == Vector2.ZERO:
+			continue
+		for bn in boxes:
+			if (quest_boxes[qn] as Rect2).intersects(boxes[bn]):
+				quest_overlaps.append("%s/%s" % [qn, bn])
+	v._check(quest_overlaps.is_empty(), "HUD: the quest line and compass overlap nothing %s" % [quest_overlaps])
+	v._check(qh.compass_state().shown and qh.compass != null and qh.compass.visible, "HUD: the quest compass points at Mẹ (%s)" % [qh.compass_state()])
+	# J opens the Sổ tay (pauses), J again closes it
+	var jkey := InputEventKey.new()
+	jkey.physical_keycode = KEY_J
+	jkey.keycode = KEY_J
+	jkey.pressed = true
+	Input.parse_input_event(jkey)
+	await v._frames(4)
+	v._check(hud.journal_open() and scene.get_tree().paused, "HUD: J opens the Sổ tay and pauses the game")
+	v._check(not hud.book_dot.visible, "HUD: opening the Sổ tay clears the red dot")
+	await v._capture("godot-journal.png")
+	var jup := jkey.duplicate()
+	jup.pressed = false
+	Input.parse_input_event(jup)
+	await v._frames(2)
+	Input.parse_input_event(jkey)
+	await v._frames(4)
+	v._check(not hud.journal_open() and not scene.get_tree().paused, "HUD: J again closes the Sổ tay and resumes the game")
+	Input.parse_input_event(jup)
+	await v._frames(2)
+	scene.core.set_at("quests", quests_before_hud)
+	scene.core.set_at("profile/flags/pinned_quest", pin_before_hud)
+	scene.service.set_meta("include_test", false)
+	scene.quest_tracker.refresh_defs()
+	qh.refresh(true)
+	# joystick → move actions (same ones WASD feeds)
+	var c: Vector2 = stick.get_center()
+	scene.dragging = false
+	# read-only state for the message: a failed press says whether a button was
+	# still held, the stick still grabbed, the game paused or the window unfocused
+	var why := "mask %d, pointer %d, paused %s, focused %s, shown %s" % [Input.get_mouse_button_mask(), hud.joystick._pointer, scene.get_tree().paused, DisplayServer.window_is_focused(), hud.joystick.is_visible_in_tree()]
+	_hud_push(c + Vector2(0, -50), true)
+	await v._frames(2)
+	var fwd: float = preload("res://game/MovementInput.gd").strength("move_forward")
+	v._check(fwd > 0.6 and Input.get_action_strength("move_back") == 0.0 and not scene.dragging, "HUD: dragging the stick up presses move_forward (%.2f) without orbiting the camera [%s]" % [fwd, why])
+	_hud_move(c + Vector2(55, 0))
+	await v._frames(2)
+	v._check(preload("res://game/MovementInput.gd").strength("move_right") > 0.6 and preload("res://game/MovementInput.gd").strength("move_forward") < 0.05, "HUD: dragging the stick right presses move_right")
+	_hud_push(c + Vector2(55, 0), false)
+	await v._frames(2)
+	v._check(not preload("res://game/MovementInput.gd").pressed("move_right") and not preload("res://game/MovementInput.gd").pressed("move_forward"), "HUD: releasing the stick releases the move actions")
+	# the stick pushed to its rim sprints (there is no Run button on screen)
+	_hud_push(c + Vector2(0, -60), true)
+	await v._frames(2)
+	var sprint: bool = Input.is_action_pressed("move_run")
+	_hud_push(c + Vector2(0, -60), false)
+	await v._frames(2)
+	v._check(sprint and not Input.is_action_pressed("move_run"), "HUD: the stick at its rim holds move_run, releasing it lets go")
+	# every technique of the picture is on screen as a disc, learnt or not; the
+	# two it does not show (Định thân, Lốc gió) once learnt
+	var ch = hud.combat_hud
+	var shown := 0
+	var want := 0
+	for sl in ch.slots:
+		var tile: Control = sl[0]
+		var extra: bool = ch.EXTRA_DISCS.has(str(tile.glyph))
+		if not extra or not tile.locked:
+			want += 1
+		if tile.is_visible_in_tree():
+			shown += 1
+	v._check(shown == want, "HUD: every technique is on screen (%d of %d)" % [shown, want])
+	for i in 90:
+		if scene.player.is_on_floor():
+			break
+		await v._frames(1)
+	var ctrl := InputEventKey.new()
+	ctrl.physical_keycode = KEY_CTRL
+	var c_key := InputEventKey.new()
+	c_key.physical_keycode = KEY_C
+	v._check(InputMap.event_is_action(ctrl, "act_dive") and InputMap.event_is_action(c_key, "act_dive"), "HUD: Ctrl dodges (act_dive) and C still does")
+	hud.map_button.pressed.emit()
+	await v._frames(3)
+	v._check(hud.map_open() and scene.get_tree().paused, "HUD: the map button opens the 2D map and pauses")
+	var mp = hud.map_panel
+	var here: Vector2 = Vector2(scene.player.global_position.x, scene.player.global_position.z)
+	v._check(mp.screen_to_world(mp.world_to_screen(here)).distance_to(here) < 0.01 and mp.world_to_screen(here).distance_to(mp.size * 0.5) < 1.0, "HUD: the map opens centred on the child")
+	await v._capture("godot-map.png")
+	mp.close()
+	await v._frames(2)
+	v._check(not hud.map_open() and not scene.get_tree().paused, "HUD: closing the map resumes the game")
+	scene.overview = was_overview
+	scene.notify_teleport()
+	await v._frames(2)
