@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.5** (đối chiếu `TECH-PLAN.md` v1.3 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.6** (đối chiếu `TECH-PLAN.md` v1.3 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-14 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
 | **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` đã push, CI chạy thật; đo tại `c9c9c0d` |
@@ -507,9 +507,12 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi nhỏ, tôi muốn thấy mình đã bắt được cá gì, hái hoa nào, còn thiếu gì.*
 
 **AC-06.1** `[G]` Từ Sổ tay mở được tab **Bộ sưu tập**, không cần điều kiện tiến trình.
-**AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng`. "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1)
+**AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng` và có **≥ 8 mục** (R1: 8 mục/nhóm = 40 mục). Tab **Tem** là **8 tem cột mốc**, không phải 6 tem mùa — tem mùa dời R3 (xem AC-06.4). "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1; v2.6: chốt số mục/nhóm)
 **AC-06.3** `[G]` Mục đã gặp: tên + hình + ngày gặp. Mục chưa gặp: ô mờ, **không lộ tên**, có gợi ý vùng.
-**AC-06.4** `[T]` Mọi `id` trong `album.json` tồn tại trong `items/materials/loot_tables`; `DataStore.problems()` trả rỗng.
+**AC-06.4** `[T]` Luật id tách theo **hai nhóm**, vì tem không phải vật phẩm:
+· **4 tab vật phẩm** (`ca`, `hoa`, `con_trung`, `vat_pham_hang`): mọi `id` phải tồn tại trong `Items.DATA` ∪ `materials.json` ∪ `pages.json` ∪ id mà `loot_tables.json` bơm ra.
+· **Tab `tem`**: `id` phải có tiền tố `tem_` và thuộc **đúng 8 id** khai trong `AlbumRules.STAMPS` (không đối chiếu items/materials — tem là tem dán sổ, không mua bán được).
+`DataStore.problems()` trả rỗng. Test: `test_album_rules.gd::test_ids_exist` + `test_data_store.gd::test_no_data_problems`. (v2.6: tách nhóm tem; câu cũ "mọi id trong items/materials/loot_tables" làm tab Tem **không thể pass**)
 **AC-06.5** `[T]` `test_album_rules.gd`: gặp 2 lần đếm 1; `completion()` đúng ở 0/50/100%; state hỏng không crash.
 **AC-06.6** `[G]` Mở Album khi đang hội thoại/câu đố/súng sơn → panel không mở, game không pause chồng.
 
@@ -517,17 +520,17 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi, câu được con cá đầu tiên thì album tự ghi, tôi không phải bấm gì.*
 
 **AC-07.1** `[G]` Câu cá lần đầu một loài → `profile/album/ca/<id> = {day, place}`; lần 2 không đổi `day`.
-**AC-07.2** `[G]` Hái hoa, bắt côn trùng, mở hòm hang, nhận tem — mỗi nguồn ghi đúng nhóm.
-**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài handler.
+**AC-07.2** `[G]` Hái hoa, **nhìn thấy** côn trùng, mở hòm hang, **dẫn xuất** tem cột mốc — mỗi nguồn ghi đúng nhóm. (v2.6: côn trùng **không bắt** — repo không có cơ chế bắt, "thấy là ghi"; tem do `album_tem_sync` suy ra, không phải "nhận")
+**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài `game/core/actions/AlbumActions.gd` (2 handler `album_see` + `album_tem_sync`).
 **AC-07.4** `[G]` Toast nhẹ khi mục mới ("Đã ghi vào bộ sưu tập: Cá rô đồng"); **không** toast khi đã có.
 **AC-07.5** `[T]` `album_see` với `kind`/`id` lạ → `ok: false`, không ghi state, không crash.
 
 #### US-08 — Nhật ký hằng ngày (P1, Should)
 *Là người chơi lớn tuổi, mỗi ngày chơi xong có một dòng như cuốn nhật ký.*
 
-**AC-08.1** `[G]` Sau ngày có ≥ 1 sự kiện đáng kể, 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó.
+**AC-08.1** `[G]` Sau ngày có ≥ 1 sự kiện đáng kể, 6:00 hôm sau nhật ký có **đúng 1** dòng cho ngày đó — dòng của sự kiện **ưu tiên cao nhất** trong ngày (bộ đệm `profile/diary_day`, xem `TECH-PLAN.md` §6).
 **AC-08.2** `[T]` Ngày không có sự kiện → không có dòng.
-**AC-08.3** `[M]` Nhật ký giữ tối thiểu 30 dòng gần nhất; dòng cũ bị cắt.
+**AC-08.3** `[M]` Nhật ký giữ **đúng 30** dòng gần nhất; dòng cũ bị cắt. (v2.6: "tối thiểu 30" → "đúng 30", khớp `diary.json` `keep: 30`)
 **AC-08.4** `[M]` Câu chữ nằm trong `assets/data/` (mẫu câu + tham số), không hardcode.
 **AC-08.5** `[T]` Giả lập 3 ngày (có/không/có) → đúng 2 dòng, đúng thứ tự, đúng nội dung.
 
@@ -977,7 +980,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.5.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.3), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` **đã push GitHub** và CI chạy thật 4 lần; **chưa export, chưa phát hành**.
+**SPEC ĐÃ KHÉP — v2.6.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.3), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` **đã push GitHub** và CI chạy thật 4 lần; **chưa export, chưa phát hành**.
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1003,6 +1006,14 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 4. **AC-03.4** — chỉ đổi **chữ tham chiếu** "clone sạch của `chore/r1-ci` @ `82469ae`" → "clone sạch của commit `82469ae` (nhánh đã xoá)"; điều kiện nghiệm thu **không đổi**.
 5. **§12.3** — "chưa push GitHub" → **đã push**; giữ nguyên "chưa export, chưa phát hành".
 6. **Bảng đầu tài liệu** — mốc đo `f6cd9f6` → `c9c9c0d` (đo lại: 1.429 file / 36,8 MB, `.git` 34,4 MB, cây sạch).
+
+**Sửa đổi v2.6 (so với v2.5) — đồng bộ với đặc tả Album/Nhật ký R1 (`docs/R1-ALBUM-DIARY-SPEC.md`, 644 dòng, @ProductSpec). Không đổi phạm vi A→F, không đổi lịch release.** Chỉ sửa 4 AC đang **mâu thuẫn với code thật** — nếu giữ nguyên, người build sẽ "sửa code cho khớp AC" và tạo mục chết:
+1. **AC-06.4 — tách nhóm tem khỏi luật id vật phẩm.** Câu cũ ("mọi id trong `items/materials/loot_tables`") làm tab Tem **không thể pass**: tem là tem dán sổ, không có trong `Items`/`materials`/loot. Nay: 4 tab vật phẩm giữ nguyên luật; tab `tem` kiểm theo **8 id cố định trong `AlbumRules.STAMPS`**.
+2. **AC-06.2 — chốt ≥ 8 mục/nhóm (40 mục R1) và tab Tem = 8 tem cột mốc.** 6 tem mùa cần `season_close` (R3); nếu giữ, **5/6 mục không mở được trong R1** = mục chết. Tem mùa **dời R3**, không bỏ (tab Tem thành 14 khi R3 xong).
+3. **AC-07.2/07.3 — "bắt côn trùng" → "nhìn thấy"; "nhận tem" → "dẫn xuất tem";** người ghi album là `AlbumActions.gd` với **2 handler** (`album_see`, `album_tem_sync`), không phải "handler" chung chung.
+4. **AC-08.1/08.3 — nhật ký có bộ đệm ngày** (`profile/diary_day`, chọn theo `priority`) và giữ **đúng 30** dòng thay vì "tối thiểu 30". `TECH-PLAN.md` §6/§7 đã cập nhật cùng commit này (thêm `diary_note`, `album_tem_sync`, `profile/diary_day`; `diary_write` đổi thành rollover 6:00).
+
+> **Việc còn phải làm ở tài liệu khác:** `UI-ALBUM.md` §5.7 còn ghi "Tab Tem (6 mục)" và câu "Sắp có: … tem mùa …" ở `:76` — **@UI-Designer** sửa cùng lúc với `AlbumPanel`; PRD không sửa hộ tài liệu UI.
 
 ---
 
