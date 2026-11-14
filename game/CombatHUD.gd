@@ -23,7 +23,7 @@ const HudIcons = preload("res://game/HudIcons.gd")
 const INK := Color(0.96, 0.97, 0.95)
 const MUTED := Color(0.96, 0.97, 0.95, 0.62)
 const GOLD := Color(0.93, 0.8, 0.55)
-const SLOT_SIDE := 58.0
+const SLOT_SIDE := 88.0 # hotbar cell: 88 logical px = 44 dp at the 0.5 touch scale (W1.8)
 const SLOT_GAP := 6
 const EDGE_GAP := 10 # hotbar sits this far above the screen bottom
 
@@ -74,6 +74,9 @@ func setup(scene) -> void:
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := _disc_box()
 	HudArt.place_rect(hotbar, box, "br")
+	# W1.8 note: the 15 discs ARE the touch skill ring (AC-03B.3's second half:
+	# "vòng chiêu vẫn phủ đủ 15 chiêu"), so touch keeps them — hiding them would
+	# leave mobile with no way to cast. Keyboard still shows them too.
 	hotbar.visible = preload("res://game/AutoQuality.gd").is_touch_needed()
 	add_child(hotbar)
 	for i in range(SLOTS.size()):

@@ -24,7 +24,13 @@ const PILL_COLOUR := Color(0.02, 0.18, 0.27, 0.55) # the coin + heart pill
 const JOY_CENTRE := Vector2(120.8, 815.8) # reference px
 const JOY_R := 82.0
 const PAD := 14 # top clusters' distance from the screen corner
-const GAP := 10 # bottom clusters' (stick, hotbar, action buttons) distance from the edges
+const GAP := 24 # bottom clusters' distance from the edges (88 px discs need more air, W1.8)
+# W1.8 (UI-UX §5.3): the two touch thumb buttons share the free strip left of
+# the skill ring — Jump at (890, 452) and E at (890, 560) on the 1280x720
+# canvas, 88 px each, so neither overlaps the ring (x 1084..1270).
+const ACTION_X := 890.0
+const ACTION_Y := 452.0
+const ACTION_STEP := 108.0
 const PANEL_H := 48 # location panel height = status panel height
 const STICK := 128
 const SETTINGS := "user://settings.cfg"
@@ -66,6 +72,7 @@ var action_cluster: Control
 var run_button
 var dodge_button
 var jump_button
+var interact_button # the E button: the interaction key's only touch path
 var map_button: Button
 var map_panel # game/ui/MapPanel.gd while the map is open, else null
 var _night_icon := -1
@@ -388,8 +395,11 @@ func _build_stick_and_actions() -> void:
 	action_cluster = Control.new()
 	action_cluster.name = "Actions"
 	action_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var w := RadialLayout.SIDE
-	var h := RadialLayout.SIDE
+	# W1.8: the discs are 88 px now (44 dp at the 0.5 touch scale), so the
+	# cluster hangs off the corner at GAP but reaches left to ACTION_X, which is
+	# where the pair keeps UI-UX §5.3's places on every aspect.
+	var w: float = HudArt.W - ACTION_X - GAP
+	var h: float = HudArt.H - ACTION_Y - GAP
 	action_cluster.anchor_left = 1.0
 	action_cluster.anchor_right = 1.0
 	action_cluster.anchor_top = 1.0
@@ -399,13 +409,19 @@ func _build_stick_and_actions() -> void:
 	action_cluster.offset_top = -GAP - h
 	action_cluster.offset_bottom = -GAP
 	root.add_child(action_cluster)
-	jump_button = _action_button("move_jump", "jump", "Nhảy", "Space", RadialLayout.BUTTON, 23, RadialLayout.ring_position(4))
-	run_button = _action_button("move_run", "run", "Chạy", "Shift", RadialLayout.BUTTON, 23, RadialLayout.ring_position(5))
-	dodge_button = _action_button("act_dive", "dodge", "Né", "Ctrl", RadialLayout.BUTTON, 23, RadialLayout.ring_position(3))
-	# Jump / Run / Dodge are the basics everyone learns on the keys (Space,
-	# Shift, Ctrl/C): their buttons stay hidden to keep the thumb cluster to the
-	# skills. The stick sprints when pushed to its rim; dodge is the Lướt skill.
-	action_cluster.visible = false
+	jump_button = _action_button("move_jump", "jump", "Nhảy", "Space", RadialLayout.BUTTON, 26, Vector2.ZERO)
+	# Run and Dodge keep their ring places but stay off the screen: the stick
+	# sprints when pushed to its rim and dodge is the Lướt wedge.
+	run_button = _action_button("move_run", "run", "Chạy", "Shift", RadialLayout.BUTTON, 26, RadialLayout.ring_position(5))
+	dodge_button = _action_button("act_dive", "dodge", "Né", "Ctrl", RadialLayout.BUTTON, 26, RadialLayout.ring_position(3))
+	run_button.visible = false
+	dodge_button.visible = false
+	# W1.8 (AC-03B.2): E had no touch path at all, yet it opens chests, starts
+	# conversations and boards vehicles. It shows only while PromptLine has
+	# something to do (_process), so it never takes space when idle.
+	interact_button = _action_button("act_interact", "next", "Tương tác", "E", RadialLayout.BUTTON, 26, Vector2(0.0, ACTION_STEP))
+	interact_button.visible = false
+	action_cluster.visible = preload("res://game/AutoQuality.gd").is_touch_needed()
 
 
 func _action_button(action: String, glyph: String, caption: String, key: String, d: float, icon_px: int, at: Vector2):
@@ -890,6 +906,7 @@ func attach_combat(scene) -> void:
 	root.move_child(combat_hud, 0)
 	combat_hud.setup(scene)
 	if combat_hud.hotbar != null:
+		# W1.8: the discs are the touch skill ring, so they stay on touch.
 		combat_hud.hotbar.visible = preload("res://game/AutoQuality.gd").is_touch_needed()
 	skill_panel = preload("res://game/SkillTreePanel.gd").new()
 	tabs.get_child(3).get_child(0).add_child(skill_panel)
@@ -903,10 +920,13 @@ func set_touch_controls_visible(show: bool) -> void:
 		joystick.visible = show
 		joystick.mouse_filter = Control.MOUSE_FILTER_PASS if show else Control.MOUSE_FILTER_IGNORE
 	if combat_hud != null and combat_hud.hotbar != null:
-		combat_hud.hotbar.visible = show
+		combat_hud.hotbar.visible = show # W1.8: the discs are the touch skill ring
 
 
 func _process(delta: float) -> void:
+	# W1.8: the E button shows exactly while the prompt line has something to do.
+	if interact_button != null and prompt_label != null and action_cluster != null:
+		interact_button.visible = action_cluster.visible and prompt_label.text.strip_edges() != ""
 	toast_panel.modulate.a = toast_label.modulate.a
 	tick -= delta
 	if tick > 0 or game == null or game.player == null:

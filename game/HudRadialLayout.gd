@@ -6,7 +6,7 @@ extends RefCounted
 const SIDE := 280.0
 const CENTER := Vector2(110, 110) # (old movement ring; kept for the hidden Jump / Run / Dodge buttons)
 const RADIUS := 84.0
-const BUTTON := 60.0
+const BUTTON := 88.0 # W1.8: 88 logical px = 44 dp at the 0.5 touch scale; ring_position() centres on it
 const ATTACK := 112.0
 const MARGIN := 12.0
 const ATTACK_CENTER := Vector2(218, 210)

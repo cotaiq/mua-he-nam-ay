@@ -33,7 +33,7 @@ const KIND_COLOUR := { # muted map palette
 const GLYPH := {"home": "poi_home", "giver": "poi_giver", "shop": "poi_shop", "market": "poi_shop",
 	"bus": "poi_bus", "rail": "poi_rail", "cave": "poi_cave", "summit": "poi_summit", "quest": "poi_quest",
 	"school": "poi_school", "waterfall": "poi_water", "waypoint": "locate"}
-const RAIL_BTN := 42.0 # glass buttons of the right rail (logical px)
+const RAIL_BTN := 88.0 # glass buttons of the right rail: 88 logical px = 44 dp at the 0.5 touch scale (W1.8)
 const RAIL_MARGIN := 22.0
 const LEGEND := [["home", "Nhà em"], ["giver", "Nơi nhận việc"], ["shop", "Cửa hàng"], ["bus", "Bến xe buýt"],
 	["rail", "Ga tàu"], ["cave", "Hang động"], ["summit", "Đỉnh núi"], ["quest", "Nhiệm vụ"], ["waypoint", "Điểm đến"]]
