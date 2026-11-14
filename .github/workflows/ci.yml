@@ -48,6 +48,19 @@ jobs:
           unzip -q /tmp/godot.zip -d "$HOME/godot"
           chmod +x "$GODOT_BIN"
 
+      # A clean checkout has no .godot/ cache, so preload("res://ui/fonts/...")
+      # and the class_name registry do not exist yet and every such script would
+      # read as a parse error. Import once (~40 s) to build the cache; the exit
+      # code is recorded but never the verdict, and a missing project cursor
+      # ("ERROR: Resource file not found: res://assets/ui/cursor_48.png") is
+      # expected noise, not a gate failure.
+      - name: Import the project
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1
+          echo "exit=$?" >> import.log
+          tail -5 import.log
+
       - name: Parse every script
         run: |
           set +e
@@ -63,7 +76,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: parse-log-${{ github.run_id }}
-          path: parse.log
+          path: |
+            parse.log
+            import.log
           retention-days: 14
 
   # 2. assets/data is valid, on its own so a content mistake has its own check.
@@ -92,6 +107,9 @@ jobs:
           unzip -q /tmp/godot.zip -d "$HOME/godot"
           chmod +x "$GODOT_BIN"
 
+      # No import step here on purpose: CheckData preloads DataStore.gd by path
+      # and touches no res:// resource, so it runs green on a checkout with no
+      # .godot/ cache (measured on a fresh clone, 25 tables, 0 problems).
       - name: DataStore.problems()
         run: |
           set +e
@@ -136,6 +154,15 @@ jobs:
           unzip -q /tmp/godot.zip -d "$HOME/godot"
           chmod +x "$GODOT_BIN"
 
+      # Same import cache as parse-all: a suite that loads res://ui/ or a
+      # class_name cannot run before the project has been imported once.
+      - name: Import the project
+        run: |
+          set +e
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1
+          echo "exit=$?" >> import.log
+          tail -5 import.log
+
       # Measured 2026-11-14 on the dev box: 4 shards flaked in 2 of 3 runs on
       # test_enemy_mind::test_cost_of_a_busy_tick (25 ms budget, 28-36 ms under
       # CPU contention); 2 shards and serial both ran 1114/0. On a 2-core
@@ -156,7 +183,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tests-log-${{ github.run_id }}
-          path: tests.log
+          path: |
+            tests.log
+            import.log
           retention-days: 14
 
   # 4. Nothing generated or oversized slipped into the repo, and no script grew
