@@ -47,6 +47,7 @@ var cam_debug := {} # last frame's camera numbers (VerifyGame reads them; Camera
 var assembly = null # game/world/SceneAssembly.gd (W1.5 S2, ADR-04)
 var ambience = null # game/world/Ambience.gd (W1.5 S2, ADR-04)
 var interaction = null # game/ui/InteractionRouter.gd (W1.5 S3, ADR-04)
+var core_wiring = null # game/core/CoreWiring.gd (W1.5 S4, ADR-04)
 var sun: DirectionalLight3D
 var environment_settings: Environment
 var realism
@@ -295,6 +296,9 @@ func _ready() -> void:
 	interaction = preload("res://game/ui/InteractionRouter.gd").new() # W1.5 S3 (ADR-04): E/F routing, the prompt
 	add_child(interaction)
 	interaction.game = self
+	core_wiring = preload("res://game/core/CoreWiring.gd").new() # W1.5 S4 (ADR-04): service setup, day hooks, toasts
+	add_child(core_wiring)
+	core_wiring.game = self
 	preload("res://game/WindowFit.gd").apply_startup() # a window larger than the screen opens maximised (not for pinned/off-screen runs)
 	preload("res://game/ui/Cursor.gd").apply() # the cream-and-gold arrow pointer, also over buttons
 	if preload("res://game/DetScan.gd").wanted(): # debug-only det == 0 tracer, off by default
@@ -542,104 +546,9 @@ func _load_save() -> void:
 
 
 func _setup_combat() -> void:
-	auto_quality = preload("res://game/AutoQuality.gd").new()
-	add_child(auto_quality)
-	auto_quality.setup(self) # graphics fitted to the device while playing, no menu level
-	fx = preload("res://game/Fx.gd").new()
-	add_child(fx)
-	fx.setup(self)
-	skill_forces = preload("res://game/world/SkillForces.gd").new()
-	add_child(skill_forces)
-	skill_forces.setup(self)
-	stats = preload("res://game/PlayerStats.gd").new()
-	skills = preload("res://game/Skills.gd").new()
-	combat = preload("res://game/Combat.gd").new()
-	combat.setup(self, stats, skills)
-	add_child(combat)
-	enemies = preload("res://game/Enemies.gd").new()
-	enemies.setup(self, combat)
-	add_child(enemies)
-	player_skills = preload("res://game/PlayerSkills.gd").new()
-	player_skills.setup(self, stats, skills, combat)
-	add_child(player_skills)
-	clock = preload("res://game/life/GameClock.gd").new()
-	clock.set_mode(_load_clock_mode())
-	inventory = preload("res://game/life/shops/Inventory.gd").new()
-	core = preload("res://game/core/CoreState.gd").new()
-	core.ensure_seed()
-	service = preload("res://game/core/LocalService.gd").new().setup(core, inventory)
-	service.on_xp = func(n: int, reason: String) -> void: award_xp(n, reason)
-	service.today = func() -> int: return clock.core_day_index()
-	service.level = func() -> int: return stats.level
-	service.events_emitted.connect(_on_core_events)
-	preload("res://game/core/actions/ShopActions.gd").register(service)
-	preload("res://game/core/actions/HomeActions.gd").register(service)
-	preload("res://game/core/actions/TreasureActions.gd").register(service)
-	preload("res://game/core/actions/CombatActions.gd").register(service) # arrest_reward, faint_drop, pouch_pickup
-	preload("res://game/core/actions/QuestActions.gd").register(service) # quest_accept, quest_event, quest_abandon
-	preload("res://game/core/actions/ChestActions.gd").register(service) # chest_puzzle, chest_try, chest_key
-	preload("res://game/core/actions/ArcheryActions.gd").register(service) # archery_result
-	preload("res://game/core/actions/PaintballActions.gd").register(service) # paintball_result
-	preload("res://game/core/actions/StoryActions.gd").register(service) # story_start, story_step
-	preload("res://game/core/actions/ProfileActions.gd").register(service) # profile_set (character creation)
-	preload("res://game/core/actions/WorldActions.gd").register(service) # world_subdue, world_new_day, witness
-	preload("res://game/core/actions/AlbumActions.gd").register(service) # album_see, album_tem_sync (W1.11)
-	preload("res://game/core/actions/DiaryActions.gd").register(service) # diary_note, diary_write (W1.14)
-	police = preload("res://game/life/village/Police.gd").new().setup(self)
-	camera_crew = preload("res://game/meme/CameraCrew.gd").new().setup(self) # Chú Camera, the ally against Bồn cầu nhảy
-	add_child(police)
-	register_interactable(police)
-	quest_tracker = preload("res://game/quest/QuestTracker.gd").new().setup(self)
-	add_child(quest_tracker)
-	world_pulse = preload("res://game/world/WorldPulse.gd").new().setup(self)
-	add_child(world_pulse) # game.stimuli, the witnesses, world_subdue / world_new_day / quest_repair
-	story_runner = preload("res://game/story/StoryRunner.gd").new().setup(self)
-	add_child(story_runner) # the first available legend starts itself; bedtime waits for Home.slept
-	givers = preload("res://game/quest/Givers.gd").new().setup(self)
-	add_child(givers)
-	register_interactable(givers) # E at the board / a station: what they offer
-	elder = preload("res://game/quest/Elder.gd").new().setup(self)
-	add_child(elder)
-	register_interactable(elder) # E at ông trưởng thôn: ask for a hint / his quests
-	friends = preload("res://game/story/Friends.gd").new().setup(self)
-	add_child(friends)
-	register_interactable(friends) # E on a friend: the story step's hint or a line of his own
-	cay_gao = preload("res://game/story/props/CayGao.gd").new().setup(self)
-	add_child(cay_gao) # builds itself once the village exists (and moves under scene_root)
-	nha_bia = preload("res://game/story/props/NhaBia.gd").new().setup(self)
-	add_child(nha_bia)
-	story_folk = preload("res://game/story/props/WhiteLady.gd").new().setup(self)
-	add_child(story_folk)
-	lam_tac = preload("res://game/story/props/LamTac.gd").new().setup(self)
-	add_child(lam_tac) # builds itself once the village exists (and moves under scene_root)
-	cay_con = preload("res://game/story/props/CayCon.gd").new().setup(self)
-	add_child(cay_con)
-	bike_recall = preload("res://game/quest/BikeRecall.gd").new().setup(self)
-	add_child(bike_recall)
-	register_interactable(bike_recall) # E at the board by the bus stop: pay 10 xu, the bike comes home (priority() puts it before Transit's sign)
-	new_day.connect(_quests_new_day) # the intro begins at the first start (quest_auto)
-	litter = preload("res://game/quest/Litter.gd").new().setup(self)
-	add_child(litter)
-	# A sale/drop/chest-move/consumed use all go through Inventory.add/remove,
-	# which emit this — revalidate the equipped tool whenever they do (Task 1
-	# fix round 1).
-	inventory.changed.connect(_validate_equipped)
-	inventory.coins_gained.connect(func(_n): if audio != null: audio.play_sfx("coin"))
-	chest = preload("res://game/life/shops/Inventory.gd").new()
-	chest.max_slots = 40
-	chest.coins = 0
-	stats.leveled_up.connect(func(l: int):
-		if audio != null:
-			audio.play_sfx("level_up")
-		_toast("Lên cấp %d! Có điểm kỹ năng mới (Tạm dừng → Kỹ năng)." % l, true)
-		save_now())
-	combat.player_hurt.connect(func(_a):
-		player_skills.hurt_anim()
-		if audio != null:
-			audio.play_sfx("player_hurt", player))
-	var hud := get_node_or_null("HUD")
-	if hud != null and hud.has_method("attach_combat"):
-		hud.attach_combat(self)
+	core_wiring._setup_combat()
+
+
 
 
 func _load_clock_mode() -> String:
@@ -1554,41 +1463,17 @@ func _update_activity(delta: float, time: float) -> void:
 
 # --- Quests ---
 
-# The old daily objectives list is gone (plan 3, Q4): the Sổ tay and the pinned
-# quest line (GameHUD.quest_hud) show the quest book. This shim stays for callers
-# that were not touched: _refresh_quests() (VillageJobs, Summits, SaveGame) re-reads
-# the HUD line, quietly while it is still settling (a load is not news).
 func _refresh_quests() -> void:
-	var hud := get_node_or_null("HUD")
-	if hud != null and hud.get("quest_hud") != null:
-		hud.quest_hud.refresh(float(hud.quest_hud.settle) > 0.0)
+	core_wiring._refresh_quests() # SaveGame, VillageJobs, Summits call it on the game
 
 
-# new_day (game start and each 6:00): the intro chain begins if it has not (the
-# board's postings are VillageJobs' business). Fire and forget: the service answers at once.
-func _quests_new_day(_season := {}) -> void:
-	if service != null:
-		await service.request("quest_auto")
-		await service.request("technique_items") # the Quạt Ba Tiêu, if it was lost (plan 4b I3)
-	_bike_new_day()
-
-
-# new_day: a lost bike (400 m from home, or in water) that nobody rides is brought home;
-# Mẹ says the police did it (Bicycle.on_new_day, plan 3 Q7).
 func _bike_new_day() -> void:
-	if bike != null and bike.has_method("on_new_day"):
-		bike.on_new_day()
+	core_wiring._bike_new_day()
 
 
-var _cave2_entry_sent := false
-
-
-# The player stands inside the secret cave: profile/flags/cave2_entered (once).
 func _cave2_first_entry() -> void:
-	if _cave2_entry_sent or service == null:
-		return
-	_cave2_entry_sent = true
-	await service.request("cave2_enter")
+	core_wiring._cave2_first_entry()
+
 
 
 # --- Player ---
@@ -2685,83 +2570,15 @@ func _update_world_labels() -> void:
 
 
 func _build_hud() -> void:
-	var hud := preload("res://GameHUD.gd").new()
-	hud.name = "HUD"
-	hud.game = self
-	add_child(hud)
-	toast_label = hud.toast_label
-	prompt_label = hud.prompt_label
-	clock_label = hud.clock_label
+	core_wiring._build_hud()
 
 
-# Once per gameplay day (6:00 local, and at start): roll the daily counters and tell every
-# system that listens that today's board, pocket money, chests ... reset.
 func _core_day_check() -> void:
-	if clock == null or core == null:
-		return
-	var today: int = clock.core_day_index()
-	if today == _core_day:
-		return
-	var first := _core_day == -2
-	_core_day = today
-	season = clock.season_info()
-	preload("res://game/core/DailyRules.gd").roll(core.data["daily"], today)
-	if first:
-		for p in preload("res://game/core/DataStore.gd").problems():
-			push_warning("DATA: " + p)
-	new_day.emit(season)
-	if not first:
-		_toast("Ngày mới · %s, ngày %d" % [season.get("name", ""), int(season.get("day", 1))], true)
+	core_wiring._core_day_check()
 
 
-# What the GameService did, told to the player: toasts as they are, and the
-# new kinds of reward the old HUD does not show (coins and items already
-# make their own sound and bag update).
-func _on_core_events(events: Array) -> void:
-	# A cave chest (ChestActions) words every grant and unlock in its own toasts,
-	# with the page count: the generic ones below would say it a second time.
-	var own_toasts := false
-	for e in events:
-		if str(e.get("type", "")) == "set" and str(e.get("path", "")).begins_with("profile/flags/chests/"):
-			own_toasts = true
-	for e in events:
-		match str(e.get("type", "")):
-			"set":
-				if str(e.get("path", "")) == "profile/flags/pouch":
-					_pouch_sync()
-			"toast":
-				_toast(str(e.text), bool(e.get("big", false))) # a "big" toast (a technique learnt) is not replaced by the next
-			"grant":
-				if own_toasts:
-					continue
-				match str(e.kind):
-					"material":
-						_toast("+%d %s" % [int(e.n), preload("res://game/core/DataStore.gd").material_name(str(e.id))])
-					"page":
-						_toast("+%d %s" % [int(e.n), str(e.id)])
-					"stamp":
-						_toast("+%d tem mùa" % int(e.n))
-			"unlock":
-				if not own_toasts:
-					_toast("Mở khóa: %s" % str(e.id), true)
-
-
-# Priority toasts (level up, faint, boss) stay up for their full time;
-# ordinary toasts raised meanwhile wait in a short queue instead of
-# replacing them.
 func _toast(message: String, priority := false) -> void:
-	if toast_label == null:
-		return
-	if toast_priority and toast_time > 0.0 and not priority:
-		if toast_queue.size() < 3 and not message in toast_queue:
-			toast_queue.append(message)
-		return
-	if priority and toast_time > 0.0 and not toast_priority and toast_label.text != "":
-		toast_queue.push_front(toast_label.text)
-	toast_label.text = message
-	toast_label.modulate.a = 1.0
-	toast_time = 2.6
-	toast_priority = priority
+	core_wiring._toast(message, priority)
 
 
 func _set_time(is_night: bool) -> void:
