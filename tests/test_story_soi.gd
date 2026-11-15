@@ -459,6 +459,23 @@ func _tick(e, seconds: float) -> void:
 		t += 0.05
 
 
+# Ticks the friend in fixed 0.05 s steps until it stands within `near` of goal.
+# move_and_slide() slides a body by the ENGINE's last physics-step delta, not
+# by the 0.05 s handed to _tick: measured regimes are 0.15 s (the warped
+# catch-up step after startup), 1/60 s once real steps run, and 1/60 s x
+# Engine.time_scale while a hit-stop (Combat: 0.08) or finisher slow-motion
+# (0.4) leaks from an earlier suite whose world died before its timer gave
+# the clock back. The friend's real speed then varies run to run and a fixed
+# 70 s of ticks could leave it still walking (the CI flake: 2.9 m off, pacing
+# at 2.2). Ticks-to-goal with a step cap is exact at every one of those
+# scales; the cap only bites a friend that cannot reach its goal at all.
+func _walk_to(e, goal: Vector2, near: float, max_steps: int) -> void:
+	var steps := 0
+	while steps < max_steps and Vector2(e.global_position.x, e.global_position.z).distance_to(goal) > near:
+		e._physics_process(0.05)
+		steps += 1
+
+
 func test_a_friendly_alpha_is_no_fight_and_never_bites() -> void:
 	var rig: Dictionary = await _world()
 	var w: Node3D = rig.w
@@ -493,7 +510,7 @@ func test_the_friend_goes_to_its_goal_and_waits_there() -> void:
 	w.player.global_position = Vector3.ZERO
 	a.friend_goal = Vector3(20, 0, 20)
 	var d0 := Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(20, 20))
-	_tick(a, 10.0)
+	_walk_to(a, Vector2(20, 20), 1.9, 12000)
 	var d1 := Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(20, 20))
 	check(d1 < d0 - 3.0, "it trots to the spot ahead (%.1f -> %.1f)" % [d0, d1])
 	_tick(a, 60.0)
@@ -505,7 +522,7 @@ func test_the_friend_goes_to_its_goal_and_waits_there() -> void:
 	a.friend_leaving = true
 	a.friend_goal = Vector3(60, 0, 60)
 	var d3 := Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(60, 60))
-	_tick(a, 10.0)
+	_walk_to(a, Vector2(60, 60), d3 - 3.1, 12000)
 	var d4 := Vector2(a.global_position.x, a.global_position.z).distance_to(Vector2(60, 60))
 	check(d4 < d3 - 3.0, "leaving, it heads for the far spot (%.1f -> %.1f)" % [d3, d4])
 	a.free()
