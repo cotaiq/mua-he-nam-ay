@@ -73,6 +73,8 @@ var jump_button
 var interact_button # the E button: the interaction key's only touch path
 var map_button: Button
 var map_panel # game/ui/MapPanel.gd while the map is open, else null
+var album # game/ui/AlbumPanel.gd while the Sổ lưu niệm is open, else null
+var album_button: Button
 var _night_icon := -1
 var hud_text := false # _label(): the reference HUD's text style (set while the HUD is built)
 
@@ -148,6 +150,9 @@ func _build_top_left() -> void:
 	_art_button(root, "trophy", "Thành tích · Sổ tay", open_journal)
 	_art_button(root, "people", "Thông tin nhân vật", func(): open_menu(0))
 	map_button = _art_button(root, "pin", "Bản đồ", _toggle_map)
+	# W1.12: the Sổ lưu niệm (Album), under the map pin in the left rail
+	album_button = _icon_button(root, "book-open", "Sổ lưu niệm · Album", open_album)
+	HudArt.place_rect(album_button, Rect2(Vector2(17.0, 338.0), Vector2(46.0, 46.0)), "tl")
 
 
 
@@ -859,6 +864,51 @@ func journal_open() -> bool:
 	return journal != null and is_instance_valid(journal)
 
 
+# W1.12: the Sổ lưu niệm (game/ui/AlbumPanel.gd), opened from the book button
+# under the map pin. J toggles it like the Sổ tay. It refuses to open while a
+# dialogue / cutscene / puzzle / shop / map / paintball aim holds the screen
+# (AC-06.6) — silently, no toast, like the journal's gate.
+func open_album() -> void:
+	if album != null and is_instance_valid(album):
+		return
+	if overlay.visible:
+		close_menu()
+	if not _album_free():
+		return
+	if game != null and game.audio != null:
+		game.audio.play_sfx("ui_open")
+	if game != null and game.has_method("_release_mouse"):
+		game._release_mouse()
+	album = preload("res://game/ui/AlbumPanel.gd").new()
+	root.add_child(album)
+	album.closed.connect(func():
+		album = null
+		if game != null and game.has_method("_capture_mouse"):
+			game._capture_mouse()
+	)
+	album.open(game, self)
+
+
+func album_open() -> bool:
+	return album != null and is_instance_valid(album)
+
+
+# True when the screen is free for the album: no pause, no menu, no dialogue
+# (movement_locked is the flag Dialogue and the cutscenes hold), no puzzle,
+# no shop, no map, no paintball aiming.
+func _album_free() -> bool:
+	if game == null:
+		return false
+	if get_tree() == null or get_tree().paused or overlay.visible:
+		return false
+	if journal_open() or _shop_open() or _puzzle_open() or map_open():
+		return false
+	if bool(game.get("movement_locked")):
+		return false
+	var gun = game.get("paintball_gun")
+	return not (gun != null and is_instance_valid(gun) and gun.has_method("active") and gun.active())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_F11:
 		var fit := preload("res://game/WindowFit.gd")
@@ -870,10 +920,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo 			and (event as InputEventKey).physical_keycode == KEY_J:
 		# J belongs to Bước Nhảy Sao once learned; Shift+J still opens the journal.
-		if not journal_open() and not event.shift_pressed and game != null and game.get("skills") != null and game.skills.rank("star_leap") > 0:
+		if not journal_open() and not album_open() and not event.shift_pressed and game != null and game.get("skills") != null and game.skills.rank("star_leap") > 0:
 			return
 		if journal_open():
 			journal.close()
+		elif album_open():
+			album.close()
 		elif not get_tree().paused and not overlay.visible and not _shop_open():
 			open_journal()
 		else:
@@ -881,8 +933,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if _shop_open() or journal_open() or _puzzle_open() or map_open():
-			return # ShopPanel / the Sổ tay / a chest's mini-game handle their own Esc while open
+		if _shop_open() or journal_open() or album_open() or _puzzle_open() or map_open():
+			return # ShopPanel / the Sổ tay / the Album / a chest's mini-game handle their own Esc while open
 		if overlay.visible:
 			close_menu()
 		else:
