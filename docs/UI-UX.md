@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
 | **Tài liệu** | Thiết kế UI/UX tổng: kiến trúc thông tin, design system, HUD desktop + mobile, chế độ HUD theo hoạt động, màn hình từng phase, trạng thái, accessibility, bàn giao |
-| **Phiên bản** | v1.2 — 2026-11-15 (v1.0: 2026-11-14) |
+| **Phiên bản** | v1.3 — 2026-11-15 (v1.0: 2026-11-14) |
 | **Tác giả** | @UI-Designer |
 | **Nguồn** | `docs/PRD.md` v2.10 (bản gốc v2.1 — US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
 | **Đo từ code** | `GameHUD.gd` (923 dòng), `CombatHUD.gd`, `HudRadialLayout.gd`, `game/ui/HudArt.gd`, `game/ui/MapPanel.gd`, `game/quest/JournalPanel.gd` (426 dòng), `game/puzzle/PuzzlePanel.gd`, `game/life/UiKit.gd`, `game/menu/RpgMenuFrame.gd`, `RpgMenuTheme.gd`, `game/cave2/SecretCave.gd`, `game/life/vehicles/Bicycle.gd`, `TouchJoystick.gd`, `AutoQuality.gd`, `project.godot` |
@@ -227,7 +227,9 @@ Dùng nguyên §1.3. Bảng dưới chỉ bổ sung **màu ngữ nghĩa** cho tr
 
 | Token | Giá trị | Nguồn |
 |---|---|---|
-| `GAP` (mép màn hình) | 10 | `GameHUD.gd:27` |
+| `GAP` (mép màn hình, cụm dưới) | **96** = 48 dp ở scale 0.5 — cùng giá trị `TOUCH_EDGE` của joystick (`330ce43`) | `GameHUD.gd:27` |
+| `ACTION_STEP` (Nhảy ↔ E) | 104 (cặp vẫn yên trong miệng cung sau khi nhấc) | `GameHUD.gd:32` |
+| `EDGE` vòng chiêu (mép phải/dưới) | 50 (nhấc cả cung 38 px theo đường chéo để miệng cung vẫn chứa cặp nút, không chạm đĩa/orb) | `CombatHUD.gd:23` |
 | `PAD` (cụm góc trên) | 14 | `GameHUD.gd:26` |
 | `MARGIN` (rail bản đồ) | 22 | `MapPanel.gd:37` |
 | Nhịp trong panel | 6 / 8 / 10 / 12 / 14 / 20 | `_menu_group`, `UiKit`, `PuzzlePanel` |
@@ -355,7 +357,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 | Trái/phải | 40 px | tai máy, notch khi xoay ngang |
 | Trên | 24 px | camera đục lỗ |
 
-Thanh đáy hiện cách mép **27 px** → nằm trong vùng gesture. Phải nhấc lên. Joystick đã nhấc xong ở W1.8c: `TOUCH_EDGE := 96` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`).
+Cụm nút sát góc **đã nhấc lên 48 dp cả hai mép** (`330ce43`): đo thật (`tools/MeasureHudDiscs.gd`) — nút Nhảy cách mép phải **96 px** / mép đáy **200 px**, nút E cách **96 px / 96 px**, đĩa gần nhất (Lá chắn) cách cặp nút **6,4 px** — không chồng, không vào vùng gesture. Joystick đã nhấc xong ở W1.8c: `TOUCH_EDGE := 96` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`).
 
 ### 5.3 Bảng kiểm parity: mọi hành động có đường chạm?
 
@@ -854,3 +856,12 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 - **Hotbar trên touch** (`GameHUD.gd:893`) — **hoàn tác 15/11/2026 theo yêu cầu Thuong**: vòng chiêu là nơi duy nhất để bấm chiêu; code hiện đủ 15 đĩa quanh orb như `7fb15be` (nút "…" + trang 9 chiêu đã xoá); xem §5.3.
 - **`SecretCave` chưa có `floor` export** — chip "Tầng 2/3" ở §6.6 là thiết kế cho trạng thái sau khi @Architect làm W4.5, không phải hiện trạng.
 - **Chưa đối chiếu lần cuối với PRD về C/D/E/F:** PRD hiện ở v2.10 (đồng bộ trạng thái + chốt 2 điểm lệch spec 15/11), nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo. Riêng phần B đã khớp: PRD AC-06.4/07.3 và bảng §13.2/§13.3 ở tài liệu này đã đồng bộ cùng ngày.
+
+---
+
+## 15. Changelog
+
+- **v1.3 — 15/11/2026 (@UI-Designer):** đồng bộ §3.3 và §5.2 với HUD sau `330ce43` (AC-03B.4): `GAP` cụm dưới 10 → **96 px = 48 dp** cả hai mép, thêm dòng `ACTION_STEP` 104 và `CombatHUD.EDGE` 50 (nhấc cung 38 px theo đường chéo); câu cảnh báo "27 px trong vùng gesture" ở §5.2 đổi thành **đã nhấc**, kèm số đo thật từ `tools/MeasureHudDiscs.gd`: Nhảy mép phải **96 px** / mép đáy **200 px**, E **96/96 px**, đĩa gần nhất cách cặp nút **6,4 px**, không chồng. Không đổi AC, không đụng code/test.
+- **v1.2 — 15/11/2026 (`e678c13`):** đồng bộ theo HEAD `baff801` — Album/Sổ đã có code (W1.11–15), hoàn tác phương án A về 15 đĩa quanh orb, chốt 2 điểm lệch spec với PRD v2.10 (AC-06.4, AC-07.3).
+- **v1.1 — 14/11/2026:** đồng bộ W1.8 — nút Nhảy/E 88 px, joystick `TOUCH_EDGE` 96 px, bảng khoảng cách chạm, phương án A tạm chốt (sau đó hoàn tác ở v1.2).
+- **v1.0 — 14/11/2026:** bản đầu — kiến trúc thông tin, design system, chế độ HUD theo hoạt động, màn hình từng phase, trạng thái, accessibility, bàn giao.
