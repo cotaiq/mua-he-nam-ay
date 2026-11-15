@@ -48,6 +48,7 @@ var assembly = null # game/world/SceneAssembly.gd (W1.5 S2, ADR-04)
 var ambience = null # game/world/Ambience.gd (W1.5 S2, ADR-04)
 var interaction = null # game/ui/InteractionRouter.gd (W1.5 S3, ADR-04)
 var core_wiring = null # game/core/CoreWiring.gd (W1.5 S4, ADR-04)
+var player_node = null # game/player/PlayerRig.gd (W1.5 S5, ADR-04)
 var sun: DirectionalLight3D
 var environment_settings: Environment
 var realism
@@ -299,6 +300,9 @@ func _ready() -> void:
 	core_wiring = preload("res://game/core/CoreWiring.gd").new() # W1.5 S4 (ADR-04): service setup, day hooks, toasts
 	add_child(core_wiring)
 	core_wiring.game = self
+	player_node = preload("res://game/player/PlayerRig.gd").new() # W1.5 S5 (ADR-04): input, physics, kame
+	add_child(player_node)
+	player_node.game = self
 	preload("res://game/WindowFit.gd").apply_startup() # a window larger than the screen opens maximised (not for pinned/off-screen runs)
 	preload("res://game/ui/Cursor.gd").apply() # the cream-and-gold arrow pointer, also over buttons
 	if preload("res://game/DetScan.gd").wanted(): # debug-only det == 0 tracer, off by default
@@ -1479,247 +1483,7 @@ func _cave2_first_entry() -> void:
 # --- Player ---
 
 func _setup_player() -> void:
-	var info := {}
-	for person in scene_data.get("gameplay", {}).get("people", []):
-		if person.get("name") == "Player":
-			info = person
-			break
-	var spawn := _vector3(info.get("position", [0.0, 0.0, 16.0]))
-
-	player = CharacterBody3D.new()
-	player.name = "PlayerController"
-	# Mountain walking (RealismMountains keeps walkable ground under ~48 deg;
-	# its cliffs are steeper): climb what a child could scramble up, stay
-	# glued to rough ground on the way down, same speed up and down hill.
-	player.floor_max_angle = deg_to_rad(50.0)
-	player.floor_snap_length = 0.6
-	player.floor_constant_speed = true
-	spawn.y = maxf(_ground_height(spawn.x, spawn.z), spawn.y)
-	player.position = spawn + Vector3(0.0, 0.5, 0.0)
-	spawn_point = player.position
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.38
-	capsule.height = 1.6
-	shape.shape = capsule
-	shape.position.y = 0.8
-	player.add_child(shape)
-	scene_root.add_child(player)
-
-	var model := scene_root.find_child("Player", true, false)
-	if model != null and model != player:
-		model.reparent(player)
-		model.transform = Transform3D.IDENTITY
-		model.scale = Vector3(0.94, 0.94, 0.94)
-		player_visual = model
-		player_rig = {
-			"legs": [model.find_child("PlayerLeg_L", true, false), model.find_child("PlayerLeg_R", true, false)],
-			"arms": [model.find_child("PlayerArm_L", true, false), model.find_child("PlayerArm_R", true, false)]
-		}
-	_build_wings()
-	_build_kame()
-
-
-func _build_kame() -> void:
-	var glow := StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(0.55, 0.85, 1.0, 0.92)
-	glow.emission_enabled = true
-	glow.emission = Color("#5fc4ff")
-	glow.emission_energy_multiplier = 3.5
-	glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	kame_ball = MeshInstance3D.new()
-	var ball_mesh := SphereMesh.new()
-	ball_mesh.radius = 0.5
-	ball_mesh.height = 1.0
-	kame_ball.mesh = ball_mesh
-	kame_ball.material_override = glow
-	kame_ball.visible = false
-	scene_root.add_child(kame_ball)
-	kame_beam_root = Node3D.new()
-	kame_beam_root.visible = false
-	scene_root.add_child(kame_beam_root)
-	var beam_mat := glow.duplicate() as StandardMaterial3D
-	beam_mat.emission = Color("#3fa8ff")
-	beam_mat.emission_energy_multiplier = 4.5
-	var beam := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.42
-	cyl.bottom_radius = 0.55
-	cyl.height = KAME_RANGE
-	beam.mesh = cyl
-	beam.material_override = beam_mat
-	beam.rotation_degrees.x = 90.0
-	beam.position.z = KAME_RANGE * 0.5
-	kame_beam_root.add_child(beam)
-	var core := MeshInstance3D.new()
-	var core_cyl := CylinderMesh.new()
-	core_cyl.top_radius = 0.15
-	core_cyl.bottom_radius = 0.2
-	core_cyl.height = KAME_RANGE
-	core.mesh = core_cyl
-	var core_mat := glow.duplicate() as StandardMaterial3D
-	core_mat.emission = Color("#ffffff")
-	core_mat.emission_energy_multiplier = 6.0
-	core.material_override = core_mat
-	core.rotation_degrees.x = 90.0
-	core.position.z = KAME_RANGE * 0.5
-	kame_beam_root.add_child(core)
-	kame_light = OmniLight3D.new()
-	kame_light.light_color = Color("#7fd0ff")
-	kame_light.omni_range = 16.0
-	kame_light.shadow_enabled = false
-	kame_light.visible = false
-	scene_root.add_child(kame_light)
-
-
-func _wing_mesh(side: float) -> ArrayMesh:
-	var verts := PackedVector3Array([
-		Vector3(0, 0, 0),
-		Vector3(side * 0.6, 0.32, 0.02),
-		Vector3(side * 1.02, 0.1, -0.16),
-		Vector3(side * 0.66, -0.08, -0.34),
-		Vector3(side * 0.3, -0.1, -0.18)
-	])
-	var normals := PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
-	var indices := PackedInt32Array([0, 1, 4, 1, 3, 4, 1, 2, 3])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
-
-func _build_wings() -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#efe3c2")
-	material.emission_enabled = true
-	material.emission = Color("#2c2413")
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	wings_node = Node3D.new()
-	wings_node.name = "PlayerWings"
-	wings_node.visible = false
-	wings_node.position = Vector3(0.0, 1.32, -0.18)
-	player.add_child(wings_node)
-	for side in [-1.0, 1.0]:
-		var wing := MeshInstance3D.new()
-		wing.mesh = _wing_mesh(side)
-		wing.material_override = material
-		wing.position = Vector3(side * 0.17, 0.05, 0.04)
-		wings_node.add_child(wing)
-		if side < 0.0:
-			wing_l = wing
-		else:
-			wing_r = wing
-
-
-# Realistic character state for the player's UAL animation set.
-func _player_anim(moving: bool, sprint: bool) -> String:
-	var still := _player_anim_still(moving, sprint)
-	if still != "":
-		_idle_t = 0.0
-		_idle_var_left = 0.0
-		return still
-	var aim_src = aim_source()
-	if aim_src != null and aim_src.aiming():
-		# the bow (or the marker) up: the legs walk (backward when moving away from the aim)
-		# or stand; WeaponOverlay lays the bow clip over them
-		_idle_t = 0.0
-		_idle_var_left = 0.0
-		if moving:
-			return "Walk" if aim_src.backpedal else ("Player_Sprint" if sprint else "Player_Jog")
-		return "Idle"
-	if moving:
-		_idle_t = 0.0
-		_idle_var_left = 0.0
-		return "Player_Sprint" if sprint else "Player_Jog"
-	return _idle_variety()
-
-
-# Every state that owns the body (skills, fishing, flight, swimming, a jump...);
-# "" when the child just stands or runs.
-func _player_anim_still(moving: bool, _sprint: bool) -> String:
-	if player_skills != null:
-		var forced: String = player_skills.anim_override()
-		if forced != "":
-			return forced
-	if fishing != null:
-		var fishing_anim: String = fishing.pose_anim()
-		if fishing_anim != "":
-			return fishing_anim
-	if rat_hunt != null:
-		var rat_anim: String = rat_hunt.pose_anim(moving) # basket slam / creeping (Z)
-		if rat_anim != "":
-			return rat_anim
-	# Kamehameha (game/KameAnimations.gd): both arms stay thrust out for as
-	# long as the beam pours (kame_pose_left), not just the 0.9 s hit window
-	if kame_pose_left > 0.0 or kame_beam_left > 0.0:
-		return "Kame_Push"
-	if kame_charge > 0.0:
-		# a quick tap (chi ball) never winds up into the stance
-		return "Kame_Charge" if _kame_hold > 0.15 else "Spell_Simple_Idle"
-	if attack_left > 0.0:
-		return "Sword_Attack"
-	if roll_left > 0.0:
-		return "Crouch_Idle"
-	if flying:
-		# the player's Meshy flight (superhero dive / arms-wide hover); bodies without
-		# them fall back to the swim clips (RealismCharacters.play)
-		return "Fly_Fwd" if moving else "Fly_Idle"
-	if sea_swimming:
-		return "Swim_Fwd" if moving else "Swim_Idle"
-	if airborne:
-		return "Jump"
-	return ""
-
-
-# Standing still the child breathes and looks round (Idle), and every so often
-# stretches, fidgets or peers about (the player's Meshy idle variants, when the
-# rig has them). Anything else the body does resets the wait.
-var _idle_t := 0.0
-var _idle_next := 9.0
-var _idle_var := ""
-var _idle_var_left := 0.0
-const IDLE_VARIANTS := ["Idle_Stretch", "Idle_Fidget", "Idle_LookAround"]
-
-func _idle_variety() -> String:
-	var dt := get_process_delta_time()
-	if _idle_var_left > 0.0:
-		_idle_var_left -= dt
-		return _idle_var
-	_idle_t += dt
-	if _idle_t < _idle_next:
-		return "Idle"
-	_idle_t = 0.0
-	_idle_next = randf_range(7.0, 14.0)
-	var anim: AnimationPlayer = player_rig.get("realism", {}).get("anim")
-	if anim == null:
-		return "Idle"
-	var have: Array = IDLE_VARIANTS.filter(func(n): return anim.has_animation(n))
-	if have.is_empty():
-		return "Idle"
-	_idle_var = have[randi() % have.size()]
-	_idle_var_left = anim.get_animation(_idle_var).length
-	return _idle_var
-
-
-func _animate_character(rig: Dictionary, time: float, moving: bool) -> void:
-	# the player's clip is chosen by _player_anim; requesting a second clip
-	# here each frame would restart the animation and freeze the player
-	if realism != null and not is_same(rig, player_rig):
-		realism.animate(rig, "Walk" if moving else "Idle")
-	var amount := 0.58 if moving else 0.04
-	for index in 2:
-		var leg: Node3D = rig.get("legs", [null, null])[index]
-		var arm: Node3D = rig.get("arms", [null, null])[index]
-		var phase := time * (10.0 if moving else 2.0) + index * PI
-		if leg != null:
-			leg.rotation_degrees.x = sin(phase) * amount * 45.0
-		if arm != null:
-			arm.rotation_degrees.x = sin(phase + PI) * amount * 35.0
+	_player_rig_node()._setup_player()
 
 
 # The roofed gate post the export left standing in the middle of the paved lane
@@ -1756,372 +1520,53 @@ func _move_gate_post() -> void:
 	print("GATE POST moved off the lane (%d collision boxes)" % moved)
 
 
+# W1.5 S5 (ADR-04): the player rig lives in game/player/PlayerRig.gd. The
+# forwarders create it on demand: tests drive a bare SceneRebuilder.
+func _player_rig_node():
+	if player_node == null:
+		player_node = preload("res://game/player/PlayerRig.gd").new()
+		player_node.game = self
+	return player_node
+
+
+func _player_anim(moving: bool, sprint: bool) -> String:
+	return _player_rig_node()._player_anim(moving, sprint)
+
+
+func _animate_character(rig: Dictionary, time: float, moving: bool) -> void:
+	_player_rig_node()._animate_character(rig, time, moving)
+
+
 func _toggle_fly() -> void:
-	flying = !flying
-	fall_speed = 0.0
-	airborne = false
-	roll_left = 0.0
-	fly_idle = 0.0
-	if wings_node:
-		wings_node.visible = flying
-	if flying:
-		var p := player.position
-		player.position.y = maxf(_ground_height(p.x, p.z), 0.0) + 0.5
-		fall_speed = 4.5
-		_stamina_fall_toasted = false
-		_toast("Mọc cánh! Giữ Space bay lên · WASD lượn ngang · C lượn xuống — thả hết phím là rơi.")
-		if audio != null:
-			audio.play_sfx("wings_flap", player)
-	else:
-		# Manual landing (V toggle) skips _land_from_flight, so mirror its
-		# cleanup here: clear a stuck dive flag and start the flight cooldown.
-		if player_skills != null:
-			player_skills.diving = false
-			skills.trigger("flight")
-		_toast("Đã hạ cánh.")
-		if audio != null:
-			audio.stop_loop("player_glide")
+	_player_rig_node()._toggle_fly()
 
 
 func _land_from_flight() -> void:
-	flying = false
-	fall_speed = 0.0
-	fly_idle = 0.0
-	_stamina_fall_toasted = false
-	if wings_node:
-		wings_node.visible = false
-	_toast("Đã hạ cánh.")
-	if audio != null:
-		audio.stop_loop("player_glide")
-	if fx != null and player != null:
-		var lp := player.global_position
-		if _sea_depth(lp.x, lp.z) > SEA_SWIM_DEPTH:
-			fx.splash(Vector3(lp.x, _sea_level(), lp.z), 1.0)
-		else:
-			fx.dust(lp, 0.8)
-	if player_skills != null:
-		player_skills.on_landed()
+	_player_rig_node()._land_from_flight()
 
 
-# Movement lives in game/PlayerController.gd (one mode per frame: bike,
-# locked, fainted, climb, roll, fly, pond, sea, walk); the state it drives
-# stays on this node.
 func _update_player(delta: float) -> void:
-	if player_ctl == null:
-		player_ctl = preload("res://game/PlayerController.gd").new(self)
-	player_ctl.update(delta)
-
-
-func _ease_out_back(t: float) -> float:
-	var c1 := 1.70158
-	var c3 := c1 + 1.0
-	return 1.0 + c3 * pow(t - 1.0, 3.0) + c1 * pow(t - 1.0, 2.0)
+	_player_rig_node()._update_player(delta)
 
 
 func _fire_kame(dmg := 40.0, width := 1.0) -> void:
-	kame_beam_left = KAME_TIME
-	kame_pose_left = KAME_POSE_TIME
-	kame_width = width
-	cam_shake = 0.55
-	fov_punch = minf(10.0, fov_punch + 7.0)
-	_toast("KAMEHAMEHA!!!")
-	if audio != null:
-		audio.play_sfx("kame_blast", player)
-	var dir := Vector3(sin(heading_angle), 0.0, cos(heading_angle))
-	if not is_instance_valid(_kame_vfx):
-		# fired without a held charge on screen (tools, tests): start the VFX
-		# here and jump straight into the blast
-		_kame_vfx_spawn(dir)
-	if is_instance_valid(_kame_vfx):
-		_kame_vfx.beam_width = 0.45 + (width - 1.0) * 0.3
-		_kame_vfx.power = 0.6 + (width - 1.0) * 0.3
-		_kame_vfx.charging = false
-		_kame_vfx.aim(dir)
-		_kame_vfx.release()
-	if fx != null:
-		# the release kicks up dust round the feet and throws leaves down the beam
-		fx.dust(player.global_position, 1.3 + (width - 1.0) * 0.5)
-		fx.leaf_whirl(player.global_position + Vector3(0.0, 0.4, 0.0) + dir * 0.8, dir + Vector3(0.0, 0.35, 0.0), 1.6)
-	var origin := Vector2(player.position.x, player.position.z)
-	var dir2 := Vector2(dir.x, dir.z)
-	# the trees in the way shake through Combat.hit_beam -> SkillForces, which
-	# also throws the villagers it catches (npc_knocked) — dodge only the rest
-	if combat != null:
-		combat.hit_beam(player.position + Vector3(0.0, 1.12, 0.0), dir, KAME_RANGE, width, dmg, 8.0, {"energy": true, "crit": dmg >= 100.0})
-	for person in people:
-		if not person.visible or npc_knocked.has(person): # indoors, or already flying
-			continue
-		var rel := Vector2(person.position.x, person.position.z) - origin
-		var along := rel.dot(dir2)
-		if along > 0.5 and along < KAME_RANGE and absf(rel.x * dir2.y - rel.y * dir2.x) < 2.6:
-			_npc_dodge(person)
-	# and the traffic: bikes, cars and buses caught in the beam stop dead —
-	# village fleet and the city's own agents alike
-	if vehicles != null and vehicles.has_method("beam_hit"):
-		vehicles.beam_hit(player.position + Vector3(0.0, 1.0, 0.0), dir, KAME_RANGE, width * 2.0)
-	if city_life != null and city_life.has_method("beam_hit"):
-		city_life.beam_hit(player.position + Vector3(0.0, 1.0, 0.0), dir, KAME_RANGE, width * 2.0)
-	if world_town != null and world_town.has_method("parked_impact"):
-		world_town.parked_impact(player.position + Vector3(0.0, 1.0, 0.0), dir, KAME_RANGE, width * 2.0)
+	_player_rig_node()._fire_kame(dmg, width)
 
 
-# The Kamehameha VFX (game/vfx/kamehameha/): sized for the child, its beam as long
-# as the hit and its pour as long as the push pose. `charging` holds it at
-# the peak of the charge until _fire_kame releases it.
-func _kame_vfx_spawn(dir: Vector3, charging := false) -> void:
-	var pack: PackedScene = load("res://game/vfx/kamehameha/kamehameha.tscn")
-	if pack == null:
-		return
-	_kame_vfx = pack.instantiate()
-	_kame_vfx.beam_length = KAME_RANGE
-	_kame_vfx.beam_width = 0.45
-	_kame_vfx.hold_time = KAME_POSE_TIME
-	_kame_vfx.rig_scale = 0.5
-	_kame_vfx.charging = charging
-	_kame_vfx.free_on_finish = true
-	scene_root.add_child(_kame_vfx)
-	var at := _kame_palms(dir)
-	_kame_vfx.global_position = at
-	_kame_vfx.ground_offset = player.global_position.y - at.y
-	_kame_vfx.play_once(dir)
+func _stick_swing() -> void:
+	_player_rig_node()._stick_swing()
 
 
-var _palm_bones := PackedInt32Array()
-
-
-# World point between the child's palms (the middle knuckles of both hands,
-# a few cm out in front): where the ki gathers and the beam leaves. Falls
-# back to chest height in front when the realistic rig isn't there.
-func _kame_palms(dir: Vector3) -> Vector3:
-	_player_hand() # resolves player_rig.realism
-	var skel: Skeleton3D = player_rig.get("realism", {}).get("skeleton")
-	if skel != null:
-		if _palm_bones.is_empty():
-			_palm_bones = PackedInt32Array([preload("res://game/PlayerBones.gd").find(skel, "middle_01_l"), preload("res://game/PlayerBones.gd").find(skel, "middle_01_r")])
-		if _palm_bones[0] >= 0 and _palm_bones[1] >= 0:
-			var mid := (skel.get_bone_global_pose(_palm_bones[0]).origin + skel.get_bone_global_pose(_palm_bones[1]).origin) * 0.5
-			return skel.global_transform * mid + dir * 0.07
-	return player.position + Vector3(0.0, 0.85, 0.0) + dir * 0.5
+func _npc_dodge(person: Node3D) -> void:
+	_player_rig_node()._npc_dodge(person)
 
 
 func _update_kame(delta: float) -> void:
-	cam_shake = maxf(0.0, cam_shake - delta * 1.7)
-	kame_pose_left = maxf(0.0, kame_pose_left - delta)
-	if stats != null and stats.dead:
-		# no charging/firing while fainted; hide any half-charged ball or
-		# live beam instead of leaving it frozen on screen
-		kame_charge = 0.0
-		kame_beam_left = 0.0
-		kame_pose_left = 0.0
-		_kame_hold = 0.0
-		kame_ball.visible = false
-		kame_beam_root.visible = false
-		kame_light.visible = false
-		if is_instance_valid(_kame_vfx):
-			_kame_vfx.queue_free()
-			_kame_vfx = null
-		return
-	if kame_charge > 0.0:
-		if Input.is_action_pressed("act_kame"):
-			kame_charge = minf(1.0, kame_charge + delta / 1.6)
-			_kame_hold += delta
-			# the beam goes where the child faces, not where the camera looks
-			cam_shake = maxf(cam_shake, 0.04 + kame_charge * 0.1)
-			# Only announce the full Kamehameha charge once the hold has
-			# outlasted the tap window, so a quick chi-ball tap never shows
-			# this toast.
-			if not _kame_toasted and _kame_hold > 0.25:
-				_toast("Ka— me— ha— me— giữ K tụ khí, thả ra để BẮN!")
-				_kame_toasted = true
-				if audio != null:
-					audio.play_sfx("kame_charge", player)
-			var dir := Vector3(sin(heading_angle), 0.0, cos(heading_angle))
-			var palms := _kame_palms(dir)
-			# a real hold (not a chi-ball tap): the VFX gathers the ki in the
-			# cupped hands, its swirls wrapping round the child
-			if _kame_hold > 0.25 and not is_instance_valid(_kame_vfx):
-				_kame_vfx_spawn(dir, true)
-			kame_ball.visible = not is_instance_valid(_kame_vfx)
-			kame_ball.global_position = palms
-			var s := 0.12 + kame_charge * 0.2 + sin(elapsed * 34.0) * 0.015
-			kame_ball.scale = Vector3.ONE * s
-			# the VFX carries its own light at the palms; a second one there
-			# washes the child out white
-			kame_light.visible = not is_instance_valid(_kame_vfx)
-			kame_light.global_position = palms
-			kame_light.light_energy = 1.5 + kame_charge * 3.0
-		else:
-			if player_skills != null:
-				player_skills.release_kame(_kame_hold)
-			elif kame_charge >= 0.3:
-				_fire_kame()
-			# a release that didn't fire (too short, cooldown, no chi): drop
-			# the gathered ki instead of leaving it hanging in the air
-			if kame_pose_left <= 0.0 and is_instance_valid(_kame_vfx) and _kame_vfx.charging:
-				_kame_vfx.queue_free()
-				_kame_vfx = null
-			_kame_hold = 0.0
-			_kame_toasted = false
-			kame_charge = 0.0
-			kame_ball.visible = false
-			kame_light.visible = false
-	elif is_instance_valid(_kame_vfx) and _kame_vfx.charging:
-		# the charge was cut short (hurt, a menu, a ride): drop the ki
-		_kame_vfx.queue_free()
-		_kame_vfx = null
-	# the VFX stays on the palms while they gather and push; once the arms
-	# come down it is left where the beam was fired and fades out there
-	if is_instance_valid(_kame_vfx) and (kame_charge > 0.0 or kame_pose_left > 0.0):
-		var aim := Vector3(sin(heading_angle), 0.0, cos(heading_angle))
-		var at := _kame_palms(aim)
-		_kame_vfx.global_position = at
-		_kame_vfx.ground_offset = player.global_position.y - at.y
-		_kame_vfx.aim(aim)
-	if kame_beam_left > 0.0:
-		kame_beam_left -= delta
-		var t := 1.0 - maxf(0.0, kame_beam_left) / KAME_TIME
-		var dir := Vector3(sin(heading_angle), 0.0, cos(heading_angle))
-		var origin := player.position + Vector3(0.0, 1.12, 0.0)
-		if _kame_vfx == null or not is_instance_valid(_kame_vfx):
-			kame_beam_root.visible = true
-			kame_beam_root.global_position = origin
-			kame_beam_root.rotation.y = heading_angle
-			var grow := minf(1.0, t / 0.12)
-			var width := (1.0 + sin(elapsed * 55.0) * 0.1) * (1.0 - t * 0.4) * kame_width
-			kame_beam_root.scale = Vector3(width, width, grow)
-		kame_light.visible = true
-		kame_light.global_position = origin + dir * 7.0
-		kame_light.light_energy = 4.5 * (1.0 - t)
-		if kame_beam_left <= 0.0:
-			kame_beam_root.visible = false
-			kame_light.visible = false
+	_player_rig_node()._update_kame(delta)
 
 
 func _handle_action_keys() -> void:
-	if _school_input_blocked():
-		return
-	if player_skills != null:
-		player_skills.process_input(get_physics_process_delta_time())
-		if stats.dead:
-			return
-	# A farm clip, the sleep fade or the school seat owns the player (final
-	# fix FI1): no wings, jump, roll, Kame, tool cycling, gift, pickup or E
-	# until it lets go. Stats kept ticking in process_input above.
-	if movement_locked:
-		return
-	if _bike_keys():
-		return
-	if not climbing.is_empty():
-		if Input.is_action_just_pressed("act_fly"):
-			_drop_from_tree()
-		if Input.is_action_just_pressed("act_attack"):
-			_shake_tree(climbing.tree)
-		return
-	var kame_busy := kame_charge > 0.0 or kame_beam_left > 0.0 or kame_pose_left > 0.0
-	if Input.is_action_just_pressed("act_kame") and not kame_busy:
-		if activity.is_empty() and not flying and roll_left <= 0.0:
-			kame_charge = 0.001
-			kame_busy = true
-			_kame_toasted = false # a short tap must not show the charge toast
-	if kame_busy:
-		return
-	if Input.is_action_just_pressed("move_jump"):
-		if not flying and roll_left <= 0.0 and player.is_on_floor():
-			player.velocity.y = JUMP_SPEED
-			fov_punch = minf(10.0, fov_punch + 4.0)
-			if audio != null:
-				audio.play_sfx("jump", player)
-		elif not flying and not sea_swimming and player_skills != null:
-			player_skills.try_double_jump()
-	if Input.is_action_just_pressed("act_fly"):
-		if not flying and preload("res://game/cave2/FlightRule.gd").blocked(self):
-			_toast(preload("res://game/cave2/FlightRule.gd").TEXT, true)
-		elif activity.is_empty() and (flying or player_skills == null or player_skills.try_take_off()):
-			_toggle_fly()
-	if Input.is_action_just_pressed("act_dive"):
-		if flying and player_skills != null:
-			player_skills.try_dive()
-		elif not flying and roll_left <= 0.0 and player.is_on_floor() and (player_skills == null or player_skills.try_dash()):
-			roll_left = ROLL_TIME
-			if fx != null:
-				fx.dust(player.global_position, 0.6)
-	if Input.is_action_just_pressed("act_interact"):
-		_interact() # fire and forget: it may wait for the service
-	if Input.is_action_just_pressed("act_pickup"):
-		_pickup()
-	if Input.is_action_just_pressed("gift"):
-		_aff_gift_nearest()
-	if Input.is_action_just_pressed("tool_next"):
-		equip(Tools.next(equipped, Tools.available(inventory, held_stick != null)))
-	if Input.is_action_just_pressed("tool_prev"):
-		equip(Tools.prev(equipped, Tools.available(inventory, held_stick != null)))
-	if Input.is_action_just_pressed("tool_stow"):
-		_toggle_stow()
-	if Input.is_action_just_pressed("toggle_night"):
-		_set_time(not night)
-	if Input.is_action_just_pressed("toggle_overview"):
-		overview = !overview
-		notify_teleport()
-		_toast("Góc nhìn toàn cảnh — kéo xoay, lăn zoom · Tab quay lại" if overview else "Theo chân học sinh")
-	if Input.is_action_just_pressed("toggle_camera"):
-		set_cam_angle("follow" if cam_angle == "first" else "first")
-		_toast("Góc nhìn thứ nhất" if cam_angle == "first" else "Theo chân học sinh")
-
-
-# Side effects of any stick swing: villager knock-down and tree shaking.
-func _stick_swing() -> void:
-	if cam_rig != null:
-		cam_rig._fp_vm_kick = 1.0 # the viewmodel punches forward on the swing
-	if audio != null:
-		audio.play_sfx("stick_swing", player)
-	if attack_left <= 0.0:
-		attack_left = ATTACK_TIME
-	var hit_npc := _nearest_person(1.9)
-	if hit_npc != null:
-		_npc_dodge(hit_npc) # nobody is hit: they say something and step away
-	elif city_life != null:
-		city_life.poke(player.global_position + Vector3(sin(heading_angle), 0.0, cos(heading_angle)) * 0.8)
-	var tree := _nearest_tree(2.2)
-	if not tree.is_empty():
-		_shake_tree(tree)
-
-
-const DODGE_LINES := ["Ơ kìa!", "Cẩn thận chứ cháu!", "Úi!"]
-var _dodge_count := 0
-
-
-# A villager near a swing or a beam is never touched: a line floats over the
-# head for 1.2 s (picked by SeededRng from the name) and nothing else changes.
-func _npc_dodge(person: Node3D) -> void:
-	if person == null or not is_instance_valid(person) or person.get_node_or_null("DodgeLine") != null:
-		return
-	_dodge_count += 1
-	var r: RandomNumberGenerator = preload("res://game/core/SeededRng.gd").rng([str(person.name), _dodge_count])
-	var l := Label3D.new()
-	l.name = "DodgeLine"
-	l.text = DODGE_LINES[r.randi() % DODGE_LINES.size()]
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.font_size = 40
-	l.outline_size = 10
-	l.modulate = Color(1.0, 0.95, 0.7)
-	l.outline_modulate = Color(0.1, 0.06, 0.02)
-	l.pixel_size = 0.004
-	l.position = Vector3(0.0, 2.1, 0.0)
-	person.add_child(l)
-	get_tree().create_timer(1.2).timeout.connect(l.queue_free)
-
-
-func _nearest_person(max_d: float) -> Node3D:
-	var p := player.position
-	var best: Node3D = null
-	for person in people:
-		if not person.visible: # indoors (NpcLife)
-			continue
-		var d := Vector2(p.x - person.position.x, p.z - person.position.z).length()
-		if d < max_d and (best == null or d < Vector2(p.x - best.position.x, p.z - best.position.z).length()):
-			best = person
-	return best
+	_player_rig_node()._handle_action_keys()
 
 
 # One-time pairing of each shop counter to its nearest clerk NPC (Task 10):
