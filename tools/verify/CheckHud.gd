@@ -12,26 +12,6 @@ static func _to_window(pos: Vector2) -> Vector2:
 	return tree.root.get_final_transform() * pos if tree != null else pos
 
 
-static func _hud_push(pos: Vector2, pressed: bool) -> void:
-	pos = _to_window(pos)
-	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = pressed
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
-	e.position = pos
-	e.global_position = pos
-	Input.parse_input_event(e)
-
-
-static func _hud_move(pos: Vector2) -> void:
-	pos = _to_window(pos)
-	var e := InputEventMouseMotion.new()
-	e.button_mask = MOUSE_BUTTON_MASK_LEFT
-	e.position = pos
-	e.global_position = pos
-	Input.parse_input_event(e)
-
-
 # The stick is a touch control: on a desktop without a touchscreen it ignores
 # the mouse on purpose (TouchJoystick._gui_input), so the checks drive it with
 # real touch events instead.
@@ -118,15 +98,13 @@ static func run(v, scene, hud) -> void:
 	# the quest card: a title row over the objective row, no wider than LINE_MAX_W plus its right padding
 	v._check(line_rect.size.y > 40.0 and line_rect.size.y < 80.0 and line_rect.size.x <= qh.LINE_MAX_W + 10.0, "HUD: the quest line is one two-row card (%s)" % line_rect)
 	var comp_rect: Rect2 = qh.compass.get_global_rect() if qh.compass != null and qh.compass.visible else Rect2()
-	# W1.8d: the hotbar box is an L-shaped bounding box (the fan hugs the corner),
-	# so the quest card is tested against the real touch targets — every disc and
-	# the "..." button — not against the empty corner of that box.
+	# W1.8c: the hotbar box is a quarter-circle bounding box (the 15-disc ring
+	# hugs the corner), so the quest card is tested against the real touch
+	# targets — every disc — not against the empty corner of that box.
 	var targets: Array = []
 	for sl in ch.slots:
 		var tile: Control = sl[0]
-		if tile.get_parent() != ch.page:
-			targets.append(tile.get_global_rect())
-	targets.append(ch.more_button.get_global_rect())
+		targets.append(tile.get_global_rect())
 	var quest_boxes := {"line": line_rect, "compass": comp_rect}
 	var quest_overlaps: Array[String] = []
 	for qn in quest_boxes:
@@ -189,83 +167,22 @@ static func run(v, scene, hud) -> void:
 	_hud_touch(c + Vector2(0, -60), false)
 	await v._frames(2)
 	v._check(sprint and not Input.is_action_pressed("move_run"), "HUD: the stick at its rim holds move_run, releasing it lets go")
-	# W1.8d (plan A): the fan is the orb + five 90 px discs; the "..." opens the
-	# page with the other nine, so every technique is still reachable.
-	var fan_count := 0
-	var page_count := 0
-	for sl in ch.slots:
-		if (sl[0] as Control).get_parent() == ch.page:
-			page_count += 1
-		else:
-			fan_count += 1
-	v._check(fan_count == 6 and page_count == 9, "HUD: the fan has the orb + five discs and the page the other nine (%d / %d)" % [fan_count, page_count])
+	# W1.8c: every technique of the picture is on screen as a disc, learnt or
+	# not; the two it does not show (Định thân, Lốc gió) once learnt
+	var shown := 0
+	var want := 0
 	var smallest := INF
-	var fan_lo := Vector2(INF, INF)
-	var fan_hi := Vector2(-INF, -INF)
 	for sl in ch.slots:
 		var tile: Control = sl[0]
-		smallest = minf(smallest, tile.hit_radius() * 2.0)
-		if tile.get_parent() != ch.page:
-			var tr: Rect2 = tile.get_global_rect()
-			fan_lo = fan_lo.min(tr.position)
-			fan_hi = fan_hi.max(tr.end)
-	var fan_box: Vector2 = fan_hi - fan_lo
-	v._check(smallest >= 87.5, "HUD: every skill disc is a 45 dp target (smallest %.0f px)" % smallest)
-	v._check(ch.more_button.size.x >= 87.5 and ch.more_button.size.y >= 87.5, "HUD: the ... button is a 44 dp target (%.0f px)" % ch.more_button.size.x)
-	v._check(fan_box.x <= 300.5 and fan_box.y <= 300.5, "HUD: the skill fan fits 300 x 300 (%.0f x %.0f)" % [fan_box.x, fan_box.y])
-	v._check(not ch.get_script().get_script_constant_map().has("SLOT_SIDE"), "HUD: the dead SLOT_SIDE constant is gone")
-	v._check(hud.prompt_wants_e("E · Mở rương") and not hud.prompt_wants_e("F • Hái quả") and not hud.prompt_wants_e("Quầy đóng cửa"), "HUD: the E button follows the prompt's key")
-	# the page: closed at rest, opens on "...", inside the canvas, clear of
-	# Jump / E and the orb, closes on a cast and on a tap outside
-	v._check(not ch.page_open(), "HUD: the skill page starts closed")
-	ch.more_button.tapped.emit()
-	await v._frames(2)
-	v._check(ch.page_open(), "HUD: the ... button opens the skill page")
-	var page_lo := Vector2(INF, INF)
-	var page_hi := Vector2(-INF, -INF)
-	var page_shown := 0
-	var page_tile: Control = null
-	for sl in ch.slots:
-		var tile: Control = sl[0]
-		if tile.get_parent() != ch.page:
-			continue
+		var extra: bool = ch.EXTRA_DISCS.has(str(tile.glyph))
+		if not extra or not tile.locked:
+			want += 1
 		if tile.is_visible_in_tree():
-			page_shown += 1
-		if page_tile == null:
-			page_tile = tile
-		var pr: Rect2 = tile.get_global_rect()
-		page_lo = page_lo.min(pr.position)
-		page_hi = page_hi.max(pr.end)
-	v._check(page_shown == 9, "HUD: every paged technique shows (%d of 9)" % page_shown)
-	var page_rect := Rect2(page_lo, page_hi - page_lo)
-	v._check(page_rect.position.x >= 0.0 and page_rect.position.y >= 0.0 and page_rect.end.x <= canvas.x and page_rect.end.y <= canvas.y, "HUD: the skill page is inside the canvas (%s)" % page_rect)
-	var jump: Rect2 = hud.jump_button.get_global_rect()
-	var interact: Rect2 = hud.interact_button.get_global_rect()
-	var orb_centre: Vector2 = ch.orb_centre()
-	var orb_rect := Rect2(orb_centre - Vector2.ONE * ch.ORB_R, Vector2.ONE * ch.ORB_R * 2.0)
-	v._check(not page_rect.intersects(jump) and not page_rect.intersects(interact), "HUD: the page covers neither Jump nor E")
-	v._check(not page_rect.intersects(orb_rect), "HUD: the page leaves the attack orb alone")
-	# a cast closes the page (the disc is one-shot; the signal is the wiring)
-	v._check(page_tile != null and page_tile.one_shot, "HUD: a page disc casts and closes the page")
-	page_tile.used.emit()
-	await v._frames(2)
-	v._check(not ch.page_open(), "HUD: casting from the page closes it")
-	# a tap outside the panel closes it too (the scrim is real input)
-	ch.open_page()
-	await v._frames(2)
-	_hud_push(Vector2(120.0, 300.0), true)
-	await v._frames(2)
-	_hud_push(Vector2(120.0, 300.0), false)
-	await v._frames(2)
-	v._check(not ch.page_open(), "HUD: a tap outside the page closes it")
-	# hiding the touch controls closes the page as well
-	ch.open_page()
-	await v._frames(1)
-	hud.set_touch_controls_visible(false)
-	await v._frames(1)
-	v._check(not ch.page_open(), "HUD: hiding the touch controls closes the page")
-	hud.set_touch_controls_visible(touch)
-	await v._frames(2)
+			shown += 1
+		smallest = minf(smallest, tile.hit_radius() * 2.0)
+	v._check(shown == want, "HUD: every technique is on screen (%d of %d)" % [shown, want])
+	v._check(smallest >= 87.5, "HUD: every skill disc is a 45 dp target (smallest %.0f px)" % smallest)
+	v._check(hud.prompt_wants_e("E · Mở rương") and not hud.prompt_wants_e("F • Hái quả") and not hud.prompt_wants_e("Quầy đóng cửa"), "HUD: the E button follows the prompt's key")
 	for i in 90:
 		if scene.player.is_on_floor():
 			break

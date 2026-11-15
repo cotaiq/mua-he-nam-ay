@@ -219,7 +219,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 |---|---|---|---|
 | U1 | AC-06.2 ("đúng 5 tab") mâu thuẫn AC-10.2 ("tab Ảnh của tôi") | **Đúng.** `UI-ALBUM.md` §0 chốt **6 tab dọc**: 5 nhóm sưu tầm + **Nhật ký**; "Tổng kết mùa" là **nút ở chân rail**, không phải tab | AC-06.2 → 6 tab; AC-10.2 → ảnh là **khối đầu tab Nhật ký**, tối đa 12 |
 | U2 | Nút chạm quá nhỏ trên điện thoại (21/29/30 dp) | **Đúng.** Rail 42 px: `game/ui/MapPanel.gd:36` `const RAIL_BTN := 42.0`; hotbar 58, nút hành động 60 (`game/HudRadialLayout.gd:9` `const BUTTON := 60.0`). Với `stretch canvas_items` + `aspect keep`, máy 20:9 (800×360 dp) cho scale **0,5** → 21/29/30 dp, dưới ngưỡng 44 dp. Đổi `aspect = expand` không cứu (vẫn khớp chiều cao) | Thêm **W1.8** + **US-03B**, ngưỡng **88 px logic (= 44 dp)**; chỉ sửa **4 file HUD** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`), không đổi `project.godot` |
-| U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` — nhưng 15 ô đó **chính là** vòng chiêu | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → touch hiện **5 đĩa chiêu quanh orb + nút "…" 88 px mở trang 9 chiêu**, cả 15 chiêu bấm được, bàn phím ẩn cả vòng (phương án A, làm ở `b873abc`) |
+| U3 | Thiếu nút **Nhảy** và nút **E** trên chạm | **Đúng.** `GameHUD.gd:408` `action_cluster.visible = false`; không có nút `E` (mở hòm / nói chuyện / lên xe). Hotbar 15 ô hiện trên touch: `GameHUD.gd:893` `hotbar.visible = is_touch_needed()` — nhưng 15 ô đó **chính là** vòng chiêu | AC-03B.2 → có nút Nhảy + nút E, chỉ hiện ở touch; AC-03B.3 → touch hiện **đủ 15 đĩa chiêu quanh orb** (2 vòng cung, bản `7fb15be`), cả 15 chiêu bấm được, bàn phím ẩn cả vòng (**hoàn tác phương án A 15/11/2026 theo yêu cầu Thuong**) |
 | U4 | Số đo tài liệu lệch: `UI-ALBUM.md` 910 dòng, `JournalPanel.gd` 426, `GameHUD.gd` 923 | **Đúng cả ba** (đo lại: 910 / 426 / 923) | §1.2, §1.4, §12.1 đã sửa; ghi thành D8–D10 ở §1.7 |
 
 **Ghi nhận thêm (không phải lỗi của UI):** `UI-ALBUM.md` §1.4 nêu đúng — `ui/` **không phải** thư mục script; các panel thật nằm ở `game/quest/JournalPanel.gd` và `game/ui/MapPanel.gd`. PRD từ v2.2 dùng đường dẫn thật.
@@ -357,7 +357,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 | W1.5 | **Tách `SceneRebuilder.gd`** (**5.605 dòng vật lý / 4.967 LOC**) theo ranh giới có sẵn: camera / quick travel / service wiring / new-day / dựng cảnh — vòng **S1–S5**; mục tiêu cuối R1 là **≤ 3.000 dòng vật lý** (vòng S6/S7 đưa xuống ≤ 1.500 LOC ở R2); **kèm hạ `Transit.gd` 1.507 → ≤ 1.500 LOC** | Chỉ di chuyển code, 1 commit/bước, test xanh mỗi bước |
 | W1.6 | **Dọn rác:** ✅ `git gc` xong tại `538dff6` (782 MB → 34,4 MB); còn: xoá `.superpowers/sdd/base` (357 file), xoá probe tạm | |
 | W1.7 | **Sửa doc drift D3–D6** | README 954 → 1.114; bỏ menu chất lượng; tick plan6 (0/16); thêm mục "tải asset" vào README |
-| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, vòng chiêu touch = **5 đĩa 90 px** quanh orb + **nút "…" 88 px** mở **trang 9 chiêu** (bàn phím ẩn cả vòng), đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
+| W1.8 | **Sửa HUD chạm** (`GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/ui/HudRadialLayout.gd`): nút ≥ 88 px logic, thêm nút Nhảy + nút E, vòng chiêu touch = **đủ 15 đĩa 90 px quanh orb** (2 vòng cung; bàn phím ẩn cả vòng), đẩy thanh đáy/joystick ra khỏi vùng gesture — **[ước lượng] ~2–3 ngày** | Lỗi parity, không phải tính năng mới; `project.godot` không đổi. Chi tiết `UI-UX.md` §5.3 |
 
 ### 5.2 Phase B — Album & Nhật ký
 
@@ -475,10 +475,10 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 *Là người chơi mobile, tôi muốn bấm trúng nút, nhảy được và mở hòm được — như trên PC.*
 
 **AC-03B.1** `[G]` Mọi nút chạm có vùng bấm ≥ **88 px logic** (= 44 dp ở scale 0,5); đo bằng rect thật trong Godot + ảnh chụp trên máy Android tham chiếu.
-> *Trạng thái 14/11/2026 — đo rect thật (`tools/MeasureHudDiscs.gd`, `failures: 0`) tại `b873abc`:* nút **Nhảy** 88×88 @ `(890, 452)`, nút **E** 88×88 @ `(890, 560)`, rail bản đồ **88**, **5 đĩa vòng + 9 đĩa trang** 90 px (= **45 dp**), nút **"…"** 88 px (= **44 dp**), orb đánh thường **111,4 px** (= 55,7 dp) → **đạt**: mọi vùng bấm ≥ 88 px logic, đĩa nhỏ nhất 88 px. Hai mặt đĩa gần nhất cách 6,0 px; cụm vòng 282×282 (8,6% canvas), kèm nút "…" 282×377 (11,5%); trang 9 chiêu 474×186 nằm trọn 1280×720.
+> *Cập nhật 15/11/2026 — hoàn tác phương án A theo yêu cầu Thuong: đưa đủ 15 đĩa 90 px quanh orb về như bản `7fb15be` (2 vòng cung: inner 5 chiêu bước 52°, outer 9 glyph bước 26°, orb 114,8 px), bỏ nút "…" và trang 9 chiêu; Nhảy/E quay về miệng cung. Đánh đổi được chấp nhận: cụm 490×490 = 26% canvas. Số đo mới xem `tools/MeasureHudDiscs.gd` (bản 15 đĩa).*
 **AC-03B.2** `[G]` Trên touch có nút **Nhảy** và nút **E**, chỉ hiện khi `is_touch_needed()`; bấm E mở được hòm, bắt đầu hội thoại, lên xe (3 trường hợp chạy thật).
-**AC-03B.3** `[G]` Touch hiện **5 đĩa chiêu** quanh orb + **nút "…" 88 px** mở **trang 9 chiêu** còn lại — cả **15 chiêu** bấm được (orb đánh thường + 5 trên vòng + 9 trong trang); bàn phím **ẩn cả vòng** (phím số mới có nghĩa). Không có hàng 15 ô riêng nào.
-> *Chốt 14/11/2026 — phương án A đã làm ở `b873abc` (W1.8d).* Bản cũ ("touch **không** hiện hotbar 15 ô … vòng chiêu vẫn phủ đủ 15 chiêu") **tự mâu thuẫn**: `CombatHUD.hotbar` (tên `RadialSkills`) **chính là** vòng chiêu, không phải một hàng 15 ô riêng — ẩn đi là mobile mất cả 15 chiêu và 13 test `test_skill_hud_access` đỏ. Bản 15 đĩa 90 px phủ **26,1%** canvas (490×490) và đè la bàn nhiệm vụ (`QuestHud` ở `y 295..333`), nên bị loại; A phủ **8,6%** (kèm nút "…" **11,5%**) và không đè vùng nào. Đo thật tại `b873abc`: 5 đĩa vòng + 9 đĩa trang **90 px = 45 dp**, nút "…" **88 px = 44 dp**, orb **111,4 px**, hai mặt đĩa gần nhất **6,0 px**, trang **474×186** nằm trọn 1280×720 — `tools/MeasureHudDiscs.gd`, `failures: 0`.
+**AC-03B.3** `[G]` Touch hiện **đủ 15 đĩa chiêu quanh orb** (2 vòng cung `RINGS` như `7fb15be`) — cả **15 chiêu** bấm được ngay một chạm, không nút "…", không trang giấu chiêu; bàn phím **ẩn cả vòng** (phím số mới có nghĩa). Không có hàng 15 ô riêng nào. *(Hoàn tác phương án A 15/11/2026 theo yêu cầu Thuong: giấu 9 chiêu sau một trang là thao tác vô dụng trong lúc combat.)*
+> *Ghi chú lịch sử — chốt 14/11/2026: phương án A từng làm ở `b873abc` (W1.8d) vì bản 15 đĩa 90 px phủ 26,1% canvas (490×490) và đè la bàn nhiệm vụ; 15/11/2026 Thuong chốt đánh đổi đó đáng giá để mọi chiêu bấm được ngay một chạm, hoàn tác về `7fb15be`.*
 **AC-03B.4** `[G]` Thanh đáy và joystick cách mép màn hình ≥ **48 dp** (ngoài vùng gesture hệ điều hành).
 > *Trạng thái 14/11/2026:* **chưa đạt** — `GAP := 24` px = **12 dp** cho cụm nút hành động; joystick theo toạ độ ảnh gốc cách đáy **33 px ≈ 16,6 dp**, cách trái **29,7 px ≈ 15 dp**. Chưa có thay đổi nào cho AC này.
 **AC-03B.5** `[M]` Chỉ sửa **4 file**: `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
@@ -950,7 +950,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 |---|---|---|
 | Sửa kích thước chạm ngay R1? | **Có** — 4 file HUD, không đổi `project.godot` | W1.8, AC-03B.5 |
 | Thêm nút Nhảy + nút E? | **Có** — 88 px, chỉ hiện ở touch | AC-03B.2 |
-| Hotbar 15 ô trên touch? | **Phương án A** — 5 đĩa quanh orb + nút "…" 88 px mở trang 9 chiêu; cả 15 chiêu bấm được; bàn phím ẩn cả vòng (làm ở `b873abc`) | AC-03B.3 |
+| Hotbar 15 ô trên touch? | **15 đĩa quanh orb** như `7fb15be` (hoàn tác phương án A 15/11/2026 theo yêu cầu Thuong); cả 15 chiêu bấm được; bàn phím ẩn cả vòng | AC-03B.3 |
 | Setting "Giảm chuyển động"? | **Không ở R1** — animation hiện ≤ 250 ms | OUT §5.7 |
 | Ảnh chụp để đâu? | **Khối đầu tab Nhật ký**, tối đa 12 | AC-06.2, AC-10.2 |
 
@@ -978,7 +978,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 | Bên | Việc |
 |---|---|
 | **@Architect** | W1.2 (repo asset `git.thuongh.xyz`, bundle + manifest), W1.3 (pipeline tối ưu + chỉ số), W1.4 (CI + `ParseCheckAll.gd`), W1.5 (ranh giới tách `SceneRebuilder` + hạ `Transit.gd`), save v5/v6, kiến trúc C/D/E (Rules mới, `base.json`, `cave_rooms_2/3.json`, `GliderRules`/`BoatRules`/`GateRules`) |
-| **@UI-Designer** | **W1.8** (HUD chạm: 4 file, ngưỡng 88 px, nút Nhảy + E, vòng chiêu touch 5 đĩa + nút "…" mở trang 9 chiêu), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
+| **@UI-Designer** | **W1.8** (HUD chạm: 4 file, ngưỡng 88 px, nút Nhảy + E, vòng chiêu touch đủ 15 đĩa quanh orb), Album **6 tab**, BasePanel, tủ trưng bày, HUD phương tiện (gió, nội lực, nút xuống), UI chạm cho 9 mini-game, màn hình lễ hội + tổng kết mùa |
 | **@ProductSpec** | Giữ Phụ lục A (golden path), viết checklist nghiệm thu từng release, cập nhật PRD khi phạm vi đổi, kiểm số liệu trước mỗi release |
 
 ### 12.3 Trạng thái
@@ -1022,6 +1022,8 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 4. **AC-08.1/08.3 — nhật ký có bộ đệm ngày** (`profile/diary_day`, chọn theo `priority`) và giữ **đúng 30** dòng thay vì "tối thiểu 30". `TECH-PLAN.md` §6/§7 đã cập nhật cùng commit này (thêm `diary_note`, `album_tem_sync`, `profile/diary_day`; `diary_write` đổi thành rollover 6:00).
 
 > **Việc còn phải làm ở tài liệu khác:** `UI-ALBUM.md` §5.7 còn ghi "Tab Tem (6 mục)" và câu "Sắp có: … tem mùa …" ở `:76` — **@UI-Designer** sửa cùng lúc với `AlbumPanel`; PRD không sửa hộ tài liệu UI.
+
+**Sửa đổi v2.8 (so với v2.7) — hoàn tác AC-03B.3 về 15 đĩa (15/11/2026, yêu cầu trực tiếp của Thuong khi chơi thử `--touch-controls`).** Không phải quyết định của PM: người chơi chốt rằng giấu 9 chiêu sau nút "…" + trang là thao tác vô dụng trong combat, "đưa hub về như cũ". Code hoàn tác về bản 2 vòng cung 15 đĩa của `7fb15be` (commit riêng, xoá `HudMoreButton.gd`); các chỗ nêu "phương án A" ở §1.9 U3, §5 W1.8, AC-03B.3, bảng chốt §11, bàn giao §12.2 đã ghi rõ ghi chú hoàn tác. Đánh đổi được người chơi chấp nhận: cụm 490×490 = 26% canvas, Nhảy/E trong miệng cung.
 
 
 ---

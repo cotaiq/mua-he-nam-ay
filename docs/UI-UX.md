@@ -82,7 +82,7 @@ Ngưỡng chạm tối thiểu phổ quát là **44 dp** (Apple HIG) / **48 dp**
 **Đề xuất (mặc định, không cần đổi `project.godot`):** thêm `TOUCH_SCALE = 2.0` **chỉ cho vùng điều khiển** khi `AutoQuality.is_touch_needed()`:
 
 - Nút rail + icon + nút hành động: 42–60 → **88 px** (44 dp), đặt lại theo mép, không phóng to chữ.
-- Hotbar: xem §5.3 — trên chạm hiện **5 đĩa 90 px** quanh orb + **nút "…" 88 px** mở **trang 9 chiêu**; cả 15 chiêu bấm được, bàn phím ẩn cả vòng (phương án A, `b873abc`). Mọi đĩa ≥ 88 px = 44 dp → **đạt**.
+- Hotbar: xem §5.3 — trên chạm hiện **đủ 15 đĩa 90 px** quanh orb (2 vòng cung); cả 15 chiêu bấm được ngay một chạm, bàn phím ẩn cả vòng (hoàn tác phương án A 15/11/2026 theo yêu cầu Thuong). Mọi đĩa ≥ 88 px = 44 dp → **đạt**.
 - Thanh đáy: cao 43.6 → **64 px**, nút 56 px, nhấc lên khỏi vùng gesture.
 - Chữ HUD **không** phóng: 14 px → 7 dp là không đọc được, nhưng phóng chữ làm vỡ bố cục; thay vào đó thông tin quan trọng chuyển sang dạng **biểu tượng + số to** (16–20 px) khi ở touch mode.
 
@@ -339,10 +339,10 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 
 - **Nửa trái = di chuyển**, nửa phải = hành động. Không nút nào bắt tay phải vươn sang trái (và ngược lại) trừ nút *Sổ* ở giữa-đáy.
 - **Joystick hiện tại đã đúng** (164 px = 82 dp). Giữ nguyên.
-- **Vòng kỹ năng 15 chiêu** là quá nhiều cho ngón cái. **Đã làm ở `b873abc` (phương án A):** trên chạm **giữ 5 chiêu dùng hằng ngày** (Chưởng, Lướt, Phi cước, Đỡ, Lá chắn) thành 5 đĩa 90 px trên lưới 3×3 treo ở góc phải dưới, **9 chiêu còn lại** nằm sau **nút "…" 88 px** mở **trang 5×2** giữa màn hình. Đây là thay đổi hiển thị, không đổi gameplay; cả 15 chiêu vẫn bấm được (orb đánh thường + 5 + 9).
-- Đo thật (`tools/MeasureHudDiscs.gd`, `failures: 0`): cụm vòng **282×282** = **8,6%** canvas, kèm nút "…" **282×377** = **11,5%**; trang **474×186** nằm trọn 1280×720. Dải `x 890..978` vẫn trống — đó là nơi đặt nút `E` `(890, 560)` và nút Nhảy `(890, 452)` ở §5.3 (cách đĩa gần nhất 8 px).
+- **Vòng kỹ năng 15 chiêu về đủ 15 đĩa quanh orb (hoàn tác 15/11/2026 theo yêu cầu Thuong).** Bản `7fb15be`: orb đánh thường + 2 vòng cung (inner 5 chiêu bước 52°, outer 9 glyph bước 26°), đĩa 90 px, mọi chiêu bấm được ngay một chạm. Phương án A (`b873abc`) từng giữ 5 chiêu + nút "…" mở trang 9 chiêu, nhưng người chơi chốt giấu chiêu là thao tác vô dụng trong combat — "đưa hub về như cũ".
+- Đo thật (`tools/MeasureHudDiscs.gd`, bản 15 đĩa): cụm 490×490 ở góc phải dưới = **26%** canvas — đánh đổi người chơi chấp nhận; Nhảy/E nằm trong miệng cung như `7fb15be`.
 
-> **Chốt 14/11/2026 (@Architect): phương án A — 5 đĩa vòng + nút "…" + trang 9 chiêu, đã làm ở `b873abc` (W1.8d).** Số đo rect thật (headless): cụm chiêu `x 986..1268, y 426..708` (282×282); nút Nhảy `x 890..978, y 452..540` và nút E `x 890..978, y 560..648` **không chồng** lên (cách 8 px). **Phương án loại:** giữ đủ 15 đĩa 90 px — cụm 490×490 = **26,1%** canvas và đè la bàn nhiệm vụ (`QuestHud` ở `y 295..333`); vòng wedge bán kính cũ — đĩa chỉ 44–50 px (21–24 dp), dưới ngưỡng 88 px. Trang 9 chiêu là trạng thái thật trong code, không phải đề xuất.
+> **Chốt 14/11/2026 (@Architect): phương án A — 5 đĩa vòng + nút "…" + trang 9 chiêu, đã làm ở `b873abc` (W1.8d).** *(Hoàn tác 15/11/2026 theo yêu cầu trực tiếp của Thuong khi chơi thử `--touch-controls`: "đưa hub về như cũ ngay" — mọi chiêu phải bấm được ngay một chấm, không thêm thao tác. Mọi đo đạc plan A dưới đây chỉ còn giá trị lịch sử.)* Số đo rect thật (headless): cụm chiêu `x 986..1268, y 426..708` (282×282); nút Nhảy `x 890..978, y 452..540` và nút E `x 890..978, y 560..648` **không chồng** lên (cách 8 px). **Phương án loại:** giữ đủ 15 đĩa 90 px — cụm 490×490 = **26,1%** canvas và đè la bàn nhiệm vụ (`QuestHud` ở `y 295..333`); vòng wedge bán kính cũ — đĩa chỉ 44–50 px (21–24 dp), dưới ngưỡng 88 px.
 
 ### 5.2 Vùng an toàn
 
@@ -360,10 +360,10 @@ Thanh đáy hiện cách mép **27 px** → nằm trong vùng gesture. Phải nh
 |---|---|---|---|
 | Đi | `WASD` | joystick | ✅ |
 | Chạy | `Shift` | đẩy joystick tới vành (`TouchJoystick.gd:96-99`) | ✅ |
-| **Nhảy** | `Space` | **nút Nhảy 88 px** @ `(890, 452)`, chỉ hiện ở touch (`b873abc`) | ✅ |
+| **Nhảy** | `Space` | **nút Nhảy 88 px** trong miệng cung, chỉ hiện ở touch (`7fb15be`) | ✅ |
 | Né/Lướt | `Ctrl`/`C` | đĩa `Lướt` | ✅ |
-| 15 chiêu | `Q K C R H G B Z Y J L U P M` + Quạt | 5 đĩa vòng + trang 9 chiêu + orb | ✅ một vòng, không trùng |
-| Tương tác | `E` | **nút E 88 px** @ `(890, 560)`, chỉ hiện khi `PromptLine` có nội dung (`b873abc`) | ✅ |
+| 15 chiêu | `Q K C R H G B Z Y J L U P M` + Quạt | đủ 15 đĩa 2 vòng cung quanh orb | ✅ một vòng, không trùng |
+| Tương tác | `E` | **nút E 88 px** trong miệng cung, chỉ hiện khi `PromptLine` có nội dung | ✅ |
 | Bật đèn pin | `F` | ? | ❌ **chưa có nút** |
 | Đổi dụng cụ | `1`/`2` | ? | ❌ **chưa có nút** |
 | Sổ | `Shift+J` / nút | nút *Sổ* thanh đáy | ✅ |
@@ -374,9 +374,9 @@ Thanh đáy hiện cách mép **27 px** → nằm trong vùng gesture. Phải nh
 
 **Ba lỗ hổng thật — đã vá ở W1.8 (`7fb15be`, `b873abc`):**
 
-1. **Không nhảy được trên điện thoại.** Đã làm ở `b873abc`: bật `action_cluster` **chỉ trên touch**, chỉ giữ nút **Nhảy 88 px** (bỏ Chạy/Né vì đã có joystick-vành và đĩa chiêu). Vị trí: `(890, 452)` — dải trống phía trên nút E, ngoài vùng chết và trong tầm ngón cái phải.
-2. **Không có nút Tương tác `E`.** Đây là nút dùng nhiều nhất trong game (mở hòm, nói chuyện, lên xe, mở cửa). Đã làm ở `b873abc`: nút **E 88 px** ở `(890, 560)` — ngay trên thanh đáy (thanh đáy kết thúc ở x=809), hiện **chỉ khi** `PromptLine` đang có nội dung — tức là nút xuất hiện đúng lúc dùng được, không chiếm chỗ.
-3. **Hotbar trên touch — đã chốt 14/11/2026, làm xong ở `b873abc`: PHƯƠNG ÁN A.** `hotbar` (`CombatHUD.gd`, tên `RadialSkills`) **chính là** vòng chiêu — không có hàng 15 ô riêng, nên ẩn cả vòng là mobile mất 15 chiêu (13 test `test_skill_hud_access` đỏ). A giữ **5 đĩa 90 px** quanh orb + **nút "…" 88 px** mở **trang 9 chiêu**: cả 15 chiêu bấm được, bàn phím ẩn cả vòng. Đo thật (`tools/MeasureHudDiscs.gd`, `failures: 0`): đĩa 90 px = **45 dp**, nút "…" 88 px = **44 dp**, cụm vòng **282×282** (8,6%), kèm nút "…" **282×377** (11,5%), trang **474×186**, hai mặt đĩa gần nhất **6,0 px** — đạt ngưỡng 88 px. **Phương án loại:** giữ đủ 15 đĩa (490×490 = 26,1% canvas, đè la bàn nhiệm vụ) và vòng wedge bán kính cũ (đĩa 44–50 px = 21–24 dp).
+1. **Không nhảy được trên điện thoại.** Đã làm ở `b873abc`: bật `action_cluster` **chỉ trên touch**, chỉ giữ nút **Nhảy 88 px** (bỏ Chạy/Né vì đã có joystick-vành và đĩa chiêu). Vị trí sau hoàn tác 15/11/2026: trong miệng cung chiêu, sát góc phải dưới (`7fb15be`).
+2. **Không có nút Tương tác `E`.** Đây là nút dùng nhiều nhất trong game (mở hòm, nói chuyện, lên xe, mở cửa). Nút **E 88 px** trong miệng cung, ngay trên thanh đáy, hiện **chỉ khi** `PromptLine` đang có nội dung — tức là nút xuất hiện đúng lúc dùng được, không chiếm chỗ.
+3. **Hotbar trên touch — hoàn tác 15/11/2026 theo yêu cầu Thuong: đủ 15 đĩa quanh orb như `7fb15be`.** `hotbar` (`CombatHUD.gd`, tên `RadialSkills`) **chính là** vòng chiêu — không có hàng 15 ô riêng, nên ẩn cả vòng là mobile mất 15 chiêu (13 test `test_skill_hud_access` đỏ). Bản hiện tại: 2 vòng cung 15 đĩa 90 px, mọi chiêu bấm được ngay một chạm, bàn phím ẩn cả vòng; nút "…" + trang 9 chiêu đã xoá. *(Phương án A `b873abc` từng chốt 14/11 vì cụm 15 đĩa phủ 26,1% canvas — người chơi chấp nhận đánh đổi đó: "trong lúc chơi đòi hỏi nhanh nhẹn, giấu hub là vô dụng".)*
 
 ### 5.4 Cử chỉ
 
@@ -753,7 +753,7 @@ Repo đã có bộ capture: `tools/CapturePuzzles.gd`, `tools/CaptureSecretCave.
 | UI-1 | Nút cảm ứng nhỏ hơn ngưỡng ~2 lần trên điện thoại | `MapPanel.gd:36` (42 px), `CombatHUD.gd:26` (58 px) ÷ scale 0.5 = 21–29 dp | `TOUCH_SCALE = 2.0` cho vùng điều khiển khi touch; **không** đổi `project.godot` |
 | UI-2 | Không nhảy được trên điện thoại | `GameHUD.gd:408` `action_cluster.visible = false` | Bật cụm này **chỉ trên touch**, giữ 1 nút Nhảy 88 px |
 | UI-3 | Không có nút `E` (tương tác) trên chạm | không có binding nào ngoài phím | Nút `E` 88 px, chỉ hiện khi `PromptLine` có nội dung |
-| UI-4 | Hotbar 15 ô hiện trên touch, trùng vòng chiêu | `GameHUD.gd:893` `visible = is_touch_needed()`; `CombatHUD.gd` `hotbar` tên `RadialSkills` | **Phương án A** — touch: 5 đĩa quanh orb + nút "…" 88 px mở trang 9 chiêu; bàn phím ẩn cả vòng (`b873abc`) |
+| UI-4 | Hotbar 15 ô hiện trên touch, trùng vòng chiêu | `GameHUD.gd:893` `visible = is_touch_needed()`; `CombatHUD.gd` `hotbar` tên `RadialSkills` | **Đủ 15 đĩa quanh orb** như `7fb15be` (hoàn tác A 15/11/2026); bàn phím ẩn cả vòng |
 | UI-5 | `J` mở Sổ, nhưng thành chiêu sau khi học Nhảy Sao | `GameHUD.gd:855-858` | Không thêm phím; Sổ đi bằng nút thanh đáy; `Shift+J` là tắt phụ |
 | UI-6 | AC-06.2 (6 tab: 5 nhóm + Nhật ký) từng mâu thuẫn AC-10.2 (tab Ảnh) — đã đồng bộ ở PRD v2.2 | PRD §1.9 U1 | 6 tab: 5 nhóm sưu tầm + Nhật ký; ảnh là khối trong Nhật ký; Tổng kết mùa là nút chân rail |
 | UI-7 | Panel đặt `focus_mode = FOCUS_NONE` → không dùng được bằng bàn phím | `JournalPanel.gd:207` | Bật focus cho mọi nút trong panel |
@@ -768,7 +768,7 @@ Mặc định: **có**, nhưng chỉ 4 file (`GameHUD`, `CombatHUD`, `MapPanel`,
 Mặc định: **có**, cả hai 88 px, chỉ hiện ở touch. Không có 2 nút này thì 4/13 mini-game, hang, và mọi tương tác **không chơi được trên điện thoại**.
 
 **Q-UI-3 — Hotbar 15 ô: bỏ trên touch hay giữ?**
-**Đã chốt 14/11/2026, làm xong ở `b873abc`: PHƯƠNG ÁN A.** `hotbar` chính là vòng chiêu (không có hàng 15 ô riêng), nên ẩn cả vòng là mất 15 chiêu trên mobile; A giữ **5 đĩa 90 px** quanh orb + **nút "…" 88 px** mở **trang 9 chiêu**, bàn phím ẩn cả vòng. **Phương án loại:** giữ đủ 15 đĩa 90 px (cụm 490×490 = 26,1% canvas, đè la bàn nhiệm vụ `QuestHud` ở `y 295..333`) và vòng wedge bán kính cũ (đĩa 44–50 px = 21–24 dp, dưới ngưỡng).
+**Đã chốt lại 15/11/2026 theo yêu cầu Thuong: GIỮ ĐỦ 15 ĐĨA quanh orb (bản `7fb15be`).** `hotbar` chính là vòng chiêu (không có hàng 15 ô riêng), nên ẩn cả vòng là mất 15 chiêu trên mobile. Người chơi chốt: trong combat cần mọi chiêu ngay một chạm, cụm 490×490 = 26% canvas là đánh đổi đáng giá; nút "…" + trang 9 chiêu của phương án A (`b873abc`) đã hoàn tác.
 
 **Q-UI-4 — Có thêm setting "Giảm chuyển động" không?**
 Mặc định: **không ở R1** (mọi animation đã ≤ 250 ms, không parallax). Thêm ở R3 nếu có người chơi phản hồi.
@@ -846,6 +846,6 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 - **Số dp là tính, không phải đo.** Công thức `scale = min(w/1280, h/720)` đúng với `stretch canvas_items` + aspect mặc định, nhưng chưa chạy trên máy thật để xác nhận Godot làm tròn thế nào. Bước kiểm: cài APK lên 1 máy 20:9, chụp ảnh, đo bằng overlay 88 px.
 - **Tương phản tính bằng công thức trên hex**, chưa đo bằng máy đo màu trên màn hình thật (màn hình ngoài trời giảm tương phản nhiều hơn hex nói).
 - **"Không có nút E trên chạm"** kết luận từ việc đọc `GameHUD`/`TouchJoystick`/`AutoQuality` — chưa chạy `--touch-controls` để xác nhận bằng mắt. Nếu có nút E ở nơi khác mà tôi chưa thấy, §5.3 sẽ sai ở dòng đó.
-- **Hotbar trên touch** (`GameHUD.gd:893`) — **đã chốt 14/11/2026, làm xong ở `b873abc`**: vòng chiêu là nơi duy nhất để bấm chiêu; phương án A (5 đĩa 90 px + nút "…" 88 px mở trang 9 chiêu) đã có trong code; xem §5.3.
+- **Hotbar trên touch** (`GameHUD.gd:893`) — **hoàn tác 15/11/2026 theo yêu cầu Thuong**: vòng chiêu là nơi duy nhất để bấm chiêu; code hiện đủ 15 đĩa quanh orb như `7fb15be` (nút "…" + trang 9 chiêu đã xoá); xem §5.3.
 - **`SecretCave` chưa có `floor` export** — chip "Tầng 2/3" ở §6.6 là thiết kế cho trạng thái sau khi @Architect làm W4.5, không phải hiện trạng.
 - **Chưa đối chiếu với PRD v2.1 lần cuối** về C/D/E/F: PRD đang ở v2.1, nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo.
