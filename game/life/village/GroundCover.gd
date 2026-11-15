@@ -41,10 +41,13 @@ const SKIP_PREFIXES := ["GrassTufts", "TownGrassTufts", "Bicycle", "Bike", "Vehi
 # for a face over BIG_FACE across, any corner so: a big merged road's or
 # yard's corners and middle may lie under a raised floor, the mountain's
 # edge or over the canal's dip.
+# `floors` (Pha 2, R3): the [x0, z0, x1, z1, top] rects of FloorColliders'
+# boxes — a face lying on a box's top already has a REAL collider, so it
+# leaves the ray-only layer 19 to the ground that has none.
 # Returns the number of triangles added.
 # `cache` (optional, shared between calls) keeps the ground height per 25 cm
 # cell: the ground height is the slow part (~6 us a call).
-static func walkable_faces(faces: PackedVector3Array, ground: Callable, out: PackedVector3Array, max_above := MAX_ABOVE, max_below := MAX_BELOW, min_up := MIN_UP, cache := {}) -> int:
+static func walkable_faces(faces: PackedVector3Array, ground: Callable, out: PackedVector3Array, max_above := MAX_ABOVE, max_below := MAX_BELOW, min_up := MIN_UP, cache := {}, floors: Array = []) -> int:
 	var added := 0
 	var n_faces := faces.size() - faces.size() % 3
 	for k in range(0, n_faces, 3):
@@ -56,6 +59,8 @@ static func walkable_faces(faces: PackedVector3Array, ground: Callable, out: Pac
 		if l < 1e-9 or absf(n.y) < min_up * l:
 			continue
 		var m := (a + b + c) / 3.0
+		if not floors.is_empty() and _on_floor(a, b, c, floors):
+			continue
 		var dm: float = m.y - _ground_at(m, ground, cache)
 		if dm > max_above or dm < -max_below:
 			# a big face may still lie on the ground at a corner, its middle
@@ -84,6 +89,18 @@ static func _ground_at(v: Vector3, ground: Callable, cache: Dictionary) -> float
 		g = float(ground.call(v.x, v.z))
 		cache[key] = g
 	return float(g)
+
+
+# Pha 2 (R3): is this face the top of a FloorColliders box already? Its
+# corners sit inside the box's footprint and level with its top (2.5 cm).
+static func _on_floor(a: Vector3, b: Vector3, c: Vector3, floors: Array) -> bool:
+	var lo := Vector2(minf(a.x, minf(b.x, c.x)), minf(a.z, minf(b.z, c.z)))
+	var hi := Vector2(maxf(a.x, maxf(b.x, c.x)), maxf(a.z, maxf(b.z, c.z)))
+	var y := (a.y + b.y + c.y) / 3.0
+	for f in floors:
+		if lo.x >= float(f[0]) and hi.x <= float(f[2]) and lo.y >= float(f[1]) and hi.y <= float(f[3]) and absf(y - float(f[4])) <= 0.025:
+			return true
+	return false
 
 
 # A node is ground-cover material unless it (or an ancestor) is one of the
@@ -147,6 +164,7 @@ var _pending: Array = [] # [distance, node], nearest last
 var _sorted := false
 var _cache := {}
 var _ground: Callable
+var _floors: Array = [] # FloorColliders' boxes (Pha 2): faces on them are solid already
 var _skip_roots: Array = []
 var _prefixes: Array = []
 # Faces wait here and go into the body as one shape per batch: one shape per
@@ -174,7 +192,12 @@ func _init(g) -> void:
 		_prefixes.append_array(game.realism.DYNAMIC_PREFIXES)
 		water = game.realism.water_shader
 		plant = game.realism.plant_shader
-	_ground = Callable(game, "_ground_height")
+	# Pha 2 (R3, 15/11): the anchor is the pure TERRAIN height — the built
+	# floors (FloorColliders) are real colliders now, so the drawn ground's
+	# ingestion window is measured against the terrain alone, and the faces
+	# that became boxes leave layer 19 (floors, below).
+	_ground = Callable(game, "_terrain_height")
+	_floors = preload("res://game/life/village/FloorColliders.gd").read_boxes()
 	body = StaticBody3D.new()
 	body.name = "GroundCover"
 	body.top_level = true # faces are in world space: an identity, unscaled body
@@ -305,7 +328,7 @@ static func _instance_xfs(mmi: MultiMeshInstance3D) -> Array:
 
 func _bake_mesh(mi: MeshInstance3D) -> void:
 	var out := PackedVector3Array()
-	var n := walkable_faces(mi.global_transform * mi.mesh.get_faces(), _ground, out, MAX_ABOVE, MAX_BELOW, MIN_UP, _cache)
+	var n := walkable_faces(mi.global_transform * mi.mesh.get_faces(), _ground, out, MAX_ABOVE, MAX_BELOW, MIN_UP, _cache, _floors)
 	if n > 0:
 		_queue(out, str(mi.name))
 		sources += 1
@@ -326,7 +349,7 @@ func _bake_multimesh(mmi: MultiMeshInstance3D) -> void:
 		var c := bb.get_center()
 		if bb.position.y - float(_ground.call(c.x, c.z)) > MAX_ABOVE + 0.2:
 			continue # a leaf up in a tree, a thing on a shelf
-		n += walkable_faces(t * base, _ground, out, MAX_ABOVE, MAX_BELOW, MIN_UP, _cache)
+		n += walkable_faces(t * base, _ground, out, MAX_ABOVE, MAX_BELOW, MIN_UP, _cache, _floors)
 	if n > 0:
 		_queue(out, str(mmi.name))
 		sources += 1
