@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.11** (đối chiếu `TECH-PLAN.md` v1.7 + `UI-UX.md` v1.2 + code CI thật; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.12** (đối chiếu `TECH-PLAN.md` v1.7 + `UI-UX.md` v1.2 + code CI thật; thay toàn bộ v1.1; v2.12: W2.9 "Chế độ chụp ảnh" chuyển R1 → R2 — xem §12.3) |
 | **Ngày** | 2026-11-15 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
 | **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 **đủ 17/17 bước có code**, đã push `main`; code HEAD đo: **`b6ee501`** (= `origin/main`; chuỗi 15/11: `bf7f431`/`7c8f239` UI album → `f11479d` README badge → `98eaf9f` fix diary F1 → `550aa2f` port 20 test adversarial QA → `1e481cc` docs UI-album → `b6ee501` +2 test khóa grep guard); CI GitHub chạy thật **22 lần** (14 xanh; 8 đỏ: 1 chủ đích + 5 đỏ 15/11 đã đóng ở `baff801` + 1 đỏ cổng docs tại `7c8f239` đóng ở `f11479d` + 1 đỏ flake `test_story_soi` tại `550aa2f` — 3 run cuối 15/11: `550aa2f` ĐỎ run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529), `1e481cc` XANH 5/5 run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019), `b6ee501` XANH 5/5 run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110)); test **1.213** (`min_tests.txt` = 1.213 = mốc W1.11–15 + 20 test adversarial port từ QA ở `550aa2f`: save v5 5 + album 9 + diary 6 + 2 test khóa grep guard ở `b6ee501`; CI xác chứng `b6ee501`: 1072 run + 141 skipped = 1.213, 0 failed); đo tại `b6ee501` |
@@ -149,7 +149,7 @@
 | 10 | Cửa hàng tem mùa | **0** | 3 nguồn tem, 0 chỗ tiêu | **F** |
 | 11 | 7 vũ khí + 4 bí kíp trong spec | 1 vũ khí (Quạt Ba Tiêu), 2 bí kíp có trang | `pages.json` 2 mục | **R4** |
 | 12 | Truyền thuyết chương 2–3 | 3/5 truyện (chương 1) | `assets/data/stories/` 3 file thật | **R4** |
-| 13 | Chế độ chụp ảnh | **0** | grep `photo` chỉ hit tên prop | **B** (Should) |
+| 13 | Chế độ chụp ảnh | **0** | grep `photo` chỉ hit tên prop | **R2** (Should — chuyển từ B 15/11/2026, §12.3 v2.12) |
 | 14 | Mùa 2–6 (mưa bão, Trung thu, Tết, lúa chín, diều) | Chỉ có tên trong `seasons.json` | `rotation` 6 mục, 1 mùa có nội dung | **R4** |
 
 ### 1.5 Chẩn đoán "rời rạc" — 6 vòng lặp bị đứt
@@ -292,7 +292,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 | 7 vũ khí + 4 bí kíp còn thiếu | **R4** | không chặn trụ cột nào |
 | Truyền thuyết chương 2–3 (Cây đa, Hang sau thác) | **R4** | phụ thuộc chương 1 đã xong |
 | Mùa 2–6 | **R4** | cần nội dung mới, không phải code |
-| Chế độ chụp ảnh | **R1/B** (Should) | spec §9 có liệt kê |
+| Chế độ chụp ảnh | **R2** (Should) | chuyển từ R1/B 15/11/2026 (§12.3 v2.12); spec §9 có liệt kê |
 | Online / tài khoản / NetService | **Không làm** | spec đã hoãn |
 
 ---
@@ -371,7 +371,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 | W2.6 | Trang tổng kết mùa (khung): số nhiệm vụ, xu, mục album mới | F sẽ thêm danh hiệu |
 | W2.7 | Save **v5** + migration v4 → v5 (`profile/album`, `profile/diary`) | |
 | W2.8 | Hook "gặp lần đầu" vào 5 nguồn: câu cá, hái hoa, bắt côn trùng, mở hòm hang, nhận tem | Mỗi hook 1 dòng gọi service |
-| W2.9 | **Chế độ chụp ảnh** (Should): chụp khung hình, lưu tối đa 12 ảnh vào album | Có thể cắt sang R2 nếu R1 căng |
+| W2.9 | **Chế độ chụp ảnh** (Should): chụp khung hình, lưu tối đa 12 ảnh vào album | **Đã chuyển sang R2** (15/11/2026) — dùng đúng quyền cắt ghi sẵn ở hàng này; R1 còn 2 hạng mục Must đang chạy (W1.3, W1.5). Xem §12.3 v2.12 |
 
 ### 5.3 Phase C — Căn cứ bí mật
 
@@ -544,7 +544,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-09.3** `[G]` Save hỏng → vào được bằng save mới, không crash; giữ bản `.bak`.
 **AC-09.4** `[T]` `test_save_v5.gd` phủ: v4 đầy đủ, v4 thiếu khoá, v5 round-trip, file rác.
 
-#### US-10 — Chụp ảnh kỷ niệm (P1, Should)
+#### US-10 — Chụp ảnh kỷ niệm (P1, Should — **đã chuyển sang R2** 15/11/2026, §12.3 v2.12; AC-10.1–10.4 giữ nguyên số và nội dung, thực hiện ở R2)
 *Là người chơi, tôi muốn chụp lại khoảnh khắc đẹp và treo nó trong album.*
 
 **AC-10.1** `[G]` Bật chế độ chụp bằng phím tắt/nút HUD; ẩn HUD, khoá di chuyển, có khung ngắm.
@@ -984,7 +984,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.11.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.7), `UI-UX.md` (v1.2) + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 **đủ 17/17 bước có code**, đã gộp & push `main`: hạ tầng bước 1–10, 16, 17 + **W1.11–15 (Album data+rules, Album UI 6 tab, hook qua một cửa, Nhật ký, Save v5)** — `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` / `baff801`, cộng 2 commit UI album cuối ngày 15/11: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay), sau đó `98eaf9f` (fix diary F1 QA) + `550aa2f` (**port 20 test adversarial từ QA**: `test_adv_save_v5.gd` 5 + `test_adv_album.gd` 9 + `test_adv_diary.gd` 6 → `min_tests.txt`/README **1.211**), rồi `b6ee501` (+2 test khóa grep guard → `min_tests.txt`/README **1.213**). CI GitHub chạy thật **22 lần** (14 xanh, 8 đỏ — mọi đỏ đã đóng trừ flake `test_story_soi` tái hiện một lần ở `550aa2f`): 3 run cuối 15/11 — `550aa2f` **ĐỎ** do flake `test_story_soi` (run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529)), `1e481cc` **XANH 5/5** (run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019), 5/5 job — CI: `1070 run + 141 skipped = 1.211`, 0 failed), `b6ee501` **XANH 5/5** (run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110) — CI: `1072 run + 141 skipped = 1.213`, 0 failed). **Chưa export, chưa phát hành.**
+**SPEC ĐÃ KHÉP — v2.12.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.7), `UI-UX.md` (v1.2) + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 **đủ 17/17 bước có code**, đã gộp & push `main`: hạ tầng bước 1–10, 16, 17 + **W1.11–15 (Album data+rules, Album UI 6 tab, hook qua một cửa, Nhật ký, Save v5)** — `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` / `baff801`, cộng 2 commit UI album cuối ngày 15/11: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay), sau đó `98eaf9f` (fix diary F1 QA) + `550aa2f` (**port 20 test adversarial từ QA**: `test_adv_save_v5.gd` 5 + `test_adv_album.gd` 9 + `test_adv_diary.gd` 6 → `min_tests.txt`/README **1.211**), rồi `b6ee501` (+2 test khóa grep guard → `min_tests.txt`/README **1.213**). CI GitHub chạy thật **22 lần** (14 xanh, 8 đỏ — mọi đỏ đã đóng trừ flake `test_story_soi` tái hiện một lần ở `550aa2f`): 3 run cuối 15/11 — `550aa2f` **ĐỎ** do flake `test_story_soi` (run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529)), `1e481cc` **XANH 5/5** (run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019), 5/5 job — CI: `1070 run + 141 skipped = 1.211`, 0 failed), `b6ee501` **XANH 5/5** (run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110) — CI: `1072 run + 141 skipped = 1.213`, 0 failed). **Điều chỉnh phạm vi 15/11 (v2.12):** W2.9 "Chế độ chụp ảnh" (Should, US-10) chuyển sang R2 — R1 không còn tiêu chí nào treo (xem §12.3 v2.12). **Chưa export, chưa phát hành.**
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1039,6 +1039,11 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 2. **HEAD + CI:** HEAD đo `b6ee501` (= `origin/main`); đếm lại `func test_` = 1.213, file tracked 1.454; CI GitHub 22 run (14 xanh, 8 đỏ) — 3 run cuối 15/11: `550aa2f` **đỏ** do flake `test_story_soi` (run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529)), `1e481cc` **xanh 5/5** (run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019): 1070 run + 141 skipped = 1.211, 0 failed), `b6ee501` **xanh 5/5** (run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110): 1072 run + 141 skipped = 1.213, 0 failed).
 `TECH-PLAN.md` → v1.7 cùng commit. `UI-UX.md` giữ v1.2 (không đổi gì thuộc UI).
 
+**Sửa đổi v2.12 (so với v2.11) — quyết định quản trị phạm vi (15/11/2026): W2.9 "Chế độ chụp ảnh" (Should, US-10) chính thức chuyển từ R1 sang R2. Không đổi số/nội dung AC nào, không đụng hạng mục khác, không đổi lịch release R1–R3.**
+1. **Căn cứ:** §5.2 hàng W2.9 ghi sẵn quyền "Có thể cắt sang R2 nếu R1 căng"; 15/11 R1 còn 2 hạng mục Must đang chạy (W1.3 tối ưu asset, W1.5 tách file) — chốt cắt hạng mục Should duy nhất còn treo để R1 không còn tiêu chí nào treo.
+2. **Sửa đồng bộ (7 chỗ):** header phiên bản, §1.4 hàng 13 (B → R2), §3.2 bảng khoảng trống (R1/B → R2), §5.2 W2.9 (đánh dấu đã chuyển), US-10 (đánh dấu chuyển R2; AC-10.1–10.4 giữ nguyên, thực hiện ở R2), Phụ lục A mục 7 (bỏ kỳ vọng ảnh khỏi cổng QC R1), §12.1 (SPEC ĐÃ KHÉP v2.12 + câu điều chỉnh phạm vi). `TECH-PLAN.md`/`UI-UX.md` không đổi trong commit này.
+3. **Phạm vi R1 sau khi cắt:** Phase A (W1.1–W1.8) + Phase B (W2.1–W2.8) = 16 hạng mục WBS; R1 exit không còn phụ thuộc W2.9.
+
 ### 12.4 Nhật ký sửa lỗi 15/11/2026
 
 3 lỗi người chơi báo khi chơi thử `--touch-controls`; 3 commit riêng đã push `main`; sau mọi commit test vẫn `1.114 run, 0 failed`. Mỗi lỗi có tool đo đứng (chạy lại được, kèm negative control) — nay là **cổng đứng** khi đụng HUD / NPC trên xe / scatter thực vật:
@@ -1064,7 +1069,7 @@ Chạy trên build thật, save mới, ~30 phút. Mỗi mục ghi **Đạt/Khôn
 | 4 | Câu 1 con cá | Cá vào túi; nếu có B: toast album |
 | 5 | Mở 1 hòm hang | Mini-game mở, giải được, nhận đồ |
 | 6 | Ngủ 1 đêm ở nhà | Sang ngày mới, có tiền tiêu vặt, nhật ký (B) |
-| 7 | Mở Album (B) | 6 tab, đúng số đã gặp, ảnh ở đầu tab Nhật ký |
+| 7 | Mở Album (B) | 6 tab, đúng số đã gặp (khối ảnh đầu tab Nhật ký là của R2 — W2.9 chuyển 15/11, §12.3 v2.12) |
 | 8 | Mở Sổ tay (J) | 3 tab, nhiệm vụ đúng trạng thái |
 | 9 | Đi xe đạp 100 m | Lên/xuống xe, không xuyên địa hình |
 | 10 | Vào hang tầng 1 | Vào được, có trại, có hòm |
