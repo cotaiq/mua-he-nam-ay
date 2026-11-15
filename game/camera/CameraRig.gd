@@ -121,7 +121,7 @@ func _update_camera(delta: float) -> void:
 # next follow frame would think something else moved it and snap the boom.
 func _update_camera_fp(delta: float, target: Vector3) -> void:
 	var tracked_y := target.y if game.roll_left <= 0.0 else maxf(0.0, game._ground_height(target.x, target.z, target.y))
-	var eye := Vector3(target.x, tracked_y + CAM_HEAD_Y * 0.92, target.z)
+	var eye := Vector3(target.x, tracked_y + game.CAM_HEAD_Y * 0.92, target.z)
 	# a child's steps: a small figure-8 bob that follows ground speed (walk is
 	# gentle, a run bounces twice as fast), plus a touch of sway on strafing.
 	# Airborne (jump, flight) keeps the bob but halves it.
@@ -164,7 +164,7 @@ const CAM_PROBE_R := 0.25 # sphere swept from the head to the camera
 const CAM_MARGIN := 0.1 # kept between the swept sphere's stop and the camera
 const CAM_MIN_DIST := 0.45 # closest the camera comes to the head
 const CAM_GROUND_CLEAR := 0.5 # over _ground_height / the collider below it
-const CAM_HEAD_Y := 1.25 # the boom's pivot above the player's feet
+const CAM_HEAD_Y := 1.25 # the boom's pivot above the player's feet (kept here: CheckTerrain reads scene.CAM_HEAD_Y; CameraRig uses game.CAM_HEAD_Y)
 const CAM_RISE := 1.75 # the follow camera's height over the feet before the pitch lift
 const CAM_EASE_OUT := 3.0 # 1/s: easing back out once the view clears
 const CAM_SNAP_STEP := 1.8 # m per 60 Hz tick the boom may shorten: fast, yet under Realism.GI_JUMP_M
@@ -307,7 +307,7 @@ func _cam_exclude() -> Array[RID]:
 # right over it so the sweep never starts inside rock.
 func _cam_pivot(target: Vector3, tracked_y: float) -> Vector3:
 	var base := Vector3(target.x, tracked_y + 0.6, target.z)
-	var head := Vector3(target.x, tracked_y + CAM_HEAD_Y, target.z)
+	var head := Vector3(target.x, tracked_y + game.CAM_HEAD_Y, target.z)
 	var f := _cam_sweep(base, head, _cam_exclude())
 	return base.lerp(head, f)
 
@@ -531,7 +531,7 @@ func _cam_fade_globals(on: bool) -> void:
 			_cam_fade_was_on = false
 		return
 	RenderingServer.global_shader_parameter_set("cam_fade_eye", game.camera.global_position)
-	RenderingServer.global_shader_parameter_set("cam_fade_head", game.player.global_position + Vector3(0.0, CAM_HEAD_Y, 0.0))
+	RenderingServer.global_shader_parameter_set("cam_fade_head", game.player.global_position + Vector3(0.0, game.CAM_HEAD_Y, 0.0))
 	if not _cam_fade_was_on:
 		RenderingServer.global_shader_parameter_set("cam_fade_on", 1.0)
 		_cam_fade_was_on = true
