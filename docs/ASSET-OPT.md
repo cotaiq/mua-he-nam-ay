@@ -1,0 +1,84 @@
+# ASSET-OPT — Tối ưu asset mobile (W1.3)
+
+**Trạng thái: GIAI ĐOẠN 0 — baseline đo ngày 15/11/2026, chưa tối ưu.**
+Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
+`bundletool get-size total` theo cấu hình Redmi Note 11 (arm64-v8a, xxhdpi, 409 ppi),
+**không** đo APK universal trong `artifacts/release/`.
+
+## 1. Số đo baseline (đo trực tiếp 15/11/2026)
+
+### 1.1 Asset nguồn — `assets/` (1,99 GB, 3.629 file)
+
+| Nhóm | File | Dung lượng |
+|---|---:|---:|
+| `.glb` (mesh + texture nhúng) | 1.090 | 775,7 MB |
+| `.jpg` | 236 | 539,2 MB |
+| `.png` | 207 | 224,3 MB |
+| `.bin` (mesh hang/terrain) | 272 | 224,1 MB |
+| `.res` (5 file terrain/realism) | 5 | 212,2 MB |
+| `.json` (manifest/world data) | 47 | 52,1 MB |
+| `.mp3` | 120 | 11,8 MB |
+| khác (import/webp/gltf/md/txt) | — | ~3,1 MB |
+
+5 file `.res`: `terrain_albedo` 57,9 + `terrain_normal` 57,7 + `terrain_orm` 56,7 +
+`realism_albedo` 20,3 + `realism_pack` 19,7 (MB).
+
+### 1.2 Sau import — `.godot/imported/` (3,89 GB)
+
+| Nhóm | File | Dung lượng | Ghi chú |
+|---|---:|---:|---|
+| `*.ctex` thường (không VRAM) | 643 | 1.453,0 MB | texture chưa nén VRAM — mục tiêu số 1 |
+| `*.astc.ctex` | 197 | 933,4 MB | ASTC 8bpp do `compress/high_quality=true` |
+| `*.bptc.ctex` (desktop) | 197 | 933,4 MB | không vào pck Android |
+| `*.etc2.ctex` | 174 | 224,4 MB | |
+| `*.scn` (glb đã import) | 1.117 | 430,8 MB | |
+| khác | — | 12,4 MB | |
+
+### 1.3 Artifact hiện có
+
+- `artifacts/release/MuaHeNamAy.apk` = **1.735 MB** (universal, số brief khớp đo thật)
+- `MuaHeNamAy.pck` = 3.365 MB — khớp tổng pck ước tính: plain 1.453 + astc 933 +
+  etc2 224 + scn 431 + .res/bin/json nén.
+- Project đã bật `textures/vram_compression/import_etc2_astc=true`;
+  import texture mẫu `characters/scholar`: `compress/mode=2` (Lossy),
+  `compress/high_quality=true`, `detect_3d/compress_to=1`.
+
+## 2. Nguyên nhân chính (theo số đo, không suy đoán)
+
+1. **643 texture ở dạng `.ctex` thường** — không VRAM-nén. Game dựng material
+   runtime (`_load_packed` từ `assets/models/…`, FoliageCards, terrain…), nên
+   `detect_3d` không từng kích hoạt khi import → texture nằm trong pck dạng
+   lossy/lossless, giải nén RGBA khi chạy. Đây là khối lớn nhất: 1,45 GB.
+2. **`compress/high_quality=true` toàn cục** → ASTC 8bpp thay vì 6x6 (~3,56bpp):
+   phần ASTC phình gấp ~2,2 lần (scholar 4096²: 21,3 MB/texture × 2 biến thể).
+3. **Độ phân giải vượt nhu cầu hiển thị**: texture 4K cho nhân vật
+   (`scholar_rig_texture_0.png` 17,6 MB), terrain 3×~57 MB `.res` chưa qua nén
+   VRAM nào.
+4. `.scn` 431 MB từ 1.090 `.glb` chưa LOD.
+5. `.mp3` chỉ 11,8 MB — không đáng để xử lý (bỏ qua bitrate).
+
+## 3. Kế hoạch (mỗi bước 1 commit, đo lại sau mỗi bước)
+
+| Bước | Việc | Kỳ vọng giảm (ước lượng, sẽ đo lại) |
+|---|---|---|
+| 1 | Batch `.import`: chuyển texture 3D trong `assets/` sang `compress/mode=3` (VRAM) trừ UI/font; re-import toàn project | loại gần hết 1.453 MB plain; bù lại bằng ASTC |
+| 2 | `compress/high_quality=false` cho nhóm 3D (ASTC 6x6) | phần ASTC 933 → ~410 MB |
+| 3 | Hạ độ phân giải theo texel density (4K→2K nhân vật, 2K→1K phụ kiện) — **không hạ dưới ngưỡng texel density đã chốt** | ~50–70% nhóm ASTC còn lại |
+| 4 | `.res` terrain/realism: đóng gói ASTC hoặc hạ mẫu | ~150 MB |
+| 5 | LOD `.glb` (mesh decimate) — nếu sau bước 1–4 chưa đạt ≤1,0 GB | theo đo |
+
+Sau mỗi bước: ParseCheckAll + test 1.243 + boot smoke; bước chốt: build AAB
+(arm64-v8a, gradle) rồi `bundletool get-size total` theo Redmi Note 11.
+
+## 4. Tồn tại hạ tầng (chặn bước đo chốt)
+
+- ❌ `ANDROID_HOME` trỏ `C:\Users\truon\AppData\Local\Android\Sdk` **đã bị xoá**
+  (không còn SDK, build-tools, platform-tools trên box này).
+- ❌ Chưa có `bundletool*.jar`.
+- ❌ Chưa có release keystore trong `export_presets.cfg` (`package/signed=true`
+  nhưng không cấu hình keystore); đo SIZE không cần sign đúng — AAB debug-sign
+  vẫn đo được — nhưng cần địa chỉ rõ cho bản phát hành thật.
+- ✅ Godot export templates 4.7.2 đã có sẵn; JDK 17 có sẵn; D: còn 15,7 GB.
+- ⏭️ Việc tiếp theo: cài lại Android SDK cmdline-tools + build-tools/platform
+  (≈0,7 GB), lấy bundletool, tạo keystore đo lường, build AAB baseline,
+  đo số tải về **thật** trước khi đổi bất kỳ asset nào.
