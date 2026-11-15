@@ -4,10 +4,10 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.12** (đối chiếu `TECH-PLAN.md` v1.7 + `UI-UX.md` v1.2 + code CI thật; thay toàn bộ v1.1; v2.12: W2.9 "Chế độ chụp ảnh" chuyển R1 → R2 — xem §12.3) |
+| **Phiên bản PRD** | **v2.13** (đối chiếu `TECH-PLAN.md` v1.8 + `UI-UX.md` v1.2 + code CI thật; thay toàn bộ v1.1; v2.12: W2.9 "Chế độ chụp ảnh" chuyển R1 → R2 — xem §12.3) |
 | **Ngày** | 2026-11-15 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
-| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 **đủ 17/17 bước có code**, đã push `main`; code HEAD đo: **`b6ee501`** (= `origin/main`; chuỗi 15/11: `bf7f431`/`7c8f239` UI album → `f11479d` README badge → `98eaf9f` fix diary F1 → `550aa2f` port 20 test adversarial QA → `1e481cc` docs UI-album → `b6ee501` +2 test khóa grep guard); CI GitHub chạy thật **22 lần** (14 xanh; 8 đỏ: 1 chủ đích + 5 đỏ 15/11 đã đóng ở `baff801` + 1 đỏ cổng docs tại `7c8f239` đóng ở `f11479d` + 1 đỏ flake `test_story_soi` tại `550aa2f` — 3 run cuối 15/11: `550aa2f` ĐỎ run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529), `1e481cc` XANH 5/5 run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019), `b6ee501` XANH 5/5 run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110)); test **1.213** (`min_tests.txt` = 1.213 = mốc W1.11–15 + 20 test adversarial port từ QA ở `550aa2f`: save v5 5 + album 9 + diary 6 + 2 test khóa grep guard ở `b6ee501`; CI xác chứng `b6ee501`: 1072 run + 141 skipped = 1.213, 0 failed); đo tại `b6ee501` |
+| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 **đủ 17/17 bước có code**, đã push `main`; code HEAD đo: **`50b2d9b`** (= `origin/main`; chuỗi 15/11: `bf7f431`/`7c8f239` UI album → `f11479d` README badge → `98eaf9f` fix diary F1 → `550aa2f` port 20 test adversarial QA → `1e481cc` docs UI-album → `b6ee501` +2 test khóa grep guard → `16e7881` **sửa gốc flake `test_story_soi`** → `88a7621` port 7 test `adv_guards` từ QA (→ `min_tests.txt` **1.220**) → `2e45865` docs PRD v2.12 → `7fbf5ee` firefly `BACK_SPRING` 5→12 → `50b2d9b` archery pin rng seed 2); CI GitHub chạy thật **26 lần** (18 xanh; 8 đỏ — mọi đỏ đã đóng; 3 run mới cuối ngày đều xanh: `16e7881` [43693136371](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693136371), `88a7621` [43693714730](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693714730), `50b2d9b` **xanh 5/5** [43696945323](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43696945323)); test **1.220** (`min_tests.txt` = 1.220 = 1.213 + 7 test `adv_guards` port ở `88a7621`; cổng local tại `50b2d9b`: `TESTS PASSED: 1220 run, 0 failed, 0 skipped`); đo tại `50b2d9b` |
 | **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*` (3 file), `docs/superpowers/plans/*` (12 file), `game/core/CONTRACTS.md` |
 
 > **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file**, sau commit baseline `81f76b6`; riêng AC-01.1/01.4/01.5 và US-03 đo lại tại HEAD `82469ae` (sau R1 bước 1–3); trạng thái/commit/test số đo lại tại HEAD `1e481cc` (15/11). Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
@@ -73,8 +73,8 @@
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Nhánh / commit | `main` đồng bộ `origin/main`; code HEAD đo: **`b6ee501`** (chuỗi sau `baff801`: `f11479d` bump README theo `min_tests.txt`, `98eaf9f` fix diary F1 QA, `550aa2f` port 20 test adversarial từ QA — `min_tests.txt`/README lên 1.211, `1e481cc` docs UI-album, `b6ee501` +2 test khóa grep guard — `min_tests.txt`/README lên 1.213); `81f76b6` = **baseline source**; R1 hạ tầng bước 1–10, 16, 17 gộp `main` (từ `1d842ab`); 3 fix người chơi 15/11: `532dfc5` / `df05802` / `416e1bd` (xem §12.4); W1.11–15: `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` + `baff801` (Enemy.gd về ngưỡng P7); 2 commit UI album cuối ngày: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay) | nhánh làm việc hiện tại: `main` |
-| File tracked | **1.454** file, **37,1 MB** | đo lại 15/11 tại `1e481cc` (3 file test adversarial mới ở `550aa2f`); baseline `81f76b6`: 1.384 file / 35,1 MB; gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
+| Nhánh / commit | `main` đồng bộ `origin/main`; code HEAD đo: **`50b2d9b`** (chuỗi sau `baff801`: `f11479d` bump README theo `min_tests.txt`, `98eaf9f` fix diary F1 QA, `550aa2f` port 20 test adversarial từ QA — `min_tests.txt`/README lên 1.211, `1e481cc` docs UI-album, `b6ee501` +2 test khóa grep guard — `min_tests.txt`/README lên 1.213, `16e7881` sửa gốc flake `test_story_soi`, `88a7621` port 7 test `adv_guards` từ QA — `min_tests.txt`/README lên **1.220**, `2e45865` docs PRD v2.12, `7fbf5ee` firefly `BACK_SPRING` 5→12, `50b2d9b` archery pin rng seed 2 — xem §12.4); `81f76b6` = **baseline source**; R1 hạ tầng bước 1–10, 16, 17 gộp `main` (từ `1d842ab`); 3 fix người chơi 15/11: `532dfc5` / `df05802` / `416e1bd` (xem §12.4); W1.11–15: `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` + `baff801` (Enemy.gd về ngưỡng P7); 2 commit UI album cuối ngày: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay) | nhánh làm việc hiện tại: `main` |
+| File tracked | **1.455** file, **37,1 MB** | đo lại 15/11 tại `50b2d9b` (+1 file `test_adv_guards.gd` ở `88a7621`; tại `1e481cc`: 1.454 / 37,1 MB); baseline `81f76b6`: 1.384 file / 35,1 MB; gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
 | Mục chưa commit | **0** — cây sạch | đo tại `1e481cc` (máy dev còn thư mục log cục bộ `.commandcode/` không track, không thuộc repo); baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
 | Remote | `github.com/1bilstar/mua-he-nam-ay` | source; asset sẽ sang GitLab (Q2) |
 | `.git` | **35,0 MB** | `git gc --aggressive` đã chạy tại `538dff6` (782 MB → 34,4 MB); đo lại 15/11 tại `baff801`: 35,0 MB (tăng nhẹ do commit mới) |
@@ -86,7 +86,7 @@
 |---|---|---|
 | File `.gd` | **532** | `game/` 263, `tests/` 132, `tools/` 124, root 13 |
 | Tổng dòng GDScript | **153.484 dòng vật lý** — **136.204 dòng không rỗng (LOC)** | `game/` 97.056 (86.011 LOC), `tools/` 21.520 (20.016), `tests/` 22.864 (19.319), root 12.044 (10.858) |
-| Hàm `func test_` | **1.213** | khớp số test chạy được (`min_tests.txt` = 1.213; đếm lại 15/11 tại `b6ee501`) |
+| Hàm `func test_` | **1.220** | khớp số test chạy được (`min_tests.txt` = 1.220; đếm lại 15/11 tại `50b2d9b`) |
 | **Chạy thật (2 lần, 14/11)** | **`TESTS PASSED: 1114 run, 0 failed`** | đo tại thời điểm baseline; sau W1.11–15 + port adversarial, CI tại `1e481cc` in `TESTS PASSED: 1070 run, 0 failed, 141 skipped` (run `43691221019`, 2 shard: 529 + 541 run) |
 | **Exit code của runner** | **0** | ✅ đính chính v1.1 (ghi 1). Không tái hiện được leak RID. CI vẫn đọc stdout cho chắc |
 | `assets/` | **2.042,7 MB** / **3.626 file** | không vào git |
@@ -177,7 +177,7 @@
 | **R4** | APK **1.735 MB**, pck mang cả cây asset | 🟠 Cao (mobile) | đo từ `artifacts/release/` | **W1.3** |
 | **R5** | `SceneRebuilder.gd` 4.967 LOC gánh dựng cảnh + vòng lặp + camera + input + service + quick travel + ngày mới | 🟠 Cao | 216 KB | **W1.5** |
 | **R6** | ~~Test runner trả exit code 1~~ | 🟢 Hạ mức | đo hôm nay: **exit 0**; v1.1 ghi 1 | W1.4 (vẫn parse stdout) |
-| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — **21 lần** tới `1e481cc`: 13 xanh, 8 đỏ (1 đỏ chủ đích `27ea332`; 5 đỏ 15/11 đã đóng ở `baff801`: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd` > 1.500 dòng; 1 đỏ cổng docs tại `7c8f239` đóng ở `f11479d`; 1 đỏ flake `test_story_soi` tại `550aa2f` — run `43691118529`; mới nhất `1e481cc` **xanh 5/5** — run `43691221019`) | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
+| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — **26 lần** tới `50b2d9b`: 18 xanh, 8 đỏ (1 đỏ chủ đích `27ea332`; 5 đỏ 15/11 đóng ở `baff801`: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd`; 1 đỏ cổng docs tại `7c8f239` đóng ở `f11479d`; 1 đỏ flake `test_story_soi` tại `550aa2f` — run `43691118529`, gốc flake sửa đóng ở `16e7881`; 3 run cuối đều xanh: `16e7881` — run `43693136371`, `88a7621` — run `43693714730`, `50b2d9b` **xanh 5/5** — run [43696945323](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43696945323)) | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
 | **R8** | `.superpowers/sdd/base/` 8 bản `SceneRebuilder.gd` cũ | 🟡 TB | 357 file / 6,2 MB | **W1.6** |
 | **R9** | ~~`.git` 782 MB chưa `git gc`~~ | ✅ **Đã xử lý** | `git gc --aggressive` tại `538dff6`: 782 MB → **34,4 MB** | **W1.6** |
 | **R10** | Tài liệu lệch (xem §1.7) | 🟡 TB | D3–D6 | **W1.7** |
@@ -257,7 +257,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 | S6 | Vật liệu có chỗ tiêu | chơi 1 giờ nhặt được ≥ 5 vật liệu và tiêu được trong căn cứ/xưởng | R2 |
 | S7 | Trụ cột giải đố đóng | 13/13 mini-game chơi được; hòm Quý ra đề Quý (không hạ bậc) | R2 |
 | S8 | Một mùa chơi trọn vẹn | từ ngày 1 đến 35: có lễ hội, tiêu được tem, có trang tổng kết + danh hiệu | R3 |
-| S9 | Không hồi quy | 1.213 test vẫn xanh + golden path 12 mục không mục nào fail | mỗi release |
+| S9 | Không hồi quy | 1.220 test vẫn xanh + golden path 12 mục không mục nào fail | mỗi release |
 
 ---
 
@@ -433,7 +433,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 - ❌ Đụng `artifacts/`, `video/`; `assets/` chỉ đọc để tối ưu, không sửa nội dung nghệ thuật
 - ❌ Viết lại `GameHUD.gd` (chỉ **sửa kích thước/nút cho touch** theo W1.8, và thêm nút mở Album/Căn cứ — không tái cấu trúc)
 - ❌ Setting "Giảm chuyển động" (R1) — animation hiện đều ≤ 250 ms; thêm khi có phản hồi thật từ người chơi
-- ❌ Bất kỳ thay đổi nào làm đỏ 1 trong 1.213 test hiện có
+- ❌ Bất kỳ thay đổi nào làm đỏ 1 trong 1.220 test hiện có
 
 ---
 
@@ -448,7 +448,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-01.2** ✅ `[M]` `git status --porcelain` không còn file source nào chưa track; chỉ còn tài liệu đang soạn (`docs/PRD.md`, `docs/TECH-PLAN.md`, `docs/UI-*.md`).
 **AC-01.3** ✅ `[M]` `git ls-files android` = 0; `git ls-files .superpowers` = 0.
 **AC-01.4** ✅ `[M]` file tracked lớn nhất 20,4 MB ≤ 100 MB; tổng **36,8 MB** (đo tại `82469ae`; baseline `81f76b6`: 35,1 MB).
-**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1213 run, 0 failed`. Trên clone **không** có `assets/`: **1072 run + 141 skipped = 1.213**, 0 failed — cũng là xanh hợp lệ (141 test của 17 suite trong `tests/needs_assets.txt` bị skip, không phải mất test). (v2.11: 973/1.114 → 1.213 theo `min_tests.txt` sau W1.11–15 + 2 test UI cuối ngày 15/11 + 20 test adversarial port từ QA ở `550aa2f` + 2 test khóa grep guard ở `b6ee501`)
+**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1220 run, 0 failed`. Trên clone **không** có `assets/`: **1079 run + 141 skipped = 1.220**, 0 failed — cũng là xanh hợp lệ (141 test của 17 suite trong `tests/needs_assets.txt` bị skip, không phải mất test). (v2.11: 973/1.114 → 1.213 theo `min_tests.txt` sau W1.11–15 + 2 test UI cuối ngày + 20 test adversarial port từ QA ở `550aa2f` + 2 test khóa grep guard ở `b6ee501`; v2.13: + 7 test `adv_guards` port ở `88a7621` → 1.220)
 
 #### US-02 — Asset trên GitLab, gọn cho mobile (P3, P4, Must)
 *Là người chơi mobile, tôi muốn tải game về nhanh và không tốn 1,7 GB dung lượng.*
@@ -466,7 +466,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 **AC-03.1** `[M]` Workflow chạy **khi push lên `main`** và **mọi pull request** (`.github/workflows/ci.yml:7–10`); push lên nhánh khác mà **không** mở PR thì **không** chạy. 5 job song song (`parse-all`, `data`, `tests`, `guards`, `docs`), timeout 5–12 phút/job; đo 14/11 trên máy dev: parse 7,2 s, tests 37 s.
 **AC-03.2** `[M]` Job `parse-all` **đỏ** khi log có dòng `PARSE FAIL: <path>[:<line>] <msg>`, có `SCRIPT ERROR`, **thiếu** dòng tổng kết `PARSE CHECK ALL: <n> files scanned, failures: <m>`, hoặc `n < 276`. Phạm vi quét thật của **`ParseCheckAll.gd`**: **`game/` + `ui/` (đệ quy) + `*.gd` ở gốc** (`SceneRebuilder.gd`, `GameHUD.gd`); **cố ý bỏ** `tests/` (script test-only — job `tests` đã bắt), `tools/` (tooling: tool hỏng không được làm đỏ cổng parse của game), `.superpowers/`, `.godot/`, `artifacts/`. Không dùng `ParseCheck.gd` (chỉ 2 mục, không đệ quy).
-**AC-03.3** `[M]` Job `tests` **đỏ** khi log có dòng `FAIL `, có `TESTS FAILED`, **thiếu** dòng `TESTS PASSED: <n> run, <m> failed[, <k> skipped]`, `m ≠ 0`, hoặc **`n + k ≠ min_tests.txt`** (`.github/ci/min_tests.txt`, đang **1.213** — cổng đọc số từ file, không hardcode). Tiêu chí là **run + skipped**, không phải `run` đơn thuần: checkout **không** `assets/` cho **1072 run + 141 skipped** và vẫn **xanh**; chỉ khi một suite biến mất mới đỏ. (v2.11: 1.114 → 1.213: W1.11–15 + 20 test adversarial `550aa2f` + 2 test khóa grep guard `b6ee501`)
+**AC-03.3** `[M]` Job `tests` **đỏ** khi log có dòng `FAIL `, có `TESTS FAILED`, **thiếu** dòng `TESTS PASSED: <n> run, <m> failed[, <k> skipped]`, `m ≠ 0`, hoặc **`n + k ≠ min_tests.txt`** (`.github/ci/min_tests.txt`, đang **1.220** — cổng đọc số từ file, không hardcode). Tiêu chí là **run + skipped**, không phải `run` đơn thuần: checkout **không** `assets/` cho **1079 run + 141 skipped** và vẫn **xanh**; chỉ khi một suite biến mất mới đỏ. (v2.11: 1.114 → 1.213; v2.13: → 1.220 sau khi port 7 test `adv_guards` ở `88a7621`)
 **AC-03.4** `[M]` Cả 5 job **xanh** khi chạy trên **clone sạch của commit `82469ae`** (nhánh `chore/r1-ci` đã xoá sau merge) ở **hai** điều kiện: không `assets/` (**973 run + 141 skipped = 1.114**, 0 failed) và có `assets/` (**1.114 run, 0 failed**). Không đòi "xanh trên `81f76b6`": commit đó có trước hạ tầng CI, và trên clone không asset thì 141 test luôn skip. Verdict đọc **stdout**, **không** đọc exit code của Godot (pass vẫn có thể exit 1 do leak RID lúc thoát).
 **AC-03.5** `[M]` Commit cố tình sửa sai 1 assert → đỏ; revert → xanh (2 lần chạy thật). *Đã kiểm 14/11/2026 trên `main` @ `04ef371`: đỏ [run 43593305401](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43593305401) (`FAIL test_police_rules.gd::test_arrival_behind_the_crook: at the distance`), xanh [run 43593392321](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43593392321) sau commit revert — qua PR #1 demo, đã đóng và xoá nhánh, không merge gì.*
 **AC-03.6** `[M]` Job `guards` **đỏ** khi: có file tracked > 100 MB; `android/`, `.superpowers/` hoặc `artifacts/` bị track; file trong `assets/` **ngoài allowlist** bị track — allowlist = `assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json` (dữ liệu nhỏ game + test cần, track **có chủ đích**; binary ở repo asset); hoặc tổng `assets/` track > **2.048 KB**. Cùng job cũng đỏ khi một script trong `game/` > 1.500 dòng không rỗng (P7, `Transit.gd` được miễn — xem AC-04.1).
@@ -499,7 +499,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 #### US-05 — Tài liệu khớp thực tế (P4, Must)
 **AC-05.1** ✅ `[M]` `CLAUDE.md` dòng 52 ghi đúng git repo + remote + danh sách versioned.
-**AC-05.2** `[M]` `README.md` ghi **số test đúng** ở badge và phần Kiểm thử — **1.213**, khớp `min_tests.txt` (bump ở `b6ee501` cùng lúc thêm 2 test khóa grep guard; trước đó `550aa2f` port 20 test adversarial từ QA và `f11479d` sau khi `bf7f431`/`7c8f239` thêm 2 test; 1.189 tại `baff801`).
+**AC-05.2** `[M]` `README.md` ghi **số test đúng** ở badge và phần Kiểm thử — **1.220**, khớp `min_tests.txt` (README badge 1.220 tại `50b2d9b`; chuỗi bump: `f11479d` → 1.189, `550aa2f` → 1.211, `b6ee501` → 1.213, `88a7621` → 1.220).
 **AC-05.3** `[M]` `README.md` không còn câu "Chất lượng đồ hoạ đổi trong menu Cài đặt"; thay bằng mô tả `AutoQuality`.
 **AC-05.4** `[M]` `2026-09-30-plan6-story.md` được tick đủ 16/16 hoặc ghi rõ "đã ship, plan không cập nhật".
 **AC-05.5** `[M]` `README.md` có mục "Tải asset" trỏ `fetch_assets.ps1` + GitLab; người mới làm theo chạy được.
@@ -891,7 +891,7 @@ stateDiagram-v2
 | A1 | Người chơi muốn bộ sưu tập và căn cứ | **[giả định]** — chưa có dữ liệu người chơi; thử 3–5 người sau R1 |
 | A2 | Asset tách khỏi repo vẫn dựng lại được | clone khô ở AC-01.5 |
 | A3 | Tách `SceneRebuilder` không cần đổi API nội bộ | đọc kỹ trước; nếu phải đổi thì chia nhỏ hơn |
-| A4 | 1.213 test là baseline đúng, không skip ngầm | runner + CI in đủ run + skipped (1072 + 141 = 1.213 tại `b6ee501`); xác nhận không có `--only` mặc định |
+| A4 | 1.220 test là baseline đúng, không skip ngầm | runner + CI in đủ run + skipped (1079 + 141 = 1.220 tại `50b2d9b`); xác nhận không có `--only` mặc định |
 | A5 | APK ≤ 1,0 GB đạt được mà mắt thường không thấy khác | đo A/B ở AC-02.4; nếu không đạt, xem G3 |
 | A6 | Nhịp 200–300 xu/giờ vẫn đúng sau khi thêm C | đo trong R2 (G10) |
 | A7 | Người chơi chấp nhận 1 mùa 35 ngày là "đủ dài" | **[giả định]** — cần thử với người chơi thật |
@@ -984,7 +984,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.12.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.7), `UI-UX.md` (v1.2) + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 **đủ 17/17 bước có code**, đã gộp & push `main`: hạ tầng bước 1–10, 16, 17 + **W1.11–15 (Album data+rules, Album UI 6 tab, hook qua một cửa, Nhật ký, Save v5)** — `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` / `baff801`, cộng 2 commit UI album cuối ngày 15/11: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay), sau đó `98eaf9f` (fix diary F1 QA) + `550aa2f` (**port 20 test adversarial từ QA**: `test_adv_save_v5.gd` 5 + `test_adv_album.gd` 9 + `test_adv_diary.gd` 6 → `min_tests.txt`/README **1.211**), rồi `b6ee501` (+2 test khóa grep guard → `min_tests.txt`/README **1.213**). CI GitHub chạy thật **22 lần** (14 xanh, 8 đỏ — mọi đỏ đã đóng trừ flake `test_story_soi` tái hiện một lần ở `550aa2f`): 3 run cuối 15/11 — `550aa2f` **ĐỎ** do flake `test_story_soi` (run [43691118529](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691118529)), `1e481cc` **XANH 5/5** (run [43691221019](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43691221019), 5/5 job — CI: `1070 run + 141 skipped = 1.211`, 0 failed), `b6ee501` **XANH 5/5** (run [43692322110](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43692322110) — CI: `1072 run + 141 skipped = 1.213`, 0 failed). **Điều chỉnh phạm vi 15/11 (v2.12):** W2.9 "Chế độ chụp ảnh" (Should, US-10) chuyển sang R2 — R1 không còn tiêu chí nào treo (xem §12.3 v2.12). **Chưa export, chưa phát hành.**
+**SPEC ĐÃ KHÉP — v2.13.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.8), `UI-UX.md` (v1.2) + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 **đủ 17/17 bước có code**, đã gộp & push `main`: hạ tầng bước 1–10, 16, 17 + **W1.11–15 (Album data+rules, Album UI 6 tab, hook qua một cửa, Nhật ký, Save v5)** — `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` / `baff801`, cộng 2 commit UI album cuối ngày 15/11: `bf7f431` (`_ui_menu_active` coi Album là UI menu) + `7c8f239` (nút "Mở Album" trong Sổ tay), sau đó `98eaf9f` (fix diary F1 QA) + `550aa2f` (**port 20 test adversarial từ QA**: `test_adv_save_v5.gd` 5 + `test_adv_album.gd` 9 + `test_adv_diary.gd` 6 → `min_tests.txt`/README **1.211**), rồi `b6ee501` (+2 test khóa grep guard → **1.213**), `16e7881` (**sửa gốc flake `test_story_soi`**), `88a7621` (**port 7 test `adv_guards` từ QA → `min_tests.txt`/README 1.220**), `2e45865` (docs PRD v2.12), `7fbf5ee` (firefly `BACK_SPRING` 5→12), `50b2d9b` (archery pin rng seed 2 — 3 flake đóng gốc, xem §12.4). CI GitHub chạy thật **26 lần** (18 xanh, 8 đỏ — mọi đỏ đã đóng): 3 run cuối — `16e7881` **XANH** (run [43693136371](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693136371)), `88a7621` **XANH** (run [43693714730](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693714730)), `50b2d9b` **XANH 5/5** (run [43696945323](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43696945323)); cổng local tại `50b2d9b`: `TESTS PASSED: 1220 run, 0 failed, 0 skipped`. **Điều chỉnh phạm vi 15/11 (v2.12):** W2.9 "Chế độ chụp ảnh" (Should, US-10) chuyển sang R2 — R1 không còn tiêu chí nào treo (xem §12.3 v2.12). **Chưa export, chưa phát hành.**
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1044,6 +1044,12 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 2. **Sửa đồng bộ (7 chỗ):** header phiên bản, §1.4 hàng 13 (B → R2), §3.2 bảng khoảng trống (R1/B → R2), §5.2 W2.9 (đánh dấu đã chuyển), US-10 (đánh dấu chuyển R2; AC-10.1–10.4 giữ nguyên, thực hiện ở R2), Phụ lục A mục 7 (bỏ kỳ vọng ảnh khỏi cổng QC R1), §12.1 (SPEC ĐÃ KHÉP v2.12 + câu điều chỉnh phạm vi). `TECH-PLAN.md`/`UI-UX.md` không đổi trong commit này.
 3. **Phạm vi R1 sau khi cắt:** Phase A (W1.1–W1.8) + Phase B (W2.1–W2.8) = 16 hạng mục WBS; R1 exit không còn phụ thuộc W2.9.
 
+**Sửa đổi v2.13 (so với v2.12) — đồng bộ số test + HEAD sau chuỗi commit cuối ngày 15/11 (`16e7881` → `50b2d9b`): sửa gốc 3 flake + port 7 test `adv_guards`; không đổi AC nào, không đổi phạm vi A→F, không đổi lịch release.** Mốc: `main` @ `50b2d9b` (= `origin/main`), đo 15/11:
+1. **Số test 1.213 → 1.220** = 1.213 + **7 test `adv_guards` port từ QA ở `88a7621`** (verdict c; `min_tests.txt` + README badge 1.220). Cập nhật đồng bộ: header, §1.1, bảng §1.2, S9, câu cấm hồi quy §5, AC-01.5 (1079 + 141), AC-03.3, AC-05.2, A4-giả định, §12.3. Các mốc lịch sử giữ nguyên (1.211 tại `550aa2f`, 1.213 tại `b6ee501`).
+2. **HEAD + CI:** HEAD đo `50b2d9b`; đếm lại `func test_` = 1.220, file tracked 1.455; CI GitHub **26 run** (18 xanh, 8 đỏ — mọi đỏ đã đóng), 3 run mới cuối ngày đều xanh: `16e7881` (run [43693136371](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693136371)), `88a7621` (run [43693714730](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693714730)), `50b2d9b` **xanh 5/5** (run [43696945323](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43696945323)); cổng local tại `50b2d9b`: `TESTS PASSED: 1220 run, 0 failed, 0 skipped`.
+3. **3 flake đóng gốc (xem §12.4):** `16e7881` sửa gốc `test_story_soi` (`move_and_slide` dùng engine physics delta, không phải `0.05` của `_tick`); `7fbf5ee` firefly `BACK_SPRING` 5→12; `50b2d9b` archery pin rng seed 2 (tất định). QA replay 600/600 xanh mỗi test.
+`TECH-PLAN.md` → v1.8 cùng commit. `UI-UX.md` giữ v1.2 (không đổi gì thuộc UI).
+
 ### 12.4 Nhật ký sửa lỗi 15/11/2026
 
 3 lỗi người chơi báo khi chơi thử `--touch-controls`; 3 commit riêng đã push `main`; sau mọi commit test vẫn `1.114 run, 0 failed`. Mỗi lỗi có tool đo đứng (chạy lại được, kèm negative control) — nay là **cổng đứng** khi đụng HUD / NPC trên xe / scatter thực vật:
@@ -1053,6 +1059,14 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 | 1 | HUD touch giấu 9 chiêu sau nút "…" + trang (hoàn tác phương án A) | `532dfc5` | về 15 đĩa 90 px 2 vòng cung như `7fb15be`; xoá `HudMoreButton.gd`; Nhảy/E về miệng cung | `tools/MeasureHudDiscs.gd` — 15 đĩa, nhỏ nhất 90 px (45 dp), `failures: 0` |
 | 2 | Bánh xe xe đạp NPC lún ~10 cm dưới mặt đường vẽ | `df05802` | pose xe NPC lấy cao độ bề mặt vẽ (ray) thay cao độ terrain thô | `tools/CheckNpcBikes.gd` — PASS, 40 điểm đo, lệch tệ 0,000 m (negative control: mọi mẫu −0,09 m) |
 | 3 | Cây/tre mọc giữa đường | `416e1bd` | flora kiểm tra hành lang đường (VillageNav + transit, +1 m) ở mọi điểm đặt; WorldFlora bỏ cây trên đường khi build | `tools/CheckFloraOnRoads.gd` — PASS, 0 cây trên hành lang (trước fix: 211) |
+
+**Cùng ngày — 3 flake test đóng gốc** (điều tra QA, sửa gốc chứ không nới ngưỡng; sau khi đóng cổng full `1220 run, 0 failed`, QA replay 600/600 xanh mỗi test):
+
+| # | Flake | Commit | Gốc lỗi | Verify |
+|---|---|---|---|---|
+| 4 | `test_story_soi` đỏ ngẫu nhiên (~0,4–0,7%/run) | `16e7881` | `move_and_slide` trượt theo **engine physics delta** (0.15/1-60/time_scale leak), không phải cố định `0.05` của `_tick`; tick-to-goal trần 12.000 bước, giữ nguyên ngưỡng 2.0/0.5/3.0 | run [43693136371](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43693136371) xanh |
+| 5 | `test_cast` (đom đóm) kẹt vĩnh viễn ở BACK (~0,67%/run) | `7fbf5ee` | orbit spot di chuyển ~2,8 m/s, theo first-order rate k=5 để lại lag v/k ≈ 0,6 m > ngưỡng 0,45; nâng `BACK_SPRING` **5 → 12** (lag ~0,31), không đổi ngưỡng test | firefly 50 lượt **500/0** |
+| 6 | `test_balloons_and_wind` đỏ ~0,44%/run | `50b2d9b` | balloon random có thể sinh trước mặt bia 20 m → arrow chạm bia trước, `arrow_hit` trả `kind=target` (đúng theo game); pin `rng.seed=2` trước `start(bong)`: mọi balloon cách bia ≥ 2,5 m, layout tất định 100% | archery 10 lượt **40/0**; run [43696945323](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43696945323) xanh 5/5 |
 
 
 ---
