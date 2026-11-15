@@ -128,3 +128,9 @@ func test_buffalo_grazes_more_than_it_walks() -> void:
 		if b.state == "graze" or b.state == "rest":
 			still += 1
 	check(float(still) / (120.0 / DT) > 0.5, "a buffalo spends most of two minutes grazing (%d%%)" % (100 * still / int(120.0 / DT)))
+
+
+func test_buffalo_moves_off_when_crowded() -> void:
+	var b = Brain.new("Buffalo", "buffalo")
+	var r := _sim(b, 20.0, _world(Vector2(1.5, 0.0)))
+	check(r.saw_flee, "the player steps right up to a grazing buffalo: it moves off")

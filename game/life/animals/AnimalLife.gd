@@ -46,7 +46,39 @@ func setup(g) -> void:
 		if pl is CollisionObject3D:
 			_exclude.append((pl as CollisionObject3D).get_rid())
 	_add_dog()
+	_add_herds()
 	print("ANIMAL LIFE: %d brain(s) (R4)" % brains.size())
+
+
+# The buffalo, the egrets, the pond fish and the small wild animals — all
+# AnimalBrain now (R4b), where they rode sine curves before. The birds' three
+# flocks and the fish's two ponds keep their old reach: the group radii come
+# from the ellipses they used to fly / swim (the smaller of the two axes).
+func _add_herds() -> void:
+	var buf = game.get("buffalo")
+	if buf != null:
+		_add(buf, "buffalo", "Buffalo")
+	var birds = game.get("birds")
+	if birds is Array:
+		var i := 0
+		for b in birds:
+			var group := 0 if i < 9 else (1 if i < 26 else 2)
+			_add(b, "bird", "Bird_%d" % i, {"home_r": [12.0, 17.0, 22.0][group], "min_step": 4.0,
+				"walk": [3.0, 3.0, 6.0][group], "run": 7.0}, i)
+			i += 1
+	var fishes = game.get("fishes")
+	if fishes is Array:
+		var i := 0
+		for f in fishes:
+			_add(f, "fish", "Fish_%d" % i, {"home_r": 1.35 if i < 28 else 0.75}, i)
+			i += 1
+	var wild = game.get("wildlife")
+	if wild is Array:
+		var i := 0
+		for w in wild:
+			var kind: String = "deer" if i < 9 else ["hare", "squirrel", "weasel"][int((i - 9) / 3.0) % 3]
+			_add(w, kind, "Wild_%d" % i, {}, i)
+			i += 1
 
 
 func _add_dog() -> void:
@@ -117,7 +149,10 @@ func _bird_down(node: Node3D) -> bool:
 	var realism = game.get("realism")
 	if realism == null or realism.get("fauna") == null:
 		return false
-	return str(realism.fauna.bird_states.get(node, "")) != ""
+	# "fall"/"down": Archery owns the transform (its own gravity, then the
+	# rest pose it re-pins every frame). "flee" birds keep flying their loop
+	# with the scatter offset added on top, so the brain stays in charge.
+	return str(realism.fauna.bird_states.get(node, "")) in ["fall", "down"]
 
 
 func _world(e: Dictionary, node: Node3D) -> Dictionary:
