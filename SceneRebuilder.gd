@@ -4870,6 +4870,22 @@ func _aff_greet_toast(person: Node3D, default_line: String) -> void:
 		toast_time = maxf(toast_time, 6.0) # a story needs longer than 2.6 s
 
 
+# A villager walking past the player says a short hello (R4c, NpcLife's
+# _pass_by_greet): ambience, not the E-key greeting — no affinity, no story,
+# and at most one line every 40 s so a busy corner does not chatter.
+var _pass_greet_at := -99.0
+
+
+func _npc_pass_greet(person: Node3D, line: String) -> void:
+	if elapsed - _pass_greet_at < 40.0 or person == null or not person.visible:
+		return
+	_pass_greet_at = elapsed
+	var display := str(person.name)
+	if _aff_is_villager(person):
+		display = aff_name(person)
+	_toast("%s: %s" % [display, line])
+
+
 # One greeting: +3 once a day, the story at ≥ 40 (replacing the line, or
 # appended on the day's first talk when append_story, for Mẹ), the ≥ 60
 # small-gift roll and the ≥ 80 thank-you. Returns the text to show.
