@@ -17,68 +17,28 @@ extends RefCounted
 # the way they walk (Vietnam keeps right), cyclists ride right of the centre.
 # Places (house doors, shop fronts, the school gate and yard, field entries)
 # are extra nodes joined to a road node.
+#
+# R4d: the tables below moved to assets/village_life.json (loaded through
+# game/life/npc/LifeConfig.gd). They stay static vars under their old names
+# so every reader — NpcLife, SceneRebuilder, the verify tools, the tests —
+# keeps working unchanged; the golden test pins the JSON to the old consts.
+
+const LifeConfig = preload("res://game/life/npc/LifeConfig.gd")
 
 # [name, half-width, [[x, z], ...]] — consecutive points are joined.
-const ROADS := [
-	["grid_x102", 3.5, [[-102.25, -40.25], [-102.25, -32.0], [-102.25, -16.0], [-102.25, -8.5], [-102.25, 0.0], [-102.25, 16.0], [-102.25, 23.9], [-102.25, 32.0], [-102.25, 48.0], [-102.25, 56.2]]],
-	["grid_x76", 3.2, [[-76.0, -40.25], [-76.0, -32.0], [-76.0, -16.0], [-76.0, -8.5], [-76.0, 0.0], [-76.0, 16.0], [-76.0, 23.9], [-76.0, 32.0], [-76.0, 48.0], [-76.0, 56.2]]],
-	["grid_x50", 3.5, [[-50.25, -40.25], [-50.25, -32.0], [-50.25, -16.0], [-50.25, -8.5], [-50.25, 0.0], [-50.25, 16.0], [-50.25, 23.9], [-50.25, 32.0], [-50.25, 40.0], [-50.25, 48.0], [-50.25, 56.3]]],
-	["grid_z40", 3.5, [[-102.25, -40.25], [-89.0, -40.25], [-76.0, -40.25], [-63.0, -40.25], [-50.25, -40.25]]],
-	["grid_z8", 3.2, [[-102.25, -8.5], [-89.0, -8.5], [-76.0, -8.5], [-63.0, -8.5], [-50.25, -8.5]]],
-	["grid_z24", 3.2, [[-102.25, 23.9], [-89.0, 23.9], [-76.0, 23.9], [-63.0, 23.9], [-50.25, 23.9]]],
-	["grid_z56", 3.5, [[-102.25, 56.2], [-89.0, 56.2], [-76.0, 56.2], [-63.0, 56.2], [-50.25, 56.3]]],
-	["top_road", 3.0, [[-50.25, 23.9], [-44.0, 23.9], [-38.5, 23.9], [-32.0, 23.9], [-24.5, 23.9], [-18.0, 23.9], [-10.5, 23.9], [-6.0, 23.9], [-0.3, 23.9]]],
-	["east_road", 3.0, [[-0.3, 23.9], [-0.4, 30.0], [-0.5, 40.0], [-0.5, 48.0], [-0.5, 50.7], [-2.3, 54.9], [-6.5, 56.7], [-14.0, 56.6], [-26.0, 56.5], [-36.0, 56.4], [-44.25, 56.3], [-50.25, 56.3]]],
-	["dirt_north", 2.6, [[-0.3, 23.9], [-0.2, 16.0], [-0.2, 10.0], [-0.2, 0.0], [-0.2, -1.9], [-0.2, -9.0], [-0.2, -16.0], [-0.2, -23.0], [-0.2, -30.0], [-0.2, -35.0], [-0.2, -40.0], [-0.5, -43.0]]],
-	["school_road", 2.8, [[-50.25, -40.25], [-44.0, -42.0], [-38.0, -44.6], [-32.0, -46.8], [-25.0, -49.4], [-20.4, -51.5]]],
-	["school_path", 1.1, [[-20.4, -51.5], [-12.0, -47.6], [-4.0, -45.0], [-0.5, -43.0]]],
-	# (the drawn path runs under the house at (-25, -25): round its south side)
-	["west_path", 1.1, [[-50.25, -32.0], [-47.0, -29.5], [-38.0, -26.0], [-31.5, -24.2], [-29.8, -21.4], [-25.0, -21.3], [-20.5, -21.8], [-15.0, -22.7], [-6.0, -23.3], [-0.2, -23.0]]],
-	["field_path", 1.1, [[-0.2, -23.0], [5.0, -23.1], [10.5, -23.0], [18.0, -22.8], [25.0, -22.5], [35.0, -22.2], [44.0, -22.0], [55.0, -18.0], [62.0, -10.0], [70.0, 1.0], [76.0, 13.0], [81.0, 25.6]]],
-	["bridge_south", 1.1, [[-0.2, -1.9], [4.0, -1.9], [7.0, -1.9], [10.5, -1.9], [14.0, -3.0]]],
-	# lanes to the houses between Nhà em and the dirt road
-	["lane_hedge", 0.9, [[-0.2, -9.0], [-5.6, -9.2], [-5.6, 0.0], [-5.6, 8.0]]],
-	["lane_shops", 0.9, [[-18.0, 23.9], [-18.2, 17.0], [-19.0, 14.0]]],
-	["school_gate", 1.6, [[-20.4, -51.5], [-20.3, -54.5], [-20.3, -57.5]]],
-]
+static var ROADS: Array = LifeConfig.roads()
 
 # House doors: [key, door x, door z, road x, road z]. The door point is just
 # outside the facade; it joins the road node nearest (road x, road z).
 static func houses() -> Array:
-	var out: Array = []
-	# the town grid: 6 rows of 4 houses, each facing its nearer vertical road
-	var cols := [[-95.0, -97.8, -102.25], [-83.0, -79.6, -76.0], [-69.0, -71.8, -76.0], [-57.0, -53.75, -50.25]]
-	for c in cols:
-		for hz in [-32.0, -16.0, 0.0, 16.0, 32.0, 48.0]:
-			var door_x: float = c[1]
-			if hz in [-16.0, 16.0, 48.0] and (c[0] == -95.0 or c[0] == -69.0):
-				door_x -= 0.95 # the bigger houses (both face west): just off the facade
-			out.append(["H%d_%d" % [int(-c[0]), int(hz + 100.0)], door_x, hz, c[2], hz])
-	# the south block, facing the top road
-	for hx in [-36.0, -23.0, -10.0]:
-		out.append(["S%d" % int(-hx), hx, 31.3, hx, 23.9])
-	# the houses east of Nhà em, between the grid and the dirt road
-	out.append(["V10_35", -6.6, -35.0, -0.2, -35.0])
-	out.append(["V12_16", -8.7, -16.0, -0.2, -16.0])
-	out.append(["V40_14", -40.0, -10.5, -50.25, -8.5])
-	out.append(["V27_7", -23.9, -7.0, -5.6, -9.2])
-	out.append(["V10_4", -7.0, 8.3, -5.6, 8.0])
-	out.append(["V25_45", -25.0, -47.2, -25.0, -49.4])
-	out.append(["V25_25", -25.0, -22.0, -25.0, -21.3])
-	out.append(["V39_35", -39.0, -32.6, -38.0, -26.0])
-	out.append(["V23_12", -20.2, 12.0, -19.0, 14.0])
-	return out
+	return LifeConfig.houses()
 
 
 # The roads the motor traffic uses (Vehicles.ROUTES' measured centrelines):
 # [half-width of the lanes' swept corridor, [[x, z], ...]]. Nobody stands
 # about inside these (a villager chatting in the bus's lane would hold up the
 # whole town route); walkers pass along the very edge.
-const CAR_ROADS := [
-	[3.45, [[-102.25, -40.25], [-50.25, -40.25], [-50.25, 56.2], [-102.25, 56.2], [-102.25, -40.25]]],
-	[3.0, [[-50.25, 23.9], [-0.4, 23.9], [-0.5, 56.7], [-50.25, 56.3]]],
-	[3.0, [[-0.2, 23.9], [-0.2, -40.0]]],
-]
+static var CAR_ROADS: Array = LifeConfig.car_roads()
 
 
 # `p` moved out of the motor traffic's corridors, to their edge.
@@ -103,31 +63,20 @@ static func in_traffic(p: Vector2) -> bool:
 
 
 # Shop i: the clerk's counter post and the customers' strip on the road side.
-const SHOP_X := [-38.5, -24.5, -10.5]
-const SHOP_FRONT_Z := 21.9
-const SHOP_STAND_Z := [20.1, 20.7] # customers at the counter, clear of the road
+static var SHOP_X: Array = LifeConfig.shop_x()
+static var SHOP_FRONT_Z: float = LifeConfig.shop_front_z()
+static var SHOP_STAND_Z: Array = LifeConfig.shop_stand_z() # customers at the counter, clear of the road
 
 # Field work areas: [key, Rect2(x, z, w, h), entry node x, z].
-const FIELDS := [
-	["field:0", Rect2(13.0, -19.0, 22.0, 12.0), 18.0, -22.8],
-	["field:1", Rect2(14.0, -42.0, 26.0, 13.0), 25.0, -22.5],
-	["field:2", Rect2(53.0, -9.0, 16.0, 14.0), 62.0, -10.0],
-	["field:3", Rect2(16.0, 2.0, 22.0, 16.0), 14.0, -3.0],
-	["field:4", Rect2(72.0, -30.0, 18.0, 12.0), 55.0, -18.0],
-]
+static var FIELDS: Array = LifeConfig.fields()
 
 # The school: gate (outside, inside) and the yard rect pupils play in.
-const SCHOOL_GATE_OUT := Vector2(-20.4, -51.5)
-const SCHOOL_GATE_IN := Vector2(-20.3, -57.5)
-const SCHOOL_YARD := Rect2(-31.0, -80.0, 21.0, 20.0)
+static var SCHOOL_GATE_OUT: Vector2 = LifeConfig.school_gate_out()
+static var SCHOOL_GATE_IN: Vector2 = LifeConfig.school_gate_in()
+static var SCHOOL_YARD: Rect2 = LifeConfig.school_yard()
 # Classroom doors (lớp) off the yard's verandahs, from scene gameplay.classrooms.
 # (lớp 3A is SchoolDay's own class: its pupils sit at their desks.)
-const CLASS_DOORS := {
-	"1C": Vector2(-36.0, -62.25), "2C": Vector2(-4.0, -62.25),
-	"4A": Vector2(-36.75, -65.0), "5B": Vector2(-3.25, -65.0),
-	"3B": Vector2(-36.75, -77.0), "5A": Vector2(-3.25, -77.0),
-	"4B": Vector2(-3.25, -89.0),
-}
+static var CLASS_DOORS: Dictionary = LifeConfig.class_doors()
 
 var astar := AStar3D.new()
 var pos := {} # id -> Vector2
@@ -144,7 +93,7 @@ var _next := 0
 # so its north edge is their shopfronts. Walkers going west keep to the south
 # verge like the eastbound ones (not through the shops); cyclists ride a
 # little further out than elsewhere.
-const SHOP_ROW := Rect2(-48.5, 23.0, 46.5, 1.8)
+static var SHOP_ROW: Rect2 = LifeConfig.shop_row()
 
 func _shop_row_rules() -> void:
 	for e in edges():

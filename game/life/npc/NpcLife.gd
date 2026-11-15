@@ -31,6 +31,7 @@ extends Node3D
 
 const Schedule = preload("res://game/life/npc/NpcSchedule.gd")
 const Nav = preload("res://game/life/npc/VillageNav.gd")
+const LifeConfig = preload("res://game/life/npc/LifeConfig.gd")
 const Bicycle = preload("res://game/life/vehicles/Bicycle.gd")
 const BikePose = preload("res://game/life/vehicles/BikePose.gd")
 const BikeRules = preload("res://game/life/vehicles/BikeRules.gd")
@@ -71,44 +72,12 @@ const JOG_REF_KID := 2.5
 const CLOSED_TEXT := "Quán đã đóng cửa — mai quay lại nhé"
 const NOT_OPEN_TEXT := "Quán chưa mở cửa — sáng mai 6 giờ quay lại nhé"
 
-# Home of each scene villager (a VillageNav house key). Families share.
-const HOMES := {
-	"Person_001": "V10_4", "Person_037": "V10_4", "Person_002": "V12_16", "Person_003": "V27_7",
-	"Person_004": "V10_35", "Person_005": "S10", "Person_006": "V25_45", "Person_007": "S23",
-	"Person_008": "V40_14", "Person_009": "H57_84", "Person_010": "H57_100", "Person_038": "S36",
-	"Person_041": "H57_116",
-	"Person_022": "V12_16", "Person_023": "H95_68", "Person_024": "H83_84", "Person_025": "H69_100",
-	"Person_026": "H57_132", "Person_027": "H95_132", "Person_028": "H83_148", "Person_029": "H69_68",
-	"Person_030": "H95_100", "Person_031": "H83_116", "Person_032": "H69_148", "Person_033": "S23",
-	"Person_039": "H57_68", "Person_040": "H83_132",
-}
-const FIELDS_OF := {
-	"Person_004": ["field:0", "field:3"], "Person_005": ["field:2", "field:4"],
-	"Person_006": ["field:1", "field:0"], "Person_007": ["field:3", "field:0"],
-	"Person_003": ["field:0"], "Person_041": ["field:3"],
-}
-const ROOMS := ["1C", "2C", "4A", "5B", "3B", "5A", "4B"]
-
-# The extra adult pedestrians: 1991 village dress (áo bà ba, plain shirts).
-const EXTRAS := [
-	{"name": "Khach_0", "glb": "00003_Person_003", "seed": 103, "female": false, "shirt": "#d9d4c4", "pants": "#3a3a36", "home": "H95_84"},
-	{"name": "Khach_1", "glb": "00002_Person_002", "seed": 104, "female": true, "shirt": "#7b5a44", "pants": "#1d1c1f", "home": "H69_84"},
-	{"name": "Khach_2", "glb": "00006_Person_006", "seed": 105, "female": false, "shirt": "#6b7457", "pants": "#2e3238", "home": "H95_116"},
-	{"name": "Khach_3", "glb": "00009_Person_009", "seed": 106, "female": true, "shirt": "#e8e4da", "pants": "#1f1f24", "home": "H69_132"},
-	{"name": "Khach_4", "glb": "00010_Person_010", "seed": 107, "female": false, "shirt": "#4f6378", "pants": "#2b2b2b", "home": "H83_100"},
-	{"name": "Khach_5", "glb": "00027_Person_038", "seed": 108, "female": true, "shirt": "#3e4a6a", "pants": "#1c1c20", "home": "H95_148"},
-	{"name": "Khach_6", "glb": "00030_Person_041", "seed": 109, "female": false, "shirt": "#8a7a5e", "pants": "#34302b", "home": "H57_148"},
-]
-# The NPC cyclists: pupils in uniform to and from school, adults on errands.
-const CYCLISTS := [
-	{"name": "XeDap_0", "glb": "00012_Person_023", "seed": 201, "kid": true, "paint": "#1d3f73", "home": "H83_68"},
-	{"name": "XeDap_1", "glb": "00015_Person_026", "seed": 202, "kid": true, "paint": "#6a1d1a", "home": "H69_116"},
-	{"name": "XeDap_2", "glb": "00019_Person_030", "seed": 203, "kid": true, "paint": "#27543a", "home": "H57_100"},
-	{"name": "XeDap_3", "glb": "00004_Person_004", "seed": 204, "kid": false, "female": false, "paint": "#2b2b2b", "shirt": "#cfc8b4", "pants": "#2f2f33", "home": "H69_84"},
-	{"name": "XeDap_4", "glb": "00008_Person_008", "seed": 205, "kid": false, "female": true, "paint": "#3b4a5a", "shirt": "#e6e1d3", "pants": "#1c1c20", "home": "H83_100"},
-]
-# The race loop's four corners, for the pupils' after-school ride.
-const LOOP_PLACES := {"loop:0": Vector2(-0.5, 48.0), "loop:1": Vector2(-18.0, 23.9), "loop:2": Vector2(-50.25, 40.0), "loop:3": Vector2(-26.0, 56.5)}
+# R4d: the home / field / extra-walker / cyclist tables moved to
+# assets/village_life.json, read through game/life/npc/LifeConfig.gd (the
+# golden test test_life_config.gd pins the JSON to the old consts). The extra
+# adults are 1991 village dress (áo bà ba, plain shirts); the cyclists are
+# pupils in uniform to and from school and adults on errands; the loop is the
+# race course's four corners, for the pupils' after-school ride.
 
 var game = null
 var nav = null
@@ -140,8 +109,9 @@ func setup(g) -> void:
 	name = "NpcLife"
 	nav = Nav.new()
 	nav.build()
-	for key in LOOP_PLACES:
-		nav.places[key] = nav.nearest_node(LOOP_PLACES[key], true)
+	var loop := LifeConfig.loop_places()
+	for key in loop:
+		nav.places[key] = nav.nearest_node(loop[key], true)
 	if game.is_inside_tree():
 		_space = game.get_world_3d().direct_space_state
 		if game.player != null:
@@ -236,8 +206,8 @@ func _register_people() -> void:
 			life = "pupil"
 		elif role == "farmer":
 			life = "farmer"
-		var home := str(HOMES.get(id, houses[absi(id.hash()) % houses.size()]))
-		var info := {"home": home, "markets": 3, "rooms": ROOMS, "fields": FIELDS_OF.get(id, []),
+		var home := str(LifeConfig.homes().get(id, houses[absi(id.hash()) % houses.size()]))
+		var info := {"home": home, "markets": 3, "rooms": LifeConfig.rooms(), "fields": LifeConfig.fields_of().get(id, []),
 			"houses": _friends(id, home, houses), "group": home.get_slice("_", 0)}
 		var speed := 0.95 + Schedule.rand(id, 0, "speed") * 0.3
 		if life == "farmer":
@@ -308,7 +278,7 @@ func _outfit(spec: Dictionary) -> Dictionary:
 
 func _make_extras() -> void:
 	var houses: Array = nav.house_keys()
-	for spec in EXTRAS:
+	for spec in LifeConfig.extras():
 		var built := _build_body(str(spec.glb), str(spec.name), false, int(spec.seed), _outfit(spec))
 		if built.is_empty():
 			continue
@@ -328,7 +298,7 @@ func _make_extras() -> void:
 func _make_cyclists() -> void:
 	var houses: Array = nav.house_keys()
 	var i := 0
-	for spec in CYCLISTS:
+	for spec in LifeConfig.cyclists():
 		var kid := bool(spec.kid)
 		var built := _build_body(str(spec.glb), str(spec.name), kid, int(spec.seed), _outfit(spec))
 		if built.is_empty():

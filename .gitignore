@@ -52,6 +52,7 @@ AuditMaterials.gd.uid
 /assets/*
 !/assets/data/
 !/assets/places.json
+!/assets/village_life.json
 !/assets/world/
 /assets/world/*
 !/assets/world/*.json

@@ -27,7 +27,8 @@ extends RefCounted
 
 const Schedule = preload("res://game/life/npc/NpcSchedule.gd")
 
-# Per-kind parameters (R4d moves these to assets/village_life.json).
+# Per-kind parameters (R4d: assets/village_life.json, animals.kinds — see
+# game/life/npc/LifeConfig.gd).
 #   walk / run   travel speeds, m/s
 #   home_r       how far from home it may wander
 #   min_step     a fresh wander point is at least this far from the last ones
@@ -37,23 +38,8 @@ const Schedule = preload("res://game/life/npc/NpcSchedule.gd")
 #   greet_r      the dog runs over when the player comes this close
 #   greet_len    how long the hello lasts, s
 #   bark_p / greet_bark_p / moo_p / splash_p   chance per second of the sound
-const KIND := {
-	"dog": {"walk": 1.7, "run": 4.4, "home_r": 13.0, "min_step": 2.5, "sleep": true,
-		"graze_p": 0.2, "greet_r": 6.0, "greet_len": 10.0, "bark_p": 0.02, "greet_bark_p": 0.15},
-	"buffalo": {"walk": 0.55, "run": 2.6, "home_r": 5.0, "min_step": 1.2,
-		"graze_p": 0.7, "shy": 2.2, "moo_p": 0.02},
-	"bird": {"walk": 2.6, "run": 6.5, "home_r": 12.0, "min_step": 4.0, "shy": 7.0},
-	"fish": {"walk": 0.5, "run": 1.9, "home_r": 1.35, "min_step": 0.5,
-		"graze_p": 0.4, "shy": 3.0, "splash_p": 0.01},
-	"deer": {"walk": 0.9, "run": 5.0, "home_r": 4.0, "min_step": 1.5,
-		"graze_p": 0.75, "shy": 6.5},
-	"hare": {"walk": 1.1, "run": 4.2, "home_r": 3.5, "min_step": 1.0,
-		"graze_p": 0.5, "shy": 5.0},
-	"squirrel": {"walk": 1.0, "run": 3.8, "home_r": 3.0, "min_step": 0.8,
-		"graze_p": 0.55, "shy": 4.0},
-	"weasel": {"walk": 1.0, "run": 3.8, "home_r": 3.2, "min_step": 0.8,
-		"graze_p": 0.5, "shy": 4.5},
-}
+
+const LifeConfig = preload("res://game/life/npc/LifeConfig.gd")
 
 const STAY := {"graze": [14.0, 45.0], "rest": [8.0, 25.0]} # s, at a spot
 const RECENT := 3 # wander points remembered, so it does not ping-pong
@@ -88,7 +74,7 @@ var _last_sec := {} # tag -> the second its roll was last made
 func _init(p_id: String, p_kind: String, override := {}) -> void:
 	id = p_id
 	kind = p_kind
-	cfg = KIND.get(p_kind, {}).duplicate()
+	cfg = LifeConfig.animal_kinds().get(p_kind, {}).duplicate()
 	for k in override:
 		cfg[k] = override[k]
 	if cfg.is_empty():
