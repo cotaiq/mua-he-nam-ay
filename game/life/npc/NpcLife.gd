@@ -1158,8 +1158,13 @@ func _pose_cyclist(n: Dictionary, dt: float) -> void:
 	var kappa: float = float(n.get("kappa", 0.0)) if n.mode == "travel" else 0.0
 	var heading := yaw if bool(n.get("snap", false)) else lerp_angle(float(b.heading), yaw, minf(1.0, dt * 6.0))
 	var fwd := Vector2(sin(heading), cos(heading))
-	var rear: float = _flat_ground(p.x - fwd.x * 0.5, p.y - fwd.y * 0.5)
-	var front: float = _flat_ground(p.x + fwd.x * 0.5, p.y + fwd.y * 0.5)
+	# W4 fix (15/11/2026): the wheels must sit on the drawn surface, not the
+	# terrain — village roads are a ray-only layer 10 cm above the terrain
+	# (GroundCover), so _flat_ground sank both wheels into the road. _ray_ground
+	# is the same probe the player's Bicycle uses (a physics ray down, else the
+	# terrain height).
+	var rear: float = _ray_ground(p.x - fwd.x * 0.5, p.y - fwd.y * 0.5)
+	var front: float = _ray_ground(p.x + fwd.x * 0.5, p.y + fwd.y * 0.5)
 	b.speed = v
 	b.heading = heading
 	b.steer = lerpf(float(b.steer), atan(kappa * BikeRules.WHEELBASE) * 1.2, minf(1.0, dt * 6.0))
