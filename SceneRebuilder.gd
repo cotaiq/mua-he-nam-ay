@@ -49,6 +49,7 @@ var ambience = null # game/world/Ambience.gd (W1.5 S2, ADR-04)
 var interaction = null # game/ui/InteractionRouter.gd (W1.5 S3, ADR-04)
 var core_wiring = null # game/core/CoreWiring.gd (W1.5 S4, ADR-04)
 var player_node = null # game/player/PlayerRig.gd (W1.5 S5, ADR-04)
+var life_rig = null # game/life/VillageLife.gd (W1.5 S5b, ADR-04)
 var sun: DirectionalLight3D
 var environment_settings: Environment
 var realism
@@ -303,6 +304,9 @@ func _ready() -> void:
 	player_node = preload("res://game/player/PlayerRig.gd").new() # W1.5 S5 (ADR-04): input, physics, kame
 	add_child(player_node)
 	player_node.game = self
+	life_rig = preload("res://game/life/VillageLife.gd").new() # W1.5 S5b (ADR-04): shop clerks + the ambient life loop
+	add_child(life_rig)
+	life_rig.game = self
 	preload("res://game/WindowFit.gd").apply_startup() # a window larger than the screen opens maximised (not for pinned/off-screen runs)
 	preload("res://game/ui/Cursor.gd").apply() # the cream-and-gold arrow pointer, also over buttons
 	if preload("res://game/DetScan.gd").wanted(): # debug-only det == 0 tracer, off by default
@@ -1569,159 +1573,54 @@ func _handle_action_keys() -> void:
 	_player_rig_node()._handle_action_keys()
 
 
-# One-time pairing of each shop counter to its nearest clerk NPC (Task 10):
-# binding by *initial* position, not "is a clerk currently within 5 m",
-# means a clerk knocked back by combat still keeps their shop open.
+# W1.5 S5b (ADR-04): the shop clerks block and the ambient life loop live
+# in game/life/VillageLife.gd. The forwarders create the node on demand:
+# tests drive a bare SceneRebuilder.
+func _life_rig_node():
+	if life_rig == null:
+		life_rig = preload("res://game/life/VillageLife.gd").new()
+		life_rig.game = self
+	return life_rig
+
+
 func _bind_shop_clerks() -> void:
-	var shops: Array = scene_data.get("gameplay", {}).get("shops", [])
-	shop_clerks.resize(shops.size())
-	shop_clerk_homes.resize(shops.size())
-	for i in shops.size():
-		shop_clerks[i] = null
-		shop_clerk_homes[i] = Vector3.ZERO
-	var clerks: Array = []
-	for person in people:
-		if str(npc_states.get(person, {}).get("role", "")) == "clerk":
-			clerks.append(person)
-	for i in mini(shops.size(), Shops.DEFS.size()):
-		var pos: Array = shops[i].get("position", [0.0, 0.0, 0.0])
-		var shop_xz := Vector2(float(pos[0]), float(pos[2]))
-		var best: Node3D = null
-		var best_d := INF
-		for person in clerks:
-			var d := Vector2(person.position.x, person.position.z).distance_to(shop_xz)
-			if d < best_d:
-				best_d = d
-				best = person
-		if best != null:
-			shop_clerks[i] = best
-			shop_clerk_homes[i] = best.position
-			clerks.erase(best) # each clerk staffs exactly one shop
-			# the counter's recorded position is the open shopfront, on the
-			# road side: the clerk faces it, not the shelves (final fix M-clerk)
-			shop_clerk_face[best] = atan2(shop_xz.x - best.position.x, shop_xz.y - best.position.z)
-			best.rotation.y = shop_clerk_face[best]
+	_life_rig_node()._bind_shop_clerks()
 
 
-# A warm, shadowless lamp-and-bounce fill inside each shop (final fix
-# M-shopdark): without it the roofed room is black at dawn and dusk. It sits
-# between the clerk and the shopfront, fades with distance, and brightens as
-# night falls (an oil lamp) — _update_shop_lights() lerps it by night_blend.
 func _build_shop_lights() -> void:
-	if not shop_lights.is_empty():
-		return
-	var shops: Array = scene_data.get("gameplay", {}).get("shops", [])
-	for i in mini(shops.size(), shop_clerk_homes.size()):
-		var pos: Array = shops[i].get("position", [0.0, 0.0, 0.0])
-		var front := Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
-		var inner: Vector3 = shop_clerk_homes[i] if shop_clerks[i] != null else front
-		var at := Vector3(front.x, front.y, lerpf(front.z, inner.z, 0.6)) # mid-room, off the side walls
-		var light := OmniLight3D.new()
-		light.name = "Shop fill %d" % i
-		light.position = Vector3(at.x, maxf(front.y, 0.0) + 2.2, at.z)
-		light.light_color = Color(1.0, 0.88, 0.74)
-		light.omni_range = 5.5
-		light.omni_attenuation = 1.3
-		light.light_energy = SHOP_FILL_DAY
-		light.light_specular = 0.15
-		light.shadow_enabled = false
-		light.distance_fade_enabled = true
-		light.distance_fade_begin = 30.0
-		light.distance_fade_length = 10.0
-		scene_root.add_child(light)
-		shop_lights.append(light)
+	_life_rig_node()._build_shop_lights()
 
 
 func _update_shop_lights() -> void:
-	if shop_lights.is_empty():
-		return
-	var nb: float = realism.night_blend if realism != null else (1.0 if night else 0.0)
-	for light in shop_lights:
-		light.light_energy = lerpf(SHOP_FILL_DAY, SHOP_FILL_NIGHT, nb)
+	_life_rig_node()._update_shop_lights()
 
 
-# Bound clerks stand facing their shopfront, and turn to a player within
-# CLERK_TURN_RANGE (final fix M-clerk).
 func _face_clerk(person: Node3D, delta: float) -> void:
-	if not shop_clerk_face.has(person):
-		return
-	var want: float = shop_clerk_face[person]
-	if player != null:
-		var d := Vector2(player.position.x - person.position.x, player.position.z - person.position.z)
-		if d.length() < CLERK_TURN_RANGE and d.length() > 0.2:
-			want = atan2(d.x, d.y)
-	person.rotation.y = lerp_angle(person.rotation.y, want, minf(1.0, delta * 5.0))
+	_life_rig_node()._face_clerk(person, delta)
 
 
-# Index into Shops.DEFS / scene_data.gameplay.shops for the shop whose
-# clerk the player can currently trade with (spec A3), or -1: within 2.2 m of
-# that shop's bound clerk (the counter's recorded position sits ~3 m off the
-# clerk, so measuring from it missed a player standing right at the clerk —
-# 3b Task 0). A clerk knocked more than 5 m from where they were bound is
-# measured at that bound spot instead, so combat never closes a shop (Task 10).
 func _nearest_shop_index() -> int:
-	var shops: Array = scene_data.get("gameplay", {}).get("shops", [])
-	var p := Vector2(player.position.x, player.position.z)
-	for i in mini(shops.size(), Shops.DEFS.size()):
-		if i >= shop_clerks.size() or shop_clerks[i] == null or not is_instance_valid(shop_clerks[i]):
-			continue
-		# 3.2 m: the clerk stands behind the counter, the customer in front of it
-		if p.distance_to(_shop_clerk_at(i)) <= 3.2:
-			return i
-	return -1
+	return _life_rig_node()._nearest_shop_index()
 
 
-# Where shop i's clerk serves from (flat): the clerk, or their post when
-# they have wandered more than 5 m off it.
-func _shop_clerk_at(i: int) -> Vector2:
-	var clerk: Node3D = shop_clerks[i]
-	var at := Vector2(clerk.position.x, clerk.position.z)
-	if i < shop_clerk_homes.size():
-		var bound: Vector3 = shop_clerk_homes[i]
-		var bound_xz := Vector2(bound.x, bound.z)
-		# off their post, or in the back room after closing (NpcLife)
-		if at.distance_to(bound_xz) > 5.0 or not clerk.visible:
-			at = bound_xz
-	return at
-
-
-# Shop i is open while its clerk is on shift at the counter (NpcLife's
-# schedule); closed, E at the counter only says so, in _prompt and _interact
-# alike.
 func _shop_is_open(i: int) -> bool:
-	return npc_life == null or npc_life.shop_open(i)
+	return _life_rig_node()._shop_is_open(i)
+
+
+func _shop_clerk_at(i: int) -> Vector2:
+	return _life_rig_node()._shop_clerk_at(i)
 
 
 func _shop_closed_text() -> String:
-	return npc_life.closed_text() if npc_life != null else ""
+	return _life_rig_node()._shop_closed_text()
 
 
-# Opens (and returns) the ShopPanel for Shops.DEFS[index], reusing one
-# already open. Task 8 also calls this directly.
 func shops_open(index: int) -> Node:
-	if index < 0 or index >= Shops.DEFS.size():
-		return null
-	return open_shop_def(Shops.DEFS[index])
+	return _life_rig_node().shops_open(index)
 
 
-# Any shop definition (a village counter or a city market stall, Shops.WORLD).
 func open_shop_def(def: Dictionary) -> Node:
-	if shop_panel != null and is_instance_valid(shop_panel):
-		return shop_panel
-	var panel := preload("res://game/life/shops/ShopPanel.gd").new()
-	var hud := get_node_or_null("HUD")
-	if hud != null:
-		hud.root.add_child(panel)
-	else:
-		add_child(panel)
-	shop_panel = panel
-	_release_mouse()
-	panel.closed.connect(func():
-		if shop_panel == panel:
-			shop_panel = null
-		_capture_mouse())
-	panel.open(self, def)
-	return panel
+	return _life_rig_node().open_shop_def(def)
 
 
 func _greet_nearest() -> void:
@@ -1771,220 +1670,12 @@ func _pickup() -> void:
 	_interaction_rig()._pickup()
 
 
-# --- Actors / ambient life ---
-
 func _collect_actors() -> void:
-	var people_meta := {}
-	for item in scene_data.get("gameplay", {}).get("people", []):
-		people_meta[str(item.get("name", ""))] = item
-	for asset in scene_data.get("assets", []):
-		var asset_name := str(asset.get("name", ""))
-		var node := scene_root.find_child(asset_name, false, false)
-		if node == null or asset.get("kind") == "instancedPrefab":
-			continue
-		entity_bases[node] = node.position
-		if asset_name == "Player":
-			continue
-		if asset_name.begins_with("Person_"):
-			people.append(node)
-			npc_rigs[node] = {
-				"legs": [node.find_child(asset_name + "_Leg_L", true, false), node.find_child(asset_name + "_Leg_R", true, false)],
-				"arms": [node.find_child(asset_name + "_Arm_L", true, false), node.find_child(asset_name + "_Arm_R", true, false)]
-			}
-			var numeric := int(asset_name.get_slice("_", 1))
-			var meta: Dictionary = people_meta.get(asset_name, {})
-			var role := str(meta.get("role", "student" if (numeric >= 23 and numeric <= 33) or numeric == 39 or numeric == 40 else ("clerk" if numeric >= 34 and numeric <= 36 else ("farmer" if numeric < 11 else "villager"))))
-			npc_states[node] = _create_npc_state(node.position, role, people.size() - 1)
-		elif asset_name.begins_with("Car_"):
-			cars.append(node)
-			car_states[node] = _create_car_state(cars.size() - 1)
-		elif asset_name == "Dog":
-			dog = node # AnimalLife (R4) gives it a brain; home = the Places "dog_home" spot
-		elif asset_name == "Buffalo":
-			buffalo = node
-		elif asset_name == "VillageFlag":
-			flag = node
-		elif asset_name == "Kite":
-			kite = node
-		elif asset_name.begins_with("Bee_"):
-			bees.append(node)
-		elif asset_name.begins_with("Rat_"):
-			rats.append(node)
-		elif asset_name.begins_with("Bird_"):
-			birds.append(node)
-			bird_wings[node] = [node.find_child(asset_name + "_Wing_L", true, false), node.find_child(asset_name + "_Wing_R", true, false)]
-		elif asset_name.begins_with("Fish_"):
-			fishes.append(node)
-			fish_tails[node] = node.find_child(asset_name + "_Tail", true, false)
-		elif asset_name.begins_with("Wild_"):
-			wildlife.append(node)
-			var legs := []
-			for leg_i in 4:
-				legs.append(node.find_child(asset_name + "_Leg_" + str(leg_i), true, false))
-			wildlife_parts[node] = {
-				"legs": legs,
-				"head": node.find_child(asset_name + "_Head", true, false),
-				"tail": node.find_child(asset_name + "_Tail", true, false)
-			}
-		elif asset_name.begins_with("Cloud_"):
-			clouds.append(node)
-		elif asset_name.begins_with("Book_"):
-			books.append(node)
-
-
-func _create_npc_state(base: Vector3, role: String, index: int) -> Dictionary:
-	var points: Array
-	if role == "student":
-		var loops := [
-			[[-20.0, -0.16, -48.0], [-20.0, 0.16, -59.0], [-14.0, 0.16, -68.0], [-20.0, 0.16, -75.0], [-27.0, 0.16, -69.0], [-20.0, 0.16, -61.0]],
-			[[-12.0, 0.16, -67.0], [-10.0, 0.16, -75.0], [-17.0, 0.16, -78.0], [-22.0, 0.16, -72.0], [-17.0, 0.16, -67.0]],
-			[[-28.0, 0.16, -67.0], [-30.0, 0.16, -76.0], [-23.0, 0.16, -79.0], [-18.0, 0.16, -73.0], [-23.0, 0.16, -67.0]]
-		]
-		points = loops[index % loops.size()]
-	else:
-		var reach := 4.2 if role == "farmer" else (0.25 if role == "clerk" else 2.3 + index % 3)
-		points = [
-			[base.x + reach, base.y, base.z],
-			[base.x, base.y, base.z + reach * 0.7],
-			[base.x - reach, base.y, base.z],
-			[base.x, base.y, base.z - reach * 0.7]
-		]
-	var nearest := 0
-	var nearest_distance := INF
-	for i in points.size():
-		var d := Vector2(base.x - points[i][0], base.z - points[i][2]).length()
-		if d < nearest_distance:
-			nearest_distance = d
-			nearest = i
-	var speed := 0.9 + index % 3 * 0.12 if role == "student" else (0.58 if role == "farmer" else (0.0 if role == "clerk" else 0.48 + index % 4 * 0.08))
-	return {"role": role, "points": points, "target": nearest, "speed": speed}
-
-
-func _create_car_state(index: int) -> Dictionary:
-	var routes := [
-		[[-98, -40], [-54, -40], [-50, -36], [-50, 52], [-54, 56], [-98, 56], [-102, 52], [-102, -36]],
-		[[-72, -8], [-54, -8], [-50, -4], [-50, 20], [-54, 24], [-72, 24], [-76, 20], [-76, -4]]
-	]
-	return {"points": routes[0 if index < 4 else 1], "target": index % 8, "speed": 2.25 + index % 3 * 0.28}
-
-
-func _follow_points(node: Node3D, state: Dictionary, delta: float) -> bool:
-	var points: Array = state.get("points", [])
-	if points.is_empty() or state.get("speed", 0.0) <= 0.0:
-		return false
-	var position := node.position
-	var goal: Array = points[state.target]
-	var dx: float = goal[0] - position.x
-	var dz: float = (goal[2] if goal.size() > 2 else goal[1]) - position.z
-	var length := Vector2(dx, dz).length()
-	if length < 0.28:
-		state.target = (state.target + 1) % points.size()
-		goal = points[state.target]
-		dx = goal[0] - position.x
-		dz = (goal[2] if goal.size() > 2 else goal[1]) - position.z
-		length = Vector2(dx, dz).length()
-	if length < 0.001:
-		return false
-	dx /= length
-	dz /= length
-	node.position.x += dx * minf(length, state.speed * delta)
-	node.position.z += dz * minf(length, state.speed * delta)
-	node.rotation.y = atan2(dx, dz)
-	return true
+	_life_rig_node()._collect_actors()
 
 
 func _update_life(delta: float, time: float) -> void:
-	if vehicles != null:
-		vehicles.update(delta) # the legacy Car_ boxes are hidden; Vehicles.gd drives the traffic
-	var daytime := minute >= 330.0 and minute < 1200.0
-	var index := 0
-	if npc_life != null:
-		npc_life.update(delta) # schedules, routes and poses (knocked NPCs: below)
-	if animal_life != null:
-		animal_life.update(delta, time) # the animals' brains (R4)
-	for person in people:
-		var state: Dictionary = npc_states[person]
-		var knock: Dictionary = npc_knocked.get(person, {})
-		if not knock.is_empty():
-			if knock.down > 0.0:
-				knock.down -= delta
-				if knock.down <= 0.0:
-					person.rotation.x = 0.0
-					person.rotation.z = 0.0
-					npc_knocked.erase(person)
-			else:
-				knock.vel.y -= GRAVITY * 1.35 * delta
-				person.position += knock.vel * delta
-				person.position.x = clampf(person.position.x, -142.0, 142.0)
-				person.position.z = clampf(person.position.z, -122.0, 112.0)
-				person.rotate_object_local(Vector3.RIGHT, knock.spin * delta)
-				var fall_ground := maxf(_ground_height(person.position.x, person.position.z), 0.0)
-				if person.position.y <= fall_ground and knock.vel.y < 0.0:
-					person.position.y = fall_ground
-					knock.down = 1.5
-					person.rotation.x = (PI * 0.5 if randf() < 0.5 else -PI * 0.5)
-			_animate_character(npc_rigs[person], time + index * 0.37, true)
-			index += 1
-			continue
-		if npc_life != null:
-			index += 1
-			continue
-		var moving: bool = daytime and state.get("role") != "clerk" and _follow_points(person, state, delta)
-		_animate_character(npc_rigs[person], time + index * 0.37, moving)
-		var rig: Dictionary = npc_rigs[person]
-		if realism != null and state.get("role") == "farmer" and not moving:
-			realism.animate(rig, "Fixing_Kneeling")
-		elif realism != null and state.get("role") == "clerk":
-			realism.animate(rig, "Idle_Talking")
-		if state.get("role") == "clerk":
-			_face_clerk(person, delta)
-		if state.get("role") == "farmer" and not moving:
-			var side := 0
-			for arm in rig.get("arms", []):
-				if arm != null:
-					arm.rotation_degrees = Vector3(-30.0 + sin(time * 2.4 + side) * 24.0, 0.0, -12.0 if side else 12.0)
-				side += 1
-		if state.get("role") == "clerk" and rig.get("arms", []).size() > 0 and rig.arms[0] != null:
-			rig.arms[0].rotation_degrees = Vector3(-22.0 + sin(time * 1.7 + index) * 18.0, 0.0, 16.0)
-		index += 1
-
-	if audio != null and minute > 270.0 and minute < 330.0 and randf() < delta * 0.02:
-		audio.play_sfx("rooster", Places.point("rooster")) # dawn, near the school yard
-	if audio != null and not night and randf() < delta * 0.004:
-		audio.play_sfx("hen_cluck", Places.point("hen_yard")) # sparse clucks near the shop yard
-	if activity.get("id") != "bees":
-		var bee_index := 0
-		for bee in bees:
-			var angle := time * (1.7 + bee_index % 5 * 0.08) + bee_index * 2.1
-			bee.position = Vector3(BEE_TREE.x + sin(angle) * (1.1 + bee_index % 4 * 0.18), 3.25 + sin(time * 3.0 + bee_index) * 0.45, BEE_TREE.y + cos(angle) * (1.0 + bee_index % 3 * 0.2))
-			bee_index += 1
-		if audio != null and not bees.is_empty():
-			audio.play_loop("bee_hive", "bees_buzz", Vector3(BEE_TREE.x, 3.25, BEE_TREE.y))
-		# W1.13: standing under the bee tree by day notes ong mật (spec
-		# §2.2-6, 8 m, once per session).
-		if not _bee_seen and not bees.is_empty() and not night and player != null:
-			if Vector2(player.position.x - BEE_TREE.x, player.position.z - BEE_TREE.y).length() <= 8.0:
-				_bee_seen = true
-				AlbumActions.note(self, "con_trung", "ong_mat", "cây ong")
-	if rat_hunt != null:
-		rat_hunt.update(delta) # the rats sniff, scurry, flee and hide (RatHunt)
-	index = 0
-	for cloud in clouds:
-		var base: Vector3 = entity_bases[cloud]
-		var drift := fmod(time * (0.8 + index % 4 * 0.13) + index * 31.0, 360.0) - 180.0
-		cloud.position = Vector3(base.x + drift, base.y + sin(time * 0.08 + index) * 2.0, base.z + sin(time * 0.05 + index) * 10.0)
-		index += 1
-	if kite != null and activity.get("id") != "kite":
-		kite.rotation_degrees = Vector3(8.0 + sin(time * 0.7) * 4.0, sin(time * 0.45) * 11.0, sin(time * 0.9) * 7.0)
-	# (the flag is cloth in the wind now: game/life/VillageFlags.gd)
-	index = 0
-	for book in books:
-		if not is_instance_valid(book) or not book.visible:
-			continue
-		var base: Vector3 = entity_bases[book]
-		book.position = Vector3(base.x, 0.6 + sin(time * 2.0 + index) * 0.12, base.z)
-		book.rotation_degrees.y = time * 46.0 + index * 30.0
-		index += 1
+	_life_rig_node()._update_life(delta, time)
 
 
 # --- Ambience ---
