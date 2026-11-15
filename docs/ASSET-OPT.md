@@ -1,6 +1,7 @@
 # ASSET-OPT — Tối ưu asset mobile (W1.3)
 
 **Trạng thái: GIAI ĐOẠN 0 — baseline đo ngày 15/11/2026, chưa tối ưu.**
+**Baseline AAB: get-size total 1.762.580.018 bytes (~1,76 GB) theo Redmi Note 11 — xem mục 1.3.**
 Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 `bundletool get-size total` theo cấu hình Redmi Note 11 (arm64-v8a, xxhdpi, 409 ppi),
 **không** đo APK universal trong `artifacts/release/`.
@@ -36,6 +37,13 @@ Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 
 ### 1.3 Artifact hiện có
 
+- **`artifacts/release/MuaHeNamAy.aab` = 1.795.319.153 bytes — AAB baseline** (build
+  15/11/2026 22:23, debug-sign).
+- **`bundletool get-size total` theo Redmi Note 11 (arm64-v8a, SDK 33, 409 ppi) =
+  1.762.580.018 bytes ≈ 1,76 GB** — bundletool 1.18.3, đo trực tiếp 15/11 tối:
+  `build-apks --bundle MuaHeNamAy.aab` → `get-size total --apks … --device-spec
+  redmi-note11.json` (schema 1.18.x: `supportedAbis`/`screenDensity`). PM đo trên cùng
+  AAB: 1.763.532.451 — chênh 0,06%. **→ phải cắt ~0,76 GB** để đạt ≤1,0 GB.
 - `artifacts/release/MuaHeNamAy.apk` = **1.735 MB** (universal, số brief khớp đo thật)
 - `MuaHeNamAy.pck` = 3.365 MB — khớp tổng pck ước tính: plain 1.453 + astc 933 +
   etc2 224 + scn 431 + .res/bin/json nén.
@@ -61,7 +69,8 @@ Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 
 | Bước | Việc | Kỳ vọng giảm (ước lượng, sẽ đo lại) |
 |---|---|---|
-| 1 | Batch `.import`: chuyển texture 3D trong `assets/` sang `compress/mode=3` (VRAM) trừ UI/font; re-import toàn project | loại gần hết 1.453 MB plain; bù lại bằng ASTC |
+| 0 | Dọn cache mồ côi `.godot/imported/` (ctex mồ côi không được `.import` nào tham chiếu) — **không đổi asset** | giải phóng đĩa; làm rõ khối plain thật sự vào pck (đa số 643 plain ctex là cache mồ côi) |
+| 1 | Batch `.import`: chuyển texture 3D trong `assets/` sang `compress/mode=2` (**VRAM Compressed** — đính chính: 2 mới là VRAM Compressed; 3 = VRAM Uncompressed) trừ UI/font; re-import toàn project | loại phần plain ctex *thật* vào pck (đo lại sau bước 0); bù lại bằng ASTC |
 | 2 | `compress/high_quality=false` cho nhóm 3D (ASTC 6x6) | phần ASTC 933 → ~410 MB |
 | 3 | Hạ độ phân giải theo texel density (4K→2K nhân vật, 2K→1K phụ kiện) — **không hạ dưới ngưỡng texel density đã chốt** | ~50–70% nhóm ASTC còn lại |
 | 4 | `.res` terrain/realism: đóng gói ASTC hoặc hạ mẫu | ~150 MB |
@@ -70,15 +79,15 @@ Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 Sau mỗi bước: ParseCheckAll + test 1.243 + boot smoke; bước chốt: build AAB
 (arm64-v8a, gradle) rồi `bundletool get-size total` theo Redmi Note 11.
 
-## 4. Tồn tại hạ tầng (chặn bước đo chốt)
+## 4. Hạ tầng (cập nhật 15/11 tối — đã đủ để build/đo)
 
-- ❌ `ANDROID_HOME` trỏ `C:\Users\truon\AppData\Local\Android\Sdk` **đã bị xoá**
-  (không còn SDK, build-tools, platform-tools trên box này).
-- ❌ Chưa có `bundletool*.jar`.
-- ❌ Chưa có release keystore trong `export_presets.cfg` (`package/signed=true`
-  nhưng không cấu hình keystore); đo SIZE không cần sign đúng — AAB debug-sign
-  vẫn đo được — nhưng cần địa chỉ rõ cho bản phát hành thật.
-- ✅ Godot export templates 4.7.2 đã có sẵn; JDK 17 có sẵn; D: còn 15,7 GB.
-- ⏭️ Việc tiếp theo: cài lại Android SDK cmdline-tools + build-tools/platform
-  (≈0,7 GB), lấy bundletool, tạo keystore đo lường, build AAB baseline,
-  đo số tải về **thật** trước khi đổi bất kỳ asset nào.
+- ✅ `ANDROID_HOME` = `C:\Users\truon\AppData\Local\Android\Sdk` (SDK 36 + cmdline-tools
+  + build-tools/platform-tools) — DevOps-SRE cài 15/11, bền ở mức user.
+- ✅ bundletool **1.18.3** tại `D:\Android\bundletool.jar` (chạy `version` thật).
+- ✅ JDK 17 (Temurin 17.0.18).
+- ✅ Debug keystore hợp lệ, **ngoài repo** — đủ cho AAB đo size; release keystore còn nợ
+  cho bản phát hành thật.
+- ✅ AAB baseline đã build + đo get-size (mục 1.3); `export_presets.cfg` đã đúng
+  `gradle_build/export_format=1` (int enum AAB) và `export_path` đuôi `.aab`.
+- ⏭️ Việc tiếp theo: chạy bước 0 → 5 theo mục 3, mỗi bước cổng ParseCheckAll +
+  test 1.243 + boot smoke + đo lại `get-size total`.
