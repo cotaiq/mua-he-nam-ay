@@ -1,11 +1,13 @@
 extends SceneTree
-# tools/MeasureHudDiscs.gd — the W1.8c proof for the touch skill ring.
+# tools/MeasureHudDiscs.gd — the W1.8c proof for the touch skill ring, re-aimed
+# at the UI-HUD-CORNER honeycomb lattice (R1, 15/11).
 #
 # Builds the real CombatHUD on a 1280x720 canvas and prints every skill disc:
 # its centre, its face radius, its tap radius, the nearest neighbour gap, and
 # the cluster's bounds, then a PASS/FAIL line per acceptance rule:
 #   - every tap target is >= 88 logical px (44 dp at the 0.5 phone scale),
-#   - no two tap circles overlap (and no two faces overlap either),
+#   - no two tap circles overlap (and no two faces overlap either), with at
+#     least 12 px of air between faces and 2 px between tap circles,
 #   - every disc stays inside the 1280x720 canvas.
 #
 # Usage: godot --headless --path . --script res://tools/MeasureHudDiscs.gd
@@ -33,6 +35,19 @@ func _init() -> void:
 
 
 func _run() -> void:
+	# --res=1920x1080 (optional): resize the window and re-check the same
+	# logical-canvas rules — with stretch canvas_items the layout must not
+	# move when the window is not 1280x720. UI-HUD-CORNER §5.
+	var res := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--res="):
+			res = a.substr(6)
+	if res != "":
+		var parts := res.split("x")
+		if parts.size() == 2:
+			root.size = Vector2i(int(parts[0]), int(parts[1]))
+		var scale := minf(root.size.x / CANVAS.x, root.size.y / CANVAS.y)
+		print("RES window %dx%d, canvas %.0fx%.0f, scale %.2f" % [root.size.x, root.size.y, CANVAS.x, CANVAS.y, scale])
 	var host := Control.new()
 	host.size = CANVAS
 	root.add_child(host)
@@ -84,10 +99,12 @@ func _run() -> void:
 
 	if min_hit < MIN_TARGET - 0.01:
 		failures.append("smallest tap target %.1f px < %.0f px" % [min_hit, MIN_TARGET])
-	if min_gap < 0.0:
-		failures.append("faces overlap (%.1f px between %s)" % [min_gap, pair])
+	if min_gap < 12.0:
+		failures.append("nearest faces %.1f px apart (< 12 px, %s)" % [min_gap, pair])
 	if min_hit_gap < 0.0:
 		failures.append("tap circles overlap (%.1f px)" % min_hit_gap)
+	elif min_hit_gap < 2.0:
+		failures.append("nearest tap circles %.1f px apart (< 2 px)" % min_hit_gap)
 	if lo.x < -0.01 or lo.y < -0.01 or hi.x > CANVAS.x + 0.01 or hi.y > CANVAS.y + 0.01:
 		failures.append("a disc leaves the canvas (%.1f,%.1f)-(%.1f,%.1f)" % [lo.x, lo.y, hi.x, hi.y])
 

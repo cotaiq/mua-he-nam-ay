@@ -25,10 +25,13 @@ const JOY_SIZE := 125.55 # the stick's box: 164 reference px at HudArt.K (W1.8c)
 const TOUCH_EDGE := 96.0 # W1.8c (AC-03B.4): 48 dp at the 0.5 canvas scale
 const PAD := 14 # top clusters' distance from the screen corner
 const GAP := 96 # bottom clusters' distance from the edges: AC-03B.4's 48 dp at the 0.5 canvas scale — the same air the joystick keeps (W1.8d2)
-# W1.8c: the skill ring is 490 px wide now (15 discs at 90 px), so Jump and E
-# move into the arc's mouth next to the orb — inside the GAP from the corner,
-# 104 px apart, 88 px each (44 dp). CombatHUD.EDGE lifts the ring 38 px along
-# the diagonal so the mouth still holds the pair 96 px off both edges.
+# UI-HUD-CORNER §2 (R1, 15/11): the Jump / E pair left the corner mouth and
+# became a column beside the disc cluster's left edge — absolute canvas px.
+# 88 px each (44 dp), ACTION_STEP apart, both ≥ 96 px off the right and bottom
+# edges; the cluster is anchored bottom-right so the offsets are the canvas
+# coordinates negated.
+const PAIR_X := 740.0 # the pair's column: 740..828
+const PAIR_Y := 432.0 # the Jump button's top (E starts at PAIR_Y + ACTION_STEP)
 const ACTION_STEP := 104.0
 const PANEL_H := 48 # location panel height = status panel height
 const STICK := 128
@@ -326,7 +329,7 @@ func _build_centre_feed() -> void:
 	feed.anchor_top = 1.0
 	feed.anchor_bottom = 1.0
 	feed.offset_left = -250
-	feed.offset_right = 140 # W1.8c: the skill ring starts at x 788; the prompt stops before it
+	feed.offset_right = 88 # UI-HUD-CORNER §2: the prompt stops at x 728, 12 px clear of the Jump / E column
 	feed.offset_top = -180
 	feed.offset_bottom = -104
 	root.add_child(feed)
@@ -402,20 +405,21 @@ func _build_stick_and_actions() -> void:
 	action_cluster = Control.new()
 	action_cluster.name = "Actions"
 	action_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# W1.8d2 (AC-03B.4): the pair sits 96 px off the bottom-right corner (48 dp
-	# at the 0.5 canvas scale, clear of the Android gesture bar), in the mouth
-	# of the skill ring — CombatHUD.EDGE lifts the ring so the mouth still fits
-	# the pair without touching a disc or the orb.
+	# W1.8d2 (AC-03B.4) → UI-HUD-CORNER §2 (R1, 15/11): the pair is a column
+	# beside the disc cluster, at absolute canvas px (PAIR_X / PAIR_Y), still
+	# 96 px off the right and bottom edges and clear of every disc. The offsets
+	# are against the true 1280x720 canvas (project.godot's viewport), not
+	# HudArt.H's 719.6 reference height, so the pair lands on the exact px.
 	var d: float = RadialLayout.BUTTON
 	var h: float = ACTION_STEP + d
 	action_cluster.anchor_left = 1.0
 	action_cluster.anchor_right = 1.0
 	action_cluster.anchor_top = 1.0
 	action_cluster.anchor_bottom = 1.0
-	action_cluster.offset_left = -GAP - d
-	action_cluster.offset_right = -GAP
-	action_cluster.offset_top = -GAP - h
-	action_cluster.offset_bottom = -GAP
+	action_cluster.offset_left = PAIR_X - HudArt.W
+	action_cluster.offset_right = PAIR_X + d - HudArt.W
+	action_cluster.offset_top = PAIR_Y - 720.0
+	action_cluster.offset_bottom = PAIR_Y + h - 720.0
 	root.add_child(action_cluster)
 	jump_button = _action_button("move_jump", "jump", "Nhảy", "Space", RadialLayout.BUTTON, 26, Vector2.ZERO)
 	# Run and Dodge keep their ring places but stay off the screen: the stick
