@@ -24,11 +24,12 @@ const PILL_COLOUR := Color(0.02, 0.18, 0.27, 0.55) # the coin + heart pill
 const JOY_SIZE := 125.55 # the stick's box: 164 reference px at HudArt.K (W1.8c)
 const TOUCH_EDGE := 96.0 # W1.8c (AC-03B.4): 48 dp at the 0.5 canvas scale
 const PAD := 14 # top clusters' distance from the screen corner
-const GAP := 24 # bottom clusters' distance from the edges (88 px discs need more air, W1.8)
+const GAP := 96 # bottom clusters' distance from the edges: AC-03B.4's 48 dp at the 0.5 canvas scale — the same air the joystick keeps (W1.8d2)
 # W1.8c: the skill ring is 490 px wide now (15 discs at 90 px), so Jump and E
 # move into the arc's mouth next to the orb — inside the GAP from the corner,
-# 110 px apart, 88 px each (44 dp).
-const ACTION_STEP := 110.0
+# 104 px apart, 88 px each (44 dp). CombatHUD.EDGE lifts the ring 38 px along
+# the diagonal so the mouth still holds the pair 96 px off both edges.
+const ACTION_STEP := 104.0
 const PANEL_H := 48 # location panel height = status panel height
 const STICK := 128
 const SETTINGS := "user://settings.cfg"
@@ -401,8 +402,10 @@ func _build_stick_and_actions() -> void:
 	action_cluster = Control.new()
 	action_cluster.name = "Actions"
 	action_cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# W1.8c: the pair sits inside the GAP from the bottom-right corner, in the
-	# mouth of the skill ring (its discs start 490 px left of the corner).
+	# W1.8d2 (AC-03B.4): the pair sits 96 px off the bottom-right corner (48 dp
+	# at the 0.5 canvas scale, clear of the Android gesture bar), in the mouth
+	# of the skill ring — CombatHUD.EDGE lifts the ring so the mouth still fits
+	# the pair without touching a disc or the orb.
 	var d: float = RadialLayout.BUTTON
 	var h: float = ACTION_STEP + d
 	action_cluster.anchor_left = 1.0

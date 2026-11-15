@@ -16,7 +16,11 @@ const EXTRA_DISCS := {"dinh_than": true, "whirlwind": true}
 # to the EXTRA_DISCS, so until they are learnt the arc shows 7, still centred.
 const ORB_R := 57.4
 const GAP := 12.0
-const EDGE := 12.0
+# W1.8d2 (AC-03B.4): the Jump / E pair sits 96 px off the corner now
+# (GameHUD.GAP), so the whole ring lifts 38 px along the diagonal: the arc's
+# up-right end disc clears the pair, and every disc still keeps EDGE off the
+# right and bottom edges.
+const EDGE := 50.0
 const MID_DEG := 225.0
 # W1.8c: 45 px radius = a 90 px disc, so every face is a 44 dp touch target on
 # a phone (0.5 canvas scale). The two arcs widen to 208 deg (26 deg a step,

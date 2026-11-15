@@ -100,5 +100,85 @@ func _run() -> void:
 	print("DISC MEASURE: %d discs, smallest target %.1f px, nearest faces %.1f px, failures: %d" % [
 		rows.size(), min_hit, min_gap, failures.size()])
 	hud.free()
+
+	# --- AC-03B.4: the real rects of the bottom action cluster and the joystick ---
+	# The pair and the stick must keep 96 logical px (48 dp at the 0.5 canvas
+	# scale) off the screen edges, clear of the Android gesture bar, and the
+	# pair must not sit on a disc or the orb (AC-03B.5's file list built them).
+
+	const EDGE_MIN := 96.0
+	var ghud = preload("res://GameHUD.gd").new()
+	ghud.process_mode = Node.PROCESS_MODE_DISABLED
+	host.add_child(ghud)
+	await process_frame
+	await process_frame
+	# A CanvasLayer's root anchors to the viewport, so pin it to the canvas.
+	ghud.root.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	ghud.root.size = CANVAS
+	await process_frame
+
+	var edge_failures: Array[String] = []
+	var controls := [
+		["joystick", ghud.joystick.get_global_rect()],
+		["jump", ghud.jump_button.get_global_rect()],
+		["interact", ghud.interact_button.get_global_rect()],
+	]
+	print("")
+	print("AC-03B.4   rect                     right   bottom    dp")
+	for entry in controls:
+		var who: String = entry[0]
+		var r: Rect2 = entry[1]
+		var right: float = CANVAS.x - r.end.x
+		var bottom: float = CANVAS.y - r.end.y
+		print("%-10s (%6.1f,%6.1f) %3.0fx%-3.0f  %6.1f  %6.1f  %5.1f" % [
+			who, r.position.x, r.position.y, r.size.x, r.size.y, right, bottom, bottom * 0.5])
+		if right < EDGE_MIN - 0.01:
+			edge_failures.append("%s is %.1f px from the right edge (< %.0f)" % [who, right, EDGE_MIN])
+		if bottom < EDGE_MIN - 0.01:
+			edge_failures.append("%s is %.1f px from the bottom edge (< %.0f)" % [who, bottom, EDGE_MIN])
+		if who == "joystick" and r.position.x < EDGE_MIN - 0.01:
+			edge_failures.append("joystick is %.1f px from the left edge (< %.0f)" % [r.position.x, EDGE_MIN])
+		if r.position.x < -0.01 or r.position.y < -0.01 or r.end.x > CANVAS.x + 0.01 or r.end.y > CANVAS.y + 0.01:
+			edge_failures.append("%s leaves the canvas (%s)" % [who, r])
+		for d in rows:
+			var gap: float = _rect_circle_gap(r, d.c, float(d.face))
+			if gap < 0.0:
+				edge_failures.append("%s overlaps %s by %.1f px" % [who, d.glyph, -gap])
+
+	var jump: Rect2 = controls[1][1]
+	var interact: Rect2 = controls[2][1]
+	var pair_gap: float = interact.position.y - jump.end.y
+	if pair_gap < 0.0:
+		edge_failures.append("jump/interact overlap by %.1f px" % -pair_gap)
+	var nearest := INF
+	var nearest_pair := ""
+	for entry in controls:
+		if entry[0] == "joystick":
+			continue # the stick lives on the other side; shown for the record
+		for d in rows:
+			var gap: float = _rect_circle_gap(entry[1], d.c, float(d.face))
+			if gap < nearest:
+				nearest = gap
+				nearest_pair = "%s/%s" % [entry[0], d.glyph]
+
+	print("action cluster (%.1f,%.1f) %.0fx%.0f; jump/interact gap %.1f px" % [
+		ghud.action_cluster.get_global_rect().position.x,
+		ghud.action_cluster.get_global_rect().position.y,
+		ghud.action_cluster.get_global_rect().size.x,
+		ghud.action_cluster.get_global_rect().size.y, pair_gap])
+	print("nearest button/disc pair %s: %.1f px apart" % [nearest_pair, nearest])
+	for f in edge_failures:
+		print("EDGE FAIL: %s" % f)
+	print("EDGE MEASURE: jump %.1f/%.1f px, interact %.1f/%.1f px, joystick %.1f left, nearest disc %.1f px, failures: %d" % [
+		CANVAS.x - jump.end.x, CANVAS.y - jump.end.y,
+		CANVAS.x - interact.end.x, CANVAS.y - interact.end.y,
+		controls[0][1].position.x, nearest, edge_failures.size()])
+	ghud.free()
 	host.free()
-	quit(1 if failures.size() > 0 else 0)
+	quit(1 if failures.size() + edge_failures.size() > 0 else 0)
+
+
+## Signed gap between a rect and a circle: < 0 means they overlap.
+static func _rect_circle_gap(r: Rect2, c: Vector2, radius: float) -> float:
+	var p := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
+	return p.distance_to(c) - radius
