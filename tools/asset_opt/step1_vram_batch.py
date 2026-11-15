@@ -10,7 +10,9 @@ Sau khi apply: chay Godot --headless --import roi lai gate (ParseCheck/run_tests
 import argparse, csv, pathlib, re, sys
 
 GAME = pathlib.Path(r"D:\game")
-OUT_CSV = pathlib.Path(__file__).parent / "step1_mapping.csv"
+# artifacts/ is gitignored AND outside Godot's import scan: mapping CSVs must not
+# land inside the project (Godot imports .csv as translations).
+OUT_CSV = pathlib.Path(r"D:\game\artifacts\asset_opt") / "step1_mapping.csv"
 
 SKIP_PARTS = (".godot", "android\\build", "addons", "tests", "artifacts", "docs")
 # UI/2D: giu nguyen
@@ -66,6 +68,7 @@ def main():
     print(f"3D texture can chuyen -> mode=2: {len(changed)}")
     print(f"3D texture da o mode=2 (bo qua): {len(already)}")
     print(f"UI/2D giu nguyen: {len(skipped_ui)}")
+    OUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     mode = "APPLY" if args.apply else "DRY-RUN"
     print(f"Che do: {mode}")
 
