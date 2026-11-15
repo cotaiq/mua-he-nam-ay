@@ -103,8 +103,7 @@ Cách dọn cache bước 0: xoá sạch `.godot/imported/` rồi
 |---|---|---|---|
 | 0 | Xoá `.godot/imported` + re-import sạch | Cache **4.275 file / 4,18 GB → 3.849 / 2,96 GB** (mồ côi −506 file, −1,22 GB). Trong pck thật sự: **plain ctex chỉ 67 file / 57 MB** (đa số icon UI), scn 1.100 / 309 MB, ASTC 197 / 979 MB, ETC2 174 / 235 MB. Re-import cũng làm mới **scn cũ 430 MB → 309 MB** (cache cũ chứa bản .scn dựng bằng phiên bản import cũ) — phần giảm này đo gộp ở bước 1 vì bước 0 không build lại AAB | ✅ parse 291/0 · test 1.243/0 · smoke OK |
 | 1 | 9 file texture 3D → `compress/mode=2` (grass_mask hoàn tác: texture dữ liệu đọc pixel ở `RealismGrass.gd`, nén lossy rủi ro đổi hành vi, file ~0 MB không lời) | **AAB 1.795,3 → 1.679,1 MB** (−116,2 MB, gồm scn làm mới ở bước 0); **get-size 1.727.899.956** (baseline 1.762.580.018 → **−34,7 MB**) | ✅ parse 291/0 · test 1.243/0 · smoke OK |
-| 2 | — | — | — |
-| 2 | — | — | — |
+| 2 | 197 file `compress/high_quality` true → false. **ERRATUM (source Godot 4.7 `resource_importer_texture.cpp`): hq=false không ra "ASTC 6x6" như kế hoạch mục 3 — nó đổi định dạng: mobile ASTC 4x4 → ETC2 (RGB 4bpp/RGBA 8bpp), desktop BPTC → S3TC. Block ASTC luôn 4x4** | Mobile variants trong mirror: astc 978,8 + etc2 235,3 → **etc2 722,5 MB**. **AAB 1.679,1 → 1.227,0 MB; get-size 1.253.850.297 (~1,25 GB, −474,0 MB)**. Cấu trúc đo được xác nhận: AAB = base APK + asset-pack mirror pck (15.151 file, 2,05 → 1,60 GB sau bước); dọn tiếp 978,8 MB astc mồ côi sau export | ✅ parse 291/0 · test 1.243/0 · smoke OK |
 | 3 | — | — | — |
 | 4 | — | — | — |
 | 5 | — | — | — |
@@ -112,4 +111,5 @@ Cách dọn cache bước 0: xoá sạch `.godot/imported/` rồi
 **Đính chính quan trọng từ số đo bước 0:** khối "643 plain ctex 1,45 GB" ở mục
 1.2 đa số là **cache mồ côi, không vào pck** — nên kỳ vọng giảm ở bước 1 (mục 3)
 phải điều chỉnh: bước 1 có tác dụng chính về VRAM runtime, place cắt size thật
-là bước 2 (ASTC 8bpp → 6x6 trên 979 MB) + bước 3 + bước 4.
+là bước 2 (high_quality=false: ASTC → ETC2 trên 979 MB, xem erratum ở bảng) +
+bước 3 + bước 4.
