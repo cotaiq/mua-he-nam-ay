@@ -25,6 +25,7 @@ const EnemyMind = preload("res://game/core/EnemyMind.gd")
 const StimulusField = preload("res://game/core/StimulusField.gd")
 const SubdueRules = preload("res://game/core/SubdueRules.gd")
 const EnemyBar = preload("res://game/EnemyBar.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 const GhostVisual = preload("res://game/GhostVisual.gd")
 const EnemyVisuals = preload("res://game/EnemyVisuals.gd")
 
@@ -803,7 +804,11 @@ func _drop_loot() -> void:
 	var loot: Dictionary = cfg.get("loot", {})
 	for id in loot:
 		if game.has_method("give_item"):
-			game.give_item(str(id), int(loot[id]))
+			var n: int = game.give_item(str(id), int(loot[id]))
+			# W1.13: the one album item an enemy can drop (spec §2.2-5). Only
+			# canh_hoa is in the 40; everything else is not noted.
+			if str(id) == "canh_hoa" and n > 0:
+				AlbumActions.note(game, "hoa", "canh_hoa", "rừng sâu")
 
 
 func _death_puff() -> void:

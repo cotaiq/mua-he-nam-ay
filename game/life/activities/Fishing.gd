@@ -17,6 +17,7 @@ extends Node
 
 const FishingRules = preload("res://game/life/activities/FishingRules.gd")
 const Items = preload("res://game/life/shops/Items.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 
 enum State { IDLE, THROW, FLIGHT, WAIT, BITE, FIGHT, RESULT }
 
@@ -582,6 +583,8 @@ func _land_fish() -> void:
 		_release_fish()
 		_retrieve("")
 		return
+	# W1.13: the fish is really in the bag — note it in the album (one door).
+	AlbumActions.note(game, "ca", species, _place_name(spot))
 	game.award_xp(FishingRules.xp_for(species), "Câu được %s %.1f kg!" % [name_vi, weight])
 	_show_fish_in_hand()
 	if fish != null:
@@ -594,6 +597,18 @@ func _land_fish() -> void:
 	_apply_bend()
 	result_kind = "landed"
 	_set_state(State.RESULT)
+
+
+# W1.13: the spot id as the album's "place" (R1-ALBUM-DIARY-SPEC §2.2-1).
+func _place_name(spot_id: String) -> String:
+	match spot_id:
+		"pond":
+			return "ao làng"
+		"canal":
+			return "kênh"
+		"falls":
+			return "chân thác"
+	return ""
 
 
 func _retrieve(message: String) -> void:

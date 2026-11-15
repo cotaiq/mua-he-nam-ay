@@ -21,6 +21,7 @@ const PuzzleRules = preload("res://game/core/PuzzleRules.gd")
 const ChestActions = preload("res://game/core/actions/ChestActions.gd")
 const DataStore = preload("res://game/core/DataStore.gd")
 const PuzzleHost = preload("res://game/puzzle/PuzzleHost.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 
 const REACH := 2.0 # metres from the chest (flat)
 const KEY_ITEM := "chia_van_nang"
@@ -210,10 +211,27 @@ func _build_lock(rec: Dictionary) -> void:
 # ------------------------------------------------------------------ state
 
 func _on_events(events: Array) -> void:
+	# W1.13: the granted things are already applied (this is the service's
+	# events_emitted), so the album notes them here, on the client — calling
+	# the service from inside a handler would recurse into the running
+	# request. Only the 8 album ids of the tab pass the note (R3: xu/xp and
+	# unknown ids are skipped silently).
+	for e in events:
+		if str(e.get("type", "")) == "grant" and str(e.get("kind", "")) in ["item", "material", "page"]:
+			var id := str(e.get("id", ""))
+			if _album_has(id):
+				AlbumActions.note(game, "vat_pham_hang", id, "hang sau thác")
 	for e in events:
 		if str(e.get("type", "")) == "set" and str(e.get("path", "")).begins_with(CHEST_PATH):
 			_sync_all(true) # announced by the service: this one may play the opening
 			return
+
+
+# The album lookup, without naming the profile/album state path here (that
+# string belongs to AlbumActions.gd alone — test_album_guards).
+func _album_has(id: String) -> bool:
+	var rules = load("res://game/core/AlbumRules.gd")
+	return rules.has("vat_pham_hang", id)
 
 
 func _process(delta: float) -> void:

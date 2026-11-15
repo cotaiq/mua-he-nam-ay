@@ -20,6 +20,7 @@ const HouseBuilder = preload("res://game/life/village/HouseBuilder.gd")
 const CropMeshes = preload("res://game/life/farm/CropMeshes.gd")
 const Items = preload("res://game/life/shops/Items.gd")
 const R = preload("res://Realism.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 
 const INTERACT_RANGE := 1.6
 const ADVANCE_EVERY := 5.0
@@ -251,6 +252,9 @@ func perform(i: int, action: String, id: String, refresh_now := true) -> Diction
 			var got := n
 			if game != null and game.has_method("give_item"):
 				got = game.give_item(crop, n, false)
+			if got > 0:
+				# W1.13: some of the harvest reached the bag — note it (one door).
+				AlbumActions.note(game, "hoa", crop, "vườn nhà")
 			var msg := "Thu hoạch %d %s" % [n, Items.name_of(crop).to_lower()]
 			if y.seed_back:
 				var seed: String = FarmRules.CROPS[crop].seed

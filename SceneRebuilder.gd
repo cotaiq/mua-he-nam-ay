@@ -30,6 +30,7 @@ const WORLD_CENTRE := Vector2(-8.0, -25.0)
 const WORLD_RADIUS := 390.0
 const FLY_CEILING := 70.0
 const Places = preload("res://game/Places.gd") # named trigger spots (assets/places.json)
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd") # W1.13: the album's one door
 var BEE_TREE := Places.xz("bee_tree")
 
 
@@ -224,6 +225,7 @@ var buffalo: Node3D
 var flag: Node3D
 var kite: Node3D
 var bees: Array = []
+var _bee_seen := false # W1.13: the ong mật album note fires once per session
 var rats: Array = []
 var birds: Array = []
 var bird_wings := {}
@@ -1896,6 +1898,9 @@ func _pick_fruit(f: Dictionary) -> void:
 	var added: int = give_item("xoai", 1, false)
 	if added == 0:
 		_toast("Túi đầy — xoài rơi mất!")
+	else:
+		# W1.13: the mango really reached the bag — note it (one door).
+		AlbumActions.note(self, "hoa", "xoai", "cây xoài")
 
 
 # --- Activities, ported from src/activities.js ---
@@ -3386,6 +3391,12 @@ func _update_life(delta: float, time: float) -> void:
 			bee_index += 1
 		if audio != null and not bees.is_empty():
 			audio.play_loop("bee_hive", "bees_buzz", Vector3(BEE_TREE.x, 3.25, BEE_TREE.y))
+		# W1.13: standing under the bee tree by day notes ong mật (spec
+		# §2.2-6, 8 m, once per session).
+		if not _bee_seen and not bees.is_empty() and not night and player != null:
+			if Vector2(player.position.x - BEE_TREE.x, player.position.z - BEE_TREE.y).length() <= 8.0:
+				_bee_seen = true
+				AlbumActions.note(self, "con_trung", "ong_mat", "cây ong")
 	if rat_hunt != null:
 		rat_hunt.update(delta) # the rats sniff, scurry, flee and hide (RatHunt)
 	index = 0
@@ -3552,7 +3563,7 @@ func _build_ambience() -> void:
 			wing.scale = Vector3(0.3, 0.035, 0.22)
 			b.add_child(wing)
 			pair.append(wing)
-		butterflies.append({"node": b, "left": pair[0], "right": pair[1], "anchor": spot, "phase": randf(), "speed": 0.5 + randf() * 0.4, "r": 1.6 + randf() * 1.8})
+		butterflies.append({"node": b, "left": pair[0], "right": pair[1], "anchor": spot, "phase": randf(), "speed": 0.5 + randf() * 0.4, "r": 1.6 + randf() * 1.8, "color": spot_i % 4, "seen": false})
 		spot_i += 1
 
 	firefly_group = Node3D.new()
@@ -3575,7 +3586,7 @@ func _build_ambience() -> void:
 		f.mesh = glow_mesh
 		f.material_override = glow_mat
 		firefly_group.add_child(f)
-		fireflies.append({"node": f, "anchor": anchor, "phase": randf(), "speed": 0.3 + randf() * 0.5, "r": 1.1 + randf() * 2.2})
+		fireflies.append({"node": f, "anchor": anchor, "phase": randf(), "speed": 0.3 + randf() * 0.5, "r": 1.1 + randf() * 2.2, "seen": false})
 
 	var dust_mesh := SphereMesh.new()
 	dust_mesh.radius = 0.035
@@ -3664,6 +3675,13 @@ func _update_ambience(delta: float, time: float) -> void:
 		var flap := sin(time * 16.0 + b.phase * 7.0) * 0.95
 		b.left.rotation_degrees.z = -flap * 55.0
 		b.right.rotation_degrees.z = flap * 55.0
+		# W1.13: seen once the child comes near (spec §2.2-6, 6 m, once per
+		# butterfly per session). Night notes buom_dem whatever the colour.
+		if not b.seen and player != null:
+			if Vector2(node.position.x - player.position.x, node.position.z - player.position.z).length() <= 6.0:
+				b.seen = true
+				var id: String = "buom_dem" if night else ["buom_vang", "buom_hong", "buom_trang", "buom_xanh"][int(b.get("color", 0)) % 4]
+				AlbumActions.note(self, "con_trung", id, "trên đường đi")
 
 	var drift_ghost := func(gh: Dictionary) -> void:
 		var t: float = time * 0.5 + gh.phase
@@ -3687,6 +3705,12 @@ func _update_ambience(delta: float, time: float) -> void:
 			node.position = Vector3(f.anchor[0] + sin(a) * f.r, 0.5 + sin(time * 1.3 + f.phase * 11.0) * 0.5 + sin(a * 0.5) * 0.25, f.anchor[1] + cos(a * 0.9) * f.r)
 			var s := 0.6 + absf(sin(time * 2.4 + f.phase * 20.0)) * 0.9
 			node.scale = Vector3(s, s, s)
+			# W1.13: seen once the child stands near the water (spec §2.2-6,
+			# 8 m, once per firefly per session).
+			if not f.seen and player != null:
+				if Vector2(node.position.x - player.position.x, node.position.z - player.position.z).length() <= 8.0:
+					f.seen = true
+					AlbumActions.note(self, "con_trung", "dom_dom", "bờ nước")
 
 	var player_pos := player.position
 	var mote_i := 0

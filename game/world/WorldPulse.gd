@@ -89,3 +89,6 @@ func _on_new_day(_season := {}) -> void:
 		return
 	await svc.request("world_new_day")
 	await svc.request("quest_repair")
+	# W1.13: the milestone stamps re-derive once per day (spec §4.3); the
+	# album opening (AlbumPanel, W1.12) calls the same action.
+	await svc.request("album_tem_sync")

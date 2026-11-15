@@ -9,8 +9,8 @@ const DataStore = preload("res://game/core/DataStore.gd")
 
 # The five tabs (AC-06.2). The order is the tab order, not the items'.
 const TABS := ["ca", "hoa", "con_trung", "vat_pham_hang", "tem"]
-# album_see only ever notes these four groups; "tem" is derived state
-# (album_tem_sync), never written by a hook (D-ALB-3).
+# The see action only ever notes these four groups; "tem" is derived state
+# (the stamp sync), never written by a hook (D-ALB-3).
 const HOOK_TABS := ["ca", "hoa", "con_trung", "vat_pham_hang"]
 # The 17 unlock events album.json may name (R1-ALBUM-DIARY-SPEC §1.2).
 const EVENTS := [
@@ -52,7 +52,7 @@ static func name_of(id: String) -> String:
 
 
 # True when `id` is an album item of group `kind`. The one membership check
-# every album_see call goes through (AC-07.5: no id a client made up).
+# every sighting goes through (AC-07.5: no id a client made up).
 static func has(kind: String, id: String) -> bool:
 	var d := item(id)
 	return not d.is_empty() and str(d.get("tab", "")) == kind
@@ -75,7 +75,7 @@ static func ids(kind: String) -> Array[String]:
 # How many of the tab's items the player met: the state's own album value
 # (whatever lives under profile/album — passed in, this file never names the
 # path) is read defensively, so a damaged save counts nothing, never crashes
-# (AC-06.5). A "seen" record is the Dictionary album_see put there.
+# (AC-06.5). A "seen" record is the Dictionary the see action put there.
 static func seen_count(album_value, kind: String) -> int:
 	if not (album_value is Dictionary):
 		return 0
@@ -90,7 +90,7 @@ static func seen_count(album_value, kind: String) -> int:
 
 
 # {seen, total} over all five tabs (the "đã gặp / tổng" of AC-06.2, and the
-# completion album_see reports). `album_value` is the state's profile/album.
+# completion the see action reports). `album_value` is the state's profile/album.
 static func completion(album_value) -> Dictionary:
 	var seen := 0
 	var total := 0

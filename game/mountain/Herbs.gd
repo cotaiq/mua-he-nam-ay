@@ -10,6 +10,7 @@ extends Node
 
 const Items = preload("res://game/life/shops/Items.gd")
 const HeldToolMeshes = preload("res://game/life/HeldToolMeshes.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 
 const LINH_CHI_COUNT := 12
 const LAN_RUNG_COUNT := 8
@@ -774,6 +775,8 @@ func interact(ppos: Vector3) -> bool:
 		var added: int = game.give_item(id, 1, false)
 		if added > 0:
 			game._toast("Hái được %s!" % item_name)
+			# W1.13: really picked — note it in the album (one door).
+			AlbumActions.note(game, "hoa", id, "vách núi")
 		else:
 			game._toast("Túi đầy — %s rơi mất!" % item_name)
 	return true

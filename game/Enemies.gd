@@ -14,6 +14,7 @@ const WolfAlphaScript = preload("res://game/mountain/WolfAlpha.gd")
 const ThiefScript = preload("res://game/Thief.gd")
 const ToiletScript = preload("res://game/meme/Toilet.gd")
 const EcologyRules = preload("res://game/core/EcologyRules.gd")
+const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
 const ZONES_PATH := "res://assets/world/enemy_zones.json"
 const ZONE_WAKE := 260.0 # m: an anchored zone picks its spots once the player is this close
 const SPAWN_NEAR := 70.0 # enemies appear while the player is within this...
@@ -131,6 +132,8 @@ func spawn_swarm(pos: Vector3) -> void:
 	swarm_cool = 30.0
 	spawn("swarm", pos + Vector3(0.0, 1.5, 0.0))
 	game._toast("Tổ ong vỡ! Chạy mau hoặc dùng chưởng!", true)
+	# W1.13: the broken hive is an album sight (spec §2.2-7).
+	AlbumActions.note(game, "con_trung", "ong_vo_to", "cây ong")
 
 
 func active_boss() -> Node:

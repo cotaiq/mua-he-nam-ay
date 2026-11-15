@@ -24,6 +24,19 @@ static func register(service) -> void:
 	service.register("album_tem_sync", _tem_sync)
 
 
+# The one door every hook calls (W1.13, spec §2.3): note a first encounter.
+# Never throws — the album is a side feature and must not break fishing or
+# chest opening. LocalService.request is synchronous today (R1); when a
+# NetService lands, only this function has to change, not its 10 callers.
+static func note(game, kind: String, id: String, place: String) -> void:
+	if game == null:
+		return
+	var svc = game.get("service")
+	if svc == null:
+		return
+	svc.request("album_see", {"kind": kind, "id": id, "place": place})
+
+
 static func _see(svc, p: Dictionary) -> Dictionary:
 	var kind := str(p.get("kind", ""))
 	if not (kind in AlbumRules.HOOK_TABS):
