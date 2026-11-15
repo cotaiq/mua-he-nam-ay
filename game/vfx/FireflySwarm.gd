@@ -32,6 +32,12 @@ const BACK := 2
 const CENTER_LIFT := 1.25 # the swarm's centre sits at the child's chest
 const FOLLOW := 3.0 # how briskly the centre catches up with the player (1/s)
 const SPRING := 7.0 # how briskly a firefly catches up with its orbit spot (1/s)
+const BACK_SPRING := 12.0 # how briskly a darting firefly rejoins its orbit spot (1/s).
+# The spot itself moves (up to ~2.8 m/s on the widest orbit), and a first-order
+# chase at rate k trails v/k behind it, so this has to stay high enough that the
+# gap closes under the 0.45 m rejoin threshold in step(): at 5.0 the steady lag
+# was ~0.6 m and a firefly stayed stuck in BACK forever (busy_count never 0);
+# at 12.0 the worst lag is ~0.31 m, always inside.
 const DISPERSE_TIME := 1.3
 const AIM_LIFT := Vector3(0.0, 0.9, 0.0) # a target's position is at its feet
 const GLOW_SHADER := preload("res://shaders/firefly_glow.gdshader")
@@ -445,9 +451,9 @@ func step(delta: float, anchor: Vector3) -> void:
 			_pos[i] += (des - _pos[i]) * sp
 		elif st == OUT:
 			_step_out(i, delta)
-		else:
+		else: # BACK: rejoin the orbit spot (which keeps moving — see BACK_SPRING)
 			var des_b := _orbit_spot(i)
-			_pos[i] += (des_b - _pos[i]) * (1.0 - exp(-5.0 * delta))
+			_pos[i] += (des_b - _pos[i]) * (1.0 - exp(-BACK_SPRING * delta))
 			_trail_tick(i, delta, 0.04, 0.12, 0.5)
 			if _pos[i].distance_to(des_b) < 0.45:
 				_state[i] = ORBIT
