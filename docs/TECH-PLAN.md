@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
-| **Tài liệu** | TECH-PLAN v1.6 (kiến trúc tổng, phủ R1–R3) |
+| **Tài liệu** | TECH-PLAN v1.7 (kiến trúc tổng, phủ R1–R3) |
 | **Ngày** | 2026-11-15 |
 | **Tác giả** | @Architect (Principal Solution Architect) |
-| **Trạng thái** | **Spec đã khép — PRD v2.10.** R1 **đủ 17/17 bước có code**, đã push `main` (code HEAD đo: `7c8f239` + `f11479d` bump README): hạ tầng bước 1–10, 16, 17 + W1.11–15 (Album, Nhật ký, Save v5) — `c832462`…`baff801`, cuối ngày thêm `bf7f431` (`_ui_menu_active`) + `7c8f239` (nút "Mở Album" trong Sổ tay); CI `baff801` xanh (run `43688092533`, CI: 1048 run + 141 skipped = 1.189, 0 failed); test local tại `7c8f239`: `1.191 run, 0 failed` (`min_tests.txt` = 1.191); 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng; tài liệu này chỉ chốt kiến trúc, không chứa code |
-| **Nguồn** | `docs/PRD.md` v2.10, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14, cập nhật trạng thái 15/11 tại `7c8f239` |
+| **Trạng thái** | **Spec đã khép — PRD v2.11.** R1 **đủ 17/17 bước có code**, đã push `main` (code HEAD đo: `b6ee501` = `origin/main`): hạ tầng bước 1–10, 16, 17 + W1.11–15 (Album, Nhật ký, Save v5) — `c832462`…`baff801`, cuối ngày `bf7f431` (`_ui_menu_active`) + `7c8f239` (nút "Mở Album" trong Sổ tay), sau đó `98eaf9f` (fix diary F1) + `550aa2f` (**port 20 test adversarial từ QA**: save v5 5 + album 9 + diary 6 → `min_tests.txt`/README **1.211**), rồi `b6ee501` (+2 test khóa grep guard → **1.213**); CI tại `b6ee501` **xanh 5/5** (run `43692322110`, CI: 1072 run + 141 skipped = 1.213, 0 failed; trước đó `1e481cc` xanh 5/5 — run `43691221019`, và `550aa2f` đỏ do flake `test_story_soi` — run `43691118529`); 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng; tài liệu này chỉ chốt kiến trúc, không chứa code |
+| **Nguồn** | `docs/PRD.md` v2.11, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14, cập nhật trạng thái 15/11 tại `1e481cc` |
 | **Phạm vi** | A (đóng gói/ổn định), B (album/nhật ký), C (căn cứ), D (hang 2–3 + 9 mini-game), E (phương tiện), F (lễ hội/tổng kết) |
 
 > **Quan hệ với `TECH-DESIGN.md`:** TECH-DESIGN.md (848 dòng) là bản chi tiết của **A + B** — CI, tách `SceneRebuilder`, `album.json`, save v5, asset pack. Tài liệu này là bản **tổng A→F**: nó **kế thừa** TECH-DESIGN cho A/B và **bổ sung** C/D/E/F, đồng thời **sửa 3 điểm** ở TECH-DESIGN/PRD mà lần đo hôm nay cho thấy chưa đúng (§2). Khi hai tài liệu mâu thuẫn: **TECH-PLAN thắng** cho phần kiến trúc, PRD thắng cho phần phạm vi/AC.
@@ -29,14 +29,14 @@
 
 ---
 
-## 1. Baseline kỹ thuật — đo lại 2026-11-14; cập nhật commit/test 15/11 tại `7c8f239`
+## 1. Baseline kỹ thuật — đo lại 2026-11-14; cập nhật commit/test 15/11 tại `1e481cc`
 
 ### 1.1 Repo & môi trường
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Commit hiện tại | `f11479d` (HEAD `main` sau khi push, đồng bộ `origin/main`); đo tại `7c8f239` + `f11479d` — **49 commit** (46 kể từ baseline `81f76b6`) | baseline `81f76b6` là 3 commit |
-| File tracked | **1.451 file / 37,0 MB** (đo lại 15/11 tại `baff801`) | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
+| Commit hiện tại | `1e481cc` (HEAD `main` sau khi push, đồng bộ `origin/main`) — **53 commit** (50 kể từ baseline `81f76b6`) | baseline `81f76b6` là 3 commit |
+| File tracked | **1.454 file / 37,1 MB** (đo lại 15/11 tại `1e481cc`) | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
 | `.git` | **35,0 MB** (đo 15/11 tại `baff801`) | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 34,4 MB); W1.6 xong |
 | Remote source | `github.com/1bilstar/mua-he-nam-ay` | giữ nguyên |
 | GitLab | `git.thuongh.xyz`, API **19.5.3**, `enterprise:false` (CE self-hosted) | đã đăng nhập sẵn bằng `glab` (user `thuong.truong`); **không cần xin token mới** |
@@ -50,7 +50,7 @@
 |---|---|---|
 | File `.gd` (không tính `.superpowers/`) | **532** | `Get-ChildItem -Recurse -Filter *.gd` |
 | Tổng dòng GDScript | **153.484 dòng vật lý / 136.204 LOC** | `(Get-Content).Count` = vật lý; đếm dòng không rỗng = LOC |
-| Hàm `func test_` | **1.191** (đo lại 15/11 tại `7c8f239`) | grep trong `tests/` |
+| Hàm `func test_` | **1.213** (đo lại 15/11 tại `b6ee501`) | grep trong `tests/` |
 | File lớn nhất | `SceneRebuilder.gd` **5.605 dòng (4.967 LOC) / 216 KB** | |
 | File > 1.500 LOC khác | `game/world/Transit.gd` **1.643 dòng (1.507 LOC)** | **AC-04.1 hiện đã fail sẵn** — xem §2.4 |
 | Cận ngưỡng (LOC) | `Enemy.gd` 1.496, `Railway.gd` 1.465, `vehicles/Bicycle.gd` 1.459, `WorldTown.gd` 1.437 | sau `baff801` (W1.13): `Enemy.gd` **1.499 dòng vật lý**, dưới ngưỡng P7 1.500 |
@@ -574,14 +574,14 @@ Nguồn: `docs/R1-ALBUM-DIARY-SPEC.md` §0.1. Mỗi điểm ghi kèm phương á
 
 ### 8.1 R1 — Nền & Sổ tay (6 tuần)
 
-**Trạng thái bước (15/11/2026, tại `main` @ `7c8f239`):** **17/17 bước ✅ xong, đã push** (CI GitHub 16 run tới `baff801`: 10 xanh, 6 đỏ — 1 đỏ chủ đích `27ea332` + 5 đỏ 15/11 đã đóng ở `baff801`: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd` > 1.500 dòng; test local tại `7c8f239`: `1.191 run, 0 failed`, `min_tests.txt` = 1.191). Chi tiết bước 11–15 (làm xong 15/11):
+**Trạng thái bước (15/11/2026, tại `main` @ `b6ee501`):** **17/17 bước ✅ xong, đã push** (CI GitHub 22 run: 14 xanh, 8 đỏ — 1 đỏ chủ đích `27ea332` + 5 đỏ 15/11 đã đóng ở `baff801`: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd` > 1.500 dòng; 1 đỏ cổng docs tại `7c8f239` đóng ở `f11479d`; 1 đỏ flake `test_story_soi` tại `550aa2f` — run `43691118529`; mới nhất `b6ee501` xanh 5/5 — run `43692322110`; `min_tests.txt` = **1.213**, CI xác chứng 1072 run + 141 skipped = 1.213, 0 failed). Chi tiết bước 11–15 (làm xong 15/11):
 - **11** `c832462` — `album.json` **40 mục** (5 tab × 8), `AlbumRules` **17 event**, `STAMPS` 8, handler `album_see`/`album_tem_sync`.
 - **12** `433cc0e` — `AlbumPanel` **6 tab** (5 nhóm + Nhật ký) + nút Book HUD (`GameHUD.gd:154`), 13 test panel.
 - **13** `a542aa4` — hook **10 điểm chèn + 1 dẫn xuất** qua một cửa `AlbumActions.note()`; tem dẫn xuất mỗi `new_day` (`WorldPulse` gọi `album_tem_sync`); guard AC-07.3 (`test_album_guards.gd`, 3 grep).
 - **14** `effba17` — `diary.json` **9 mẫu** sự kiện, `diary_note`/`diary_write`, rollover 6:00 mỗi `new_day`, giữ **đúng 30** dòng (`keep: 30`).
 - **15** `6d279ee` — `SaveGame` **VERSION 5** (album + diary) + ma trận migration test (`test_save_v5.gd`).
 - `baff801` — `Enemy.gd` 1.499 dòng, về dưới ngưỡng P7 (1.500), CI xanh trở lại.
-- Cuối ngày: `bf7f431` (`_ui_menu_active()` coi Album đang mở là UI menu + test khóa) và `7c8f239` (nút **"Mở Album"** trong Sổ tay tab Bộ sưu tập — đóng Sổ tay rồi mở Album; Album có 2 cửa vào). +2 test → `min_tests` 1.191.
+- Cuối ngày: `bf7f431` (`_ui_menu_active()` coi Album đang mở là UI menu + test khóa) và `7c8f239` (nút **"Mở Album"** trong Sổ tay tab Bộ sưu tập — đóng Sổ tay rồi mở Album; Album có 2 cửa vào). +2 test; sau đó `550aa2f` port 20 test adversarial từ QA (save v5 5 + album 9 + diary 6) → `min_tests` **1.211**, rồi `b6ee501` +2 test khóa grep guard (F3 verdict c) → `min_tests` **1.213** (đo tại `b6ee501`).
 
 3 tool đo mới là **cổng đứng**: `tools/MeasureHudDiscs.gd` (HUD 15 đĩa), `tools/CheckNpcBikes.gd` (xe NPC trên đường), `tools/CheckFloraOnRoads.gd` (cây trên đường) — chi tiết ở PRD §12.4.
 
@@ -768,12 +768,12 @@ Hiện 1.189 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 
 | Bên | Việc tiếp theo | Đầu vào từ tài liệu này |
 |---|---|---|
-| **@SWE-Builder** | R1 **đủ 17/17 bước có code** và đã push (`c832462`…`baff801` + `bf7f431`/`7c8f239` cuối ngày) — W1.11–15 (Album data+rules, Album UI, hook, Nhật ký, Save v5) xong 15/11; test local `1.191 run, 0 failed`. Còn lại: nghiệm thu `[G]` (golden path, ảnh chạm Android thật) theo PRD §12.3 | §8.1, ADR-01/02/03, `R1-ALBUM-DIARY-SPEC.md` |
+| **@SWE-Builder** | R1 **đủ 17/17 bước có code** và đã push (`c832462`…`baff801` + `bf7f431`/`7c8f239` cuối ngày, rồi `98eaf9f` fix diary F1 + `550aa2f` port 20 test adversarial từ QA + `b6ee501` 2 test khóa grep guard) — W1.11–15 (Album data+rules, Album UI, hook, Nhật ký, Save v5) xong 15/11; test **1.213** (CI `b6ee501`: 1072 run + 141 skipped, 0 failed). Còn lại: nghiệm thu `[G]` (golden path, ảnh chạm Android thật) theo PRD §12.3 | §8.1, ADR-01/02/03, `R1-ALBUM-DIARY-SPEC.md` |
 | **@UI-Designer** | `UI-UX.md`: Album **6 tab** đã dựng trong code (W1.12 `433cc0e`, `game/ui/AlbumPanel.gd` + nút Book HUD + nút "Mở Album" trong Sổ tay tại `7c8f239`); BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết còn lại. **W1.8 đã xong** tại `416e1bd` (hoàn tác A: 15 đĩa, xem §8.1) | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
 | **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7), **đã đóng P7/AC-04.1** (mốc ≤ 3.000 dòng vật lý cuối R1 / ≤ 1.500 LOC cuối R2) và **đã đồng bộ US-03 AC với CI thật** (PRD v2.4). Còn 1 mục nhỏ đã quyết giữ nguyên: số AC nhảy 16.3 → 16.5, không đánh lại | ADR-04, §3 P7 |
 | **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Push GitHub + chạy Actions thật **đã xong**: 8 run tại `416e1bd` (7 xanh + 1 đỏ chủ đích) — điều kiện "2 lần chạy thật" của AC-03.5 đã đủ | — |
 
-**Trạng thái (15/11/2026):** spec đã khép — PRD **v2.10**, `UI-UX.md` đã đồng bộ **6 tab**; R1 **đủ 17/17 bước có code**, push `main` @ `7c8f239` — hạ tầng bước 1–10, 16, 17 + W1.11–15 (`c832462`/`433cc0e`/`a542aa4`/`effba17`/`6d279ee`/`baff801`) + cuối ngày `bf7f431`/`7c8f239` (UI menu + nút "Mở Album"); CI GitHub 16 run tới `baff801` (10 xanh, 6 đỏ — 1 chủ đích + 5 đỏ 15/11 đã đóng ở `baff801`; run `43688092533` xanh); test local tại `7c8f239`: `1.191 run, 0 failed` (`min_tests.txt` = 1.191). 3 lỗi người chơi 15/11 đã sửa (`532dfc5` HUD hoàn tác A, `df05802` xe NPC, `416e1bd` cây trên đường) kèm 3 tool đo đứng — xem PRD §12.4. Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4. **Chưa export.**
+**Trạng thái (15/11/2026):** spec đã khép — PRD **v2.11**, `UI-UX.md` đã đồng bộ **6 tab**; R1 **đủ 17/17 bước có code**, push `main` @ `b6ee501` — hạ tầng bước 1–10, 16, 17 + W1.11–15 (`c832462`/`433cc0e`/`a542aa4`/`effba17`/`6d279ee`/`baff801`) + cuối ngày `bf7f431`/`7c8f239` (UI menu + nút "Mở Album") + `98eaf9f` (fix diary F1) + `550aa2f` (port 20 test adversarial từ QA) + `b6ee501` (2 test khóa grep guard); test **1.213** (`min_tests.txt` = 1.213 = mốc W1.11–15 + 20 test adversarial `550aa2f` + 2 test khóa grep guard `b6ee501`; CI `b6ee501` xanh 5/5 — run `43692322110`: 1072 run + 141 skipped, 0 failed; 22 run: 14 xanh, 8 đỏ — mọi đỏ đã đóng trừ flake `test_story_soi` tái hiện một lần ở `550aa2f`, run `43691118529`). 3 lỗi người chơi 15/11 đã sửa (`532dfc5` HUD hoàn tác A, `df05802` xe NPC, `416e1bd` cây trên đường) kèm 3 tool đo đứng — xem PRD §12.4. Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4. **Chưa export.**
 
 **Nhật ký sửa đổi**
 
@@ -788,4 +788,5 @@ Hiện 1.189 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.3 | 2026-11-14 | Header + §1.1 + §13: trạng thái thật sau merge — PRD v2.4, `main` @ `f6cd9f6` (merge `1d842ab`), **19 commit**, **1.429 file / 36,8 MB**, `.git` 34,4 MB sau gc; đóng 2 mục bàn giao (P7/AC-04.1, duyệt Q1–Q3) | M6 của review R1: tài liệu còn ghi "chưa commit, HEAD 81f76b6, chờ duyệt" trong khi R1 bước 1–3 đã lên `main` |
 | v1.4 | 2026-11-14 | §6 thêm `profile/diary_day` + đổi "Ghi bởi" của `profile/album` (album_see 4 nhóm · album_tem_sync cho tem) và của `profile/diary` (diary_write rollover); `WRITABLE` thêm `profile/diary_day`. §7 thêm `album_tem_sync`, `diary_note`, đổi chữ ký `diary_write` thành `{}` (rollover), `album_see` từ chối `kind=tem`. Mới §7.1 chốt 3 điểm treo (D-ALB-1/2/3) kèm phương án đã loại. §8.1 cập nhật bước 11/13/14 + bảng **hoãn khỏi R1**. Header/§13 → PRD v2.6 | Đặc tả `R1-ALBUM-DIARY-SPEC.md` (644 dòng): AC-08.1 cần bộ đệm ngày (mảng 30 dòng không giữ được "hôm nay"); tem cột mốc cần action dẫn xuất; `diary_write {key,args}` cũ trái "1 dòng/ngày" |
 | v1.5 | 2026-11-15 | Header + §1.1 + §8.1 + §13: trạng thái thật tại `main` @ `416e1bd` — hạ tầng R1 bước 1–10, 16, 17 xong & push (CI 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); bước 11–15 đang làm, chưa có code; 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng | Đồng bộ docs theo HEAD sau 3 fix người chơi 15/11 (xem PRD §12.4); câu "R1 bước 1–3 đã gộp `1d842ab`" đã cũ |
-| v1.6 | 2026-11-15 | Header + §1.1 + §8.1 + §13: trạng thái thật tại `main` @ `7c8f239` — R1 **đủ 17/17 bước có code**; W1.11–15 xong 15/11 (`c832462` album 40 mục + rules 17 event, `433cc0e` panel 6 tab + nút Book, `a542aa4` hook một cửa + guard, `effba17` nhật ký 9 mẫu + rollover, `6d279ee` save v5, `baff801` P7; cuối ngày `bf7f431`/`7c8f239` +2 test UI album); test `1.114` → `1.191` (local `7c8f239`: 1191 run, 0 failed; CI `baff801`: 1048 + 141 skipped = 1.189, run `43688092533` xanh; 16 run: 10 xanh, 6 đỏ đã đóng) | W1.11–15 đã push `main` nhưng docs v1.5 vẫn ghi "đang làm, chưa có code" — lệch sự thật (nhiệm vụ docs-only 15/11 của @ProductSpec) |
+| v1.6 | 2026-11-15 | Header + §1.1 + §8.1 + §13: trạng thái thật tại `main` @ `7c8f239` — R1 **đủ 17/17 bước có code**; W1.11–15 xong 15/11 (`c832462` album 40 mục + rules 17 event, `433cc0e` panel 6 tab + nút Book, `a542aa4` hook một cửa + guard, `effba17` nhật ký 9 mẫu + rollover, `6d279ee` save v5, `baff801` P7; cuối ngày `bf7f431`/`7c8f239` +2 test UI album); test `1.114` → **mốc cuối chuỗi W1.11–15** theo `min_tests.txt` (local `7c8f239`: 0 failed; CI `baff801`: 1048 + 141 skipped = 1.189, run `43688092533` xanh; 16 run: 10 xanh, 6 đỏ đã đóng) | W1.11–15 đã push `main` nhưng docs v1.5 vẫn ghi "đang làm, chưa có code" — lệch sự thật (nhiệm vụ docs-only 15/11 của @ProductSpec) |
+| v1.7 | 2026-11-15 | Header + §1.1 + §8.1 + §13: số test **1.213** (= mốc W1.11–15 + 20 test adversarial port từ QA ở `550aa2f`: `test_adv_save_v5.gd` 5 + `test_adv_album.gd` 9 + `test_adv_diary.gd` 6 + 2 test khóa grep guard ở `b6ee501`), HEAD đo `b6ee501`, file tracked 1.454, 54 commit; CI 22 run (14 xanh, 8 đỏ): `550aa2f` **đỏ** flake `test_story_soi` (run `43691118529`), `1e481cc` **xanh 5/5** (run `43691221019`: 1070 run + 141 skipped = 1.211, 0 failed), `b6ee501` **xanh 5/5** (run `43692322110`: 1072 run + 141 skipped = 1.213, 0 failed) | SWE-Builder port test adversarial + push tiếp `main` (`98eaf9f`/`550aa2f`/`1e481cc`/`b6ee501`) mà docs v1.6 vẫn ghi số test cũ — lệch sự thật (nhiệm vụ docs-only 15/11 của @ProductSpec) |
