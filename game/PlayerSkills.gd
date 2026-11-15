@@ -187,6 +187,10 @@ func process_input(delta: float) -> void:
 			fan_swing()
 	# The stick swing only makes sense bare-handed or with the stick equipped
 	# (Task 1 of 3b) — a rod/bow/hoe/watering can in hand can't also swing.
+	# The input map keeps act_attack on Q alone (mouse events removed —
+	# clicking the world must not swing); the right-mouse clause is a second
+	# line of defense so a re-added mouse binding still can't swing while the
+	# right mouse is dragging the camera or drawing the bow.
 	var atk_just := Input.is_action_just_pressed("act_attack") and (not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 	var atk_held := Input.is_action_pressed("act_attack") and (not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 	var can_swing: bool = Weapons.is_melee(game.equipped)
@@ -220,8 +224,9 @@ func process_input(delta: float) -> void:
 				_launch()
 			else:
 				_combo()
-	# With the bow in hand the right mouse draws (bow_draw, 3b Task 5), so
-	# parry only answers its R key then.
+	# Parry answers its R key only (mouse events removed from act_parry —
+	# the right mouse must stay free for camera drag and bow_draw, which the
+	# AIMED clause below still guards as insurance).
 	if Input.is_action_just_pressed("act_parry") and (not (game.equipped in AIMED) or (Input.is_physical_key_pressed(KEY_R) and game.equipped != "sung_son")):
 		_parry()
 	if Input.is_action_just_pressed("act_shield"):
