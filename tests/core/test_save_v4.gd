@@ -5,8 +5,8 @@ const CoreState = preload("res://game/core/CoreState.gd")
 const PATH := "user://test_save_v4.json"
 
 
-func test_version_is_4() -> void:
-	check(SaveGame.VERSION == 4, "save version 4")
+func test_version_is_5() -> void:
+	check(SaveGame.VERSION == 5, "save version 5 (W1.15)")
 
 
 func test_v3_gains_core() -> void:
@@ -14,7 +14,7 @@ func test_v3_gains_core() -> void:
 	f.store_string(JSON.stringify({"v": 3, "stats": {"level": 5}, "minute": 400.0, "world_state": {}}))
 	f.close()
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 4, "upgraded to v4")
+	check(int(d.get("v", 0)) == 5, "upgraded to v5")
 	check(d.get("core") is Dictionary, "core added")
 	check(int(d.core.version) == CoreState.VERSION, "core has version")
 	check(int(d.stats.level) == 5, "keeps v3 data")
@@ -25,7 +25,7 @@ func test_v1_goes_all_the_way() -> void:
 	f.store_string(JSON.stringify({"v": 1, "stats": {"level": 2}}))
 	f.close()
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 4 and d.get("core") is Dictionary, "v1 -> v4")
+	check(int(d.get("v", 0)) == 5 and d.get("core") is Dictionary, "v1 -> v5")
 
 
 func test_v4_core_round_trip_through_apply() -> void:

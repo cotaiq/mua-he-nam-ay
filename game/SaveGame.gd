@@ -2,7 +2,12 @@ extends RefCounted
 # Versioned JSON save of progression, quests and position.
 
 const PATH := "user://save.json"
-const VERSION := 4
+# v5 (W1.15, AC-09.1): the album and the diary. Their state lives inside the
+# core block (profile/album/<kind>/<id>, profile/diary, profile/diary_day),
+# which older saves simply do not have — the handlers and the readers treat
+# a missing key as "nothing collected yet", so the migration is only the
+# version gate itself.
+const VERSION := 5
 
 
 static func write(data: Dictionary, path: String = PATH) -> bool:
@@ -37,6 +42,13 @@ static func _migrate_v3(parsed: Dictionary) -> void:
 	parsed["v"] = 4
 	if not (parsed.get("core", null) is Dictionary):
 		parsed["core"] = preload("res://game/core/CoreState.gd").default_data()
+
+
+# v5 (album + diary, W1.15): nothing to move — the three paths live in the
+# core block and every reader treats a missing key as empty. The bump is the
+# gate: a v4 save keeps every xu, level, item, quest and story (AC-09.1).
+static func _migrate_v4(parsed: Dictionary) -> void:
+	parsed["v"] = 5
 
 
 # The player's body: "girl" only when the profile says so; old saves (no gender)
@@ -92,6 +104,8 @@ static func read(path: String = PATH) -> Dictionary:
 		_migrate_v2(parsed)
 	if v <= 3:
 		_migrate_v3(parsed)
+	if v <= 4:
+		_migrate_v4(parsed)
 	return parsed
 
 
