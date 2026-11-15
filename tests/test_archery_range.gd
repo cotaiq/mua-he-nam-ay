@@ -82,6 +82,13 @@ func test_challenge_scoring_and_result() -> void:
 func test_balloons_and_wind() -> void:
 	var m: Array = await _make()
 	var r = m[1]
+	# A random layout can drop a balloon right in front of the 20 m face
+	# (s in (19.86, 20.86), within FACE_R + 0.04 of the centre): the -z segment
+	# below then crosses the face before the balloon and arrow_hit answers
+	# "target" — right for the game, red here (~0.4% of runs). Pin the layout:
+	# seed 2 keeps every balloon well clear of all three faces (>= 2.5 m) and
+	# no two within 1 m of each other, so every shot pops its balloon.
+	r.rng.seed = 2
 	check(r.start("bong"), "balloons start")
 	check(r.balloons.size() == 8, "eight balloons")
 	for i in r.balloons.size():
