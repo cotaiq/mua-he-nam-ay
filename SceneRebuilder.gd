@@ -427,6 +427,7 @@ func _ready() -> void:
 	_bind_shop_clerks() # after _collect_actors(): needs npc_states (Task 10)
 	_build_shop_lights()
 	_npc_life_setup() # villagers' daily schedules: last, once the clerks are bound
+	_animal_life_setup() # the animals' brains (R4): after the people, whose roads they share
 	_maybe_opening.call_deferred() # a new game starts with the narration and the character creation
 	_shader_warm.call_deferred()
 	if not preload("res://game/AutoQuality.gd").is_mobile_device() and DisplayServer.get_name() != "headless":
@@ -3220,8 +3221,7 @@ func _collect_actors() -> void:
 			cars.append(node)
 			car_states[node] = _create_car_state(cars.size() - 1)
 		elif asset_name == "Dog":
-			dog = node
-			dog.position = Vector3(1.4, 0.0, 8.0)
+			dog = node # AnimalLife (R4) gives it a brain; home = the Places "dog_home" spot
 		elif asset_name == "Buffalo":
 			buffalo = node
 		elif asset_name == "VillageFlag":
@@ -3322,6 +3322,8 @@ func _update_life(delta: float, time: float) -> void:
 	var index := 0
 	if npc_life != null:
 		npc_life.update(delta) # schedules, routes and poses (knocked NPCs: below)
+	if animal_life != null:
+		animal_life.update(delta, time) # the animals' brains (R4)
 	for person in people:
 		var state: Dictionary = npc_states[person]
 		var knock: Dictionary = npc_knocked.get(person, {})
@@ -3368,21 +3370,6 @@ func _update_life(delta: float, time: float) -> void:
 			rig.arms[0].rotation_degrees = Vector3(-22.0 + sin(time * 1.7 + index) * 18.0, 0.0, 16.0)
 		index += 1
 
-	if dog != null and activity.get("id") != "dog":
-		var x := 1.4 + sin(time * 0.46) * 4.2
-		var z := 8.0 + sin(time * 0.31) * 2.2
-		var old := dog.position
-		dog.position = Vector3(x, absf(sin(time * 6.0)) * 0.035, z)
-		dog.rotation.y = atan2(x - old.x, z - old.z)
-		if audio != null and randf() < delta * 0.02:
-			audio.play_sfx("dog_bark", dog)
-	if buffalo != null and activity.get("id") != "buffalo" and not buffalo.has_meta("job_hold"): # job_hold: led by a villager job (3c Task 5)
-		var base: Vector3 = entity_bases.get(buffalo, buffalo.position)
-		var angle := time * 0.055
-		buffalo.position = Vector3(base.x + sin(angle) * 5.5, base.y + absf(sin(time * 1.2)) * 0.025, base.z + cos(angle) * 3.3)
-		buffalo.rotation = Vector3(sin(time * 1.3) * 0.05, angle, 0.0)
-		if audio != null and randf() < delta * 0.015:
-			audio.play_sfx("buffalo_moo", buffalo)
 	if audio != null and minute > 270.0 and minute < 330.0 and randf() < delta * 0.02:
 		audio.play_sfx("rooster", Places.point("rooster")) # dawn, near the school yard
 	if audio != null and not night and randf() < delta * 0.004:
@@ -3403,77 +3390,6 @@ func _update_life(delta: float, time: float) -> void:
 				AlbumActions.note(self, "con_trung", "ong_mat", "cây ong")
 	if rat_hunt != null:
 		rat_hunt.update(delta) # the rats sniff, scurry, flee and hide (RatHunt)
-	index = 0
-	for bird in birds:
-		var base: Vector3 = entity_bases[bird]
-		var group := 0 if index < 9 else (1 if index < 26 else 2)
-		var speed: float = [0.22, 0.16, 0.27][group]
-		var phase: float = time * speed + index * 0.31
-		var rx := 18.0 + group * 7.0
-		var rz := 12.0 + group * 5.0
-		bird.position = Vector3(base.x + sin(phase) * rx, base.y + sin(time * 0.7 + index) * 1.2, base.z + cos(phase) * rz)
-		# the model's head is on its local +z: turn it along its path (the
-		# derivative of the ellipse), nose a little up when climbing, and
-		# banked into the turn (the centre is always on its left)
-		var climb := cos(time * 0.7 + index) * 0.7 * 1.2
-		var vel := Vector2(cos(phase) * rx, -sin(phase) * rz) * speed
-		bird.rotation = Vector3(-atan2(climb, vel.length()) * 0.6, atan2(vel.x, vel.y), -0.22 + sin(time * 0.8 + index) * 0.06)
-		var wing_side := 0
-		for wing in bird_wings.get(bird, []):
-			if wing != null:
-				wing.rotation_degrees.z = sin(time * (5.8 + group) + index) * 34.0 * (-1.0 if wing_side else 1.0)
-			wing_side += 1
-		index += 1
-	index = 0
-	for fish in fishes:
-		var base: Vector3 = entity_bases[fish]
-		var phase := time * (0.32 + index % 5 * 0.015) + index
-		fish.position = Vector3(base.x + sin(phase) * (2.2 if index < 28 else 0.75), base.y + sin(time * 1.4 + index) * 0.08, base.z + cos(phase) * (1.35 if index < 28 else 3.2))
-		fish.rotation.y = -phase
-		var tail: Node3D = fish_tails.get(fish)
-		if tail != null:
-			tail.rotation_degrees.y = sin(time * 7.0 + index) * 28.0
-		if audio != null and randf() < delta * 0.01:
-			audio.play_sfx("fish_splash", fish)
-		index += 1
-	index = 0
-	for animal in wildlife:
-		var base: Vector3 = entity_bases[animal]
-		var parts: Dictionary = wildlife_parts[animal]
-		var kind: String = "" if index < 9 else ["rabbit", "squirrel", "weasel"][int((index - 9) / 3.0) % 3]
-		if kind != "":
-			var dart := 2.4 if kind == "squirrel" else (1.7 if kind == "weasel" else 1.2)
-			var phase := time * (0.55 + index % 3 * 0.06) * dart + index * 1.7
-			var x := base.x + sin(phase) * 3.4
-			var z := base.z + cos(phase * 0.9) * 2.6
-			var hop := absf(sin(time * 8.0 + index)) * 0.3 if kind == "rabbit" else 0.0
-			animal.position = Vector3(x, _animal_ground(x, z, base.y) + hop, z)
-			animal.rotation = Vector3(0.0, -phase, sin(time * 7.0 + index) * 0.12 if kind == "weasel" else 0.0)
-			var leg_i := 0
-			for leg in parts.get("legs", []):
-				if leg != null:
-					leg.rotation_degrees.x = sin(time * 11.0 + leg_i * PI) * 30.0
-				leg_i += 1
-			if parts.get("head") != null:
-				parts.head.rotation_degrees = Vector3(sin(time * 3.0 + index) * 8.0, sin(time * 1.4 + index) * 12.0, 0.0)
-			if parts.get("tail") != null:
-				parts.tail.rotation_degrees = Vector3(sin(time * 6.0 + index) * 22.0 if kind == "squirrel" else 0.0, sin(time * 4.0 + index) * 15.0, 0.0)
-		else:
-			var phase := time * (0.08 + index % 3 * 0.015) + index
-			var wx := base.x + sin(phase) * 4.5
-			var wz := base.z + cos(phase * 0.8) * 3.1
-			animal.position = Vector3(wx, _animal_ground(wx, wz, base.y), wz)
-			animal.rotation.y = -phase
-			var leg_i := 0
-			for leg in parts.get("legs", []):
-				if leg != null:
-					leg.rotation_degrees.x = sin(time * 3.5 + leg_i * PI) * 18.0
-				leg_i += 1
-			if parts.get("head") != null:
-				parts.head.rotation_degrees = Vector3(sin(time * 0.9 + index) * 5.0, sin(time * 0.5 + index) * 8.0, 0.0)
-			if parts.get("tail") != null:
-				parts.tail.rotation_degrees = Vector3(0.0, sin(time * 2.2 + index) * 18.0, 0.0)
-		index += 1
 	index = 0
 	for cloud in clouds:
 		var base: Vector3 = entity_bases[cloud]
@@ -4954,6 +4870,22 @@ func _aff_greet_toast(person: Node3D, default_line: String) -> void:
 		toast_time = maxf(toast_time, 6.0) # a story needs longer than 2.6 s
 
 
+# A villager walking past the player says a short hello (R4c, NpcLife's
+# _pass_by_greet): ambience, not the E-key greeting — no affinity, no story,
+# and at most one line every 40 s so a busy corner does not chatter.
+var _pass_greet_at := -99.0
+
+
+func _npc_pass_greet(person: Node3D, line: String) -> void:
+	if elapsed - _pass_greet_at < 40.0 or person == null or not person.visible:
+		return
+	_pass_greet_at = elapsed
+	var display := str(person.name)
+	if _aff_is_villager(person):
+		display = aff_name(person)
+	_toast("%s: %s" % [display, line])
+
+
 # One greeting: +3 once a day, the story at ≥ 40 (replacing the line, or
 # appended on the day's first talk when append_story, for Mẹ), the ≥ 60
 # small-gift roll and the ≥ 80 thank-you. Returns the text to show.
@@ -5625,6 +5557,21 @@ func _wolf_setup() -> void:
 # here), and the shops open with their clerk's shift (_shop_is_open). ---
 
 var npc_life = null # game/life/NpcLife.gd
+
+# --- The village's animals (R4): game/life/animals/AnimalLife.gd gives the
+# dog, the buffalo, the egrets, the pond fish and the small wild animals an
+# AnimalBrain each — seeded wandering, wall rays, reactions to the player —
+# where they used to march along hard-coded sine curves. ---
+
+var animal_life = null # game/life/animals/AnimalLife.gd
+
+
+func _animal_life_setup() -> void:
+	if "raw" in OS.get_cmdline_user_args():
+		return # the flat-colour capture has no animals to drive
+	animal_life = preload("res://game/life/animals/AnimalLife.gd").new()
+	add_child(animal_life)
+	animal_life.setup(self)
 
 
 # The red scarf (khăn quàng đỏ) is the pupils' alone: a grown-up villager

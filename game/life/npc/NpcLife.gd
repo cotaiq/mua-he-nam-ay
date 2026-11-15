@@ -31,6 +31,7 @@ extends Node3D
 
 const Schedule = preload("res://game/life/npc/NpcSchedule.gd")
 const Nav = preload("res://game/life/npc/VillageNav.gd")
+const LifeConfig = preload("res://game/life/npc/LifeConfig.gd")
 const Bicycle = preload("res://game/life/vehicles/Bicycle.gd")
 const BikePose = preload("res://game/life/vehicles/BikePose.gd")
 const BikeRules = preload("res://game/life/vehicles/BikeRules.gd")
@@ -45,50 +46,38 @@ const LOD_HIDE := 165.0 # not drawn, animation stopped, moved twice a second
 const BIKE_IK_RANGE := 60.0 # cyclists nearer than this get the full BikePose rider
 const ENGAGE_RANGE := 3.0 # = SceneRebuilder._aff_nearest_villager's reach
 const RELEASE_RANGE := 3.6
+const ENGAGE_HOLD := 12.0 # s the player stands about before the villager gives up waiting and walks on (R4c)
+const ENGAGE_REARM := 1.5 # m the player must walk off before anyone engages again
+const STILL_EPS := 0.35 # m of shuffling that still counts as standing still
+const PASS_BY_R := 2.4 # m: a villager walking past the player may say hello (R4c)
+const PASS_BY_P := 0.3 # chance per second while passing
+const PASS_LINES := ["Chào cháu nhé!", "Đi đâu đấy cháu?", "Trời nắng thế, cháu nhớ đội nón nhé!", "Cháu đi học đấy à?"]
+
+# Micro-life (R4c): the poses an idle NPC drifts through at a place — the
+# market browser folds their arms, a visitor talks, someone resting squats
+# in the shade. _rest_pose picks the pose on arrival; a fidget is a seeded
+# change while they stand, so a long stay does not freeze in one clip.
+const FIDGET_POSES := {
+	"market": ["Idle", "Idle_FoldArms_Loop"],
+	"visit": ["Idle_Talking", "Idle_FoldArms_Loop", "Idle"],
+	"door": ["Idle_FoldArms_Loop", "Idle"],
+	"rest": ["Crouch_Idle", "Idle"],
+	"yard": ["Idle", "Idle_FoldArms_Loop", "Fixing_Kneeling"],
+	"school": ["Idle", "Idle_Talking"],
+}
+const FIDGET_GAP := [9.0, 26.0] # s between fidgets
 const WALK_REF_ADULT := 1.3 # m/s the Walk clip covers at speed_scale 1
 const WALK_REF_KID := 1.02
 const JOG_REF_KID := 2.5
 const CLOSED_TEXT := "Quán đã đóng cửa — mai quay lại nhé"
 const NOT_OPEN_TEXT := "Quán chưa mở cửa — sáng mai 6 giờ quay lại nhé"
 
-# Home of each scene villager (a VillageNav house key). Families share.
-const HOMES := {
-	"Person_001": "V10_4", "Person_037": "V10_4", "Person_002": "V12_16", "Person_003": "V27_7",
-	"Person_004": "V10_35", "Person_005": "S10", "Person_006": "V25_45", "Person_007": "S23",
-	"Person_008": "V40_14", "Person_009": "H57_84", "Person_010": "H57_100", "Person_038": "S36",
-	"Person_041": "H57_116",
-	"Person_022": "V12_16", "Person_023": "H95_68", "Person_024": "H83_84", "Person_025": "H69_100",
-	"Person_026": "H57_132", "Person_027": "H95_132", "Person_028": "H83_148", "Person_029": "H69_68",
-	"Person_030": "H95_100", "Person_031": "H83_116", "Person_032": "H69_148", "Person_033": "S23",
-	"Person_039": "H57_68", "Person_040": "H83_132",
-}
-const FIELDS_OF := {
-	"Person_004": ["field:0", "field:3"], "Person_005": ["field:2", "field:4"],
-	"Person_006": ["field:1", "field:0"], "Person_007": ["field:3", "field:0"],
-	"Person_003": ["field:0"], "Person_041": ["field:3"],
-}
-const ROOMS := ["1C", "2C", "4A", "5B", "3B", "5A", "4B"]
-
-# The extra adult pedestrians: 1991 village dress (áo bà ba, plain shirts).
-const EXTRAS := [
-	{"name": "Khach_0", "glb": "00003_Person_003", "seed": 103, "female": false, "shirt": "#d9d4c4", "pants": "#3a3a36", "home": "H95_84"},
-	{"name": "Khach_1", "glb": "00002_Person_002", "seed": 104, "female": true, "shirt": "#7b5a44", "pants": "#1d1c1f", "home": "H69_84"},
-	{"name": "Khach_2", "glb": "00006_Person_006", "seed": 105, "female": false, "shirt": "#6b7457", "pants": "#2e3238", "home": "H95_116"},
-	{"name": "Khach_3", "glb": "00009_Person_009", "seed": 106, "female": true, "shirt": "#e8e4da", "pants": "#1f1f24", "home": "H69_132"},
-	{"name": "Khach_4", "glb": "00010_Person_010", "seed": 107, "female": false, "shirt": "#4f6378", "pants": "#2b2b2b", "home": "H83_100"},
-	{"name": "Khach_5", "glb": "00027_Person_038", "seed": 108, "female": true, "shirt": "#3e4a6a", "pants": "#1c1c20", "home": "H95_148"},
-	{"name": "Khach_6", "glb": "00030_Person_041", "seed": 109, "female": false, "shirt": "#8a7a5e", "pants": "#34302b", "home": "H57_148"},
-]
-# The NPC cyclists: pupils in uniform to and from school, adults on errands.
-const CYCLISTS := [
-	{"name": "XeDap_0", "glb": "00012_Person_023", "seed": 201, "kid": true, "paint": "#1d3f73", "home": "H83_68"},
-	{"name": "XeDap_1", "glb": "00015_Person_026", "seed": 202, "kid": true, "paint": "#6a1d1a", "home": "H69_116"},
-	{"name": "XeDap_2", "glb": "00019_Person_030", "seed": 203, "kid": true, "paint": "#27543a", "home": "H57_100"},
-	{"name": "XeDap_3", "glb": "00004_Person_004", "seed": 204, "kid": false, "female": false, "paint": "#2b2b2b", "shirt": "#cfc8b4", "pants": "#2f2f33", "home": "H69_84"},
-	{"name": "XeDap_4", "glb": "00008_Person_008", "seed": 205, "kid": false, "female": true, "paint": "#3b4a5a", "shirt": "#e6e1d3", "pants": "#1c1c20", "home": "H83_100"},
-]
-# The race loop's four corners, for the pupils' after-school ride.
-const LOOP_PLACES := {"loop:0": Vector2(-0.5, 48.0), "loop:1": Vector2(-18.0, 23.9), "loop:2": Vector2(-50.25, 40.0), "loop:3": Vector2(-26.0, 56.5)}
+# R4d: the home / field / extra-walker / cyclist tables moved to
+# assets/village_life.json, read through game/life/npc/LifeConfig.gd (the
+# golden test test_life_config.gd pins the JSON to the old consts). The extra
+# adults are 1991 village dress (áo bà ba, plain shirts); the cyclists are
+# pupils in uniform to and from school and adults on errands; the loop is the
+# race course's four corners, for the pupils' after-school ride.
 
 var game = null
 var nav = null
@@ -109,6 +98,10 @@ var _cam := Vector3.ZERO
 var _player := Vector3.ZERO
 var _space: PhysicsDirectSpaceState3D = null
 var _exclude: Array[RID] = []
+var _clock := 0.0 # real seconds, for the once-a-second rolls
+var _still_anchor := Vector3.ZERO # where the player stood last
+var _still_t := 0.0 # s they have stood about there (R4c: the engage release)
+var _engage_released := {} # node -> true: walked on from a player who just stands there
 
 
 func setup(g) -> void:
@@ -116,8 +109,9 @@ func setup(g) -> void:
 	name = "NpcLife"
 	nav = Nav.new()
 	nav.build()
-	for key in LOOP_PLACES:
-		nav.places[key] = nav.nearest_node(LOOP_PLACES[key], true)
+	var loop := LifeConfig.loop_places()
+	for key in loop:
+		nav.places[key] = nav.nearest_node(loop[key], true)
 	if game.is_inside_tree():
 		_space = game.get_world_3d().direct_space_state
 		if game.player != null:
@@ -212,8 +206,8 @@ func _register_people() -> void:
 			life = "pupil"
 		elif role == "farmer":
 			life = "farmer"
-		var home := str(HOMES.get(id, houses[absi(id.hash()) % houses.size()]))
-		var info := {"home": home, "markets": 3, "rooms": ROOMS, "fields": FIELDS_OF.get(id, []),
+		var home := str(LifeConfig.homes().get(id, houses[absi(id.hash()) % houses.size()]))
+		var info := {"home": home, "markets": 3, "rooms": LifeConfig.rooms(), "fields": LifeConfig.fields_of().get(id, []),
 			"houses": _friends(id, home, houses), "group": home.get_slice("_", 0)}
 		var speed := 0.95 + Schedule.rand(id, 0, "speed") * 0.3
 		if life == "farmer":
@@ -284,7 +278,7 @@ func _outfit(spec: Dictionary) -> Dictionary:
 
 func _make_extras() -> void:
 	var houses: Array = nav.house_keys()
-	for spec in EXTRAS:
+	for spec in LifeConfig.extras():
 		var built := _build_body(str(spec.glb), str(spec.name), false, int(spec.seed), _outfit(spec))
 		if built.is_empty():
 			continue
@@ -304,7 +298,7 @@ func _make_extras() -> void:
 func _make_cyclists() -> void:
 	var houses: Array = nav.house_keys()
 	var i := 0
-	for spec in CYCLISTS:
+	for spec in LifeConfig.cyclists():
 		var kid := bool(spec.kid)
 		var built := _build_body(str(spec.glb), str(spec.name), kid, int(spec.seed), _outfit(spec))
 		if built.is_empty():
@@ -403,6 +397,8 @@ func resync() -> void:
 	_last_minute = minute
 	resyncs += 1
 	engaged = null
+	_engage_released = {} # a clock jump starts the engage rules afresh
+	_still_t = 0.0
 	for n in npcs:
 		n.partner = null
 		n.stroll_n = 0
@@ -711,7 +707,8 @@ func update(delta: float) -> void:
 	var cam: Camera3D = game.get("camera")
 	_cam = cam.global_position if cam != null and cam.is_inside_tree() else _player
 	var t0 := Time.get_ticks_usec()
-	_update_engaged()
+	_clock += delta
+	_update_engaged(delta)
 	for n in npcs:
 		_update_npc(n, delta, minute)
 	update_usec = Time.get_ticks_usec() - t0
@@ -723,7 +720,24 @@ func _dist_view(p: Vector3) -> float:
 
 # The nearest visible Person_/extra to the player within ENGAGE_RANGE stops
 # and turns to them (what _aff_nearest_villager / _greet_nearest would pick).
-func _update_engaged() -> void:
+# A player who only stands there ENGAGE_HOLD seconds lets them go: they walk
+# on with their day (and will not stop again until the player has walked
+# ENGAGE_REARM off, so it does not flicker) — R4c, less of the village
+# freezing because someone is watching.
+func _update_engaged(delta: float) -> void:
+	var drift := _still_anchor.distance_to(_player)
+	if drift > ENGAGE_REARM:
+		_still_anchor = _player
+		_still_t = 0.0
+		_engage_released = {}
+	elif drift <= STILL_EPS:
+		_still_t += delta
+	# a player who only stands there ENGAGE_HOLD seconds: the villager walks
+	# on with their day, and will not stop for them again until they have
+	# actually walked ENGAGE_REARM away
+	if engaged != null and is_instance_valid(engaged) and _still_t >= ENGAGE_HOLD:
+		_engage_released[engaged] = true
+		engaged = null
 	var best: Node3D = null
 	var best_d := ENGAGE_RANGE
 	if engaged != null and is_instance_valid(engaged) and engaged.visible:
@@ -732,13 +746,13 @@ func _update_engaged() -> void:
 			best = engaged
 			best_d = ed
 	for p in game.people:
-		if not p.visible or not by_node.has(p):
+		if not p.visible or not by_node.has(p) or _engage_released.has(p):
 			continue
 		var d := Vector2(_player.x - p.position.x, _player.z - p.position.z).length()
 		if d < best_d:
 			best_d = d
 			best = p
-	if mother != null:
+	if mother != null and not _engage_released.has(mother.node):
 		var md := Vector2(_player.x - mother.node.position.x, _player.z - mother.node.position.z).length()
 		if md < 2.2 and md < best_d:
 			best = mother.node
@@ -801,6 +815,7 @@ func _update_travel(n: Dictionary, dt: float) -> void:
 		_face_player(n, dt)
 		_pose(n, "Idle")
 		return
+	_pass_by_greet(n)
 	var speed: float = float(n.speed) * (2.1 if n.run else 1.0)
 	var yielding: bool = n.get("yielding", false)
 	if int(n.lod) == 0 and (_frame + int(n.get("slot", 0))) % 3 == 0:
@@ -828,6 +843,26 @@ func _update_travel(n: Dictionary, dt: float) -> void:
 		_pose(n, "Walk", speed / (WALK_REF_KID if n.kid else WALK_REF_ADULT))
 	if float(n.s) >= float(n.len) - 0.01:
 		_arrive(n)
+
+
+# A villager walking past the player may say hello (R4c): once a second, a
+# seeded chance while within PASS_BY_R, and the toast itself is rate-limited
+# on the game side. Ambience only — the affinity greeting stays on the E key.
+func _pass_by_greet(n: Dictionary) -> void:
+	if int(n.lod) != 0 or n.partner != null or n.bike != null:
+		return
+	var node: Node3D = n.node
+	var d := Vector2(_player.x - node.position.x, _player.z - node.position.z).length()
+	if d >= PASS_BY_R:
+		return
+	var s := int(_clock)
+	if int(n.get("pass_s", -1)) == s:
+		return # one roll a second, whatever the frame rate
+	n["pass_s"] = s
+	if Schedule.rand(str(n.id), day, "pass%d" % s) > PASS_BY_P:
+		return
+	if game.has_method("_npc_pass_greet"):
+		game._npc_pass_greet(node, str(Schedule.pick(str(n.id), day, "pline", PASS_LINES)))
 
 
 # Something just ahead (another NPC, the player, a cyclist): step aside to
@@ -966,10 +1001,31 @@ func _update_at(n: Dictionary, dt: float) -> void:
 		face = atan2(_player.x - node.position.x, _player.z - node.position.z)
 	if not is_nan(face):
 		node.rotation.y = lerp_angle(node.rotation.y, face, minf(1.0, dt * 3.0))
+	# micro-life (R4c): a long stand does not freeze in one clip
+	if n.partner == null:
+		n["fidget_t"] = float(n.get("fidget_t", 0.0)) - dt
+		if float(n.fidget_t) <= 0.0:
+			var pose := _fidget_pose(n)
+			n.fidget_t = FIDGET_GAP[0] + Schedule.rand(str(n.id), day, "fgap%d" % int(n.get("fidget_n", 0))) * (FIDGET_GAP[1] - FIDGET_GAP[0])
+			if pose != "" and pose != str(n.pose):
+				_pose(n, pose)
 	n.wait = float(n.wait) - dt
 	if float(n.wait) > 0.0:
 		return
 	_next_idle(n)
+
+
+# The pose a standing NPC fidgets into (R4c): a seeded pick from the act's
+# set — the market browser folds their arms, someone resting squats in the
+# shade, a pupil at school turns to chat. "" when the act has none (work
+# keeps its kneel, the clerk keeps the counter). Pure rules: the headless
+# tests drive it with a bare dict.
+func _fidget_pose(n: Dictionary) -> String:
+	var poses: Array = FIDGET_POSES.get(str(n.seg.get("act", "")), [])
+	if poses.is_empty() or n.partner != null:
+		return ""
+	n["fidget_n"] = int(n.get("fidget_n", 0)) + 1
+	return str(Schedule.pick(str(n.id), day, "fidget%d" % int(n.fidget_n), poses))
 
 
 # What next at the destination: another spot, a chat, or on with the stroll.
