@@ -777,6 +777,10 @@ func interact(ppos: Vector3) -> bool:
 			game._toast("Hái được %s!" % item_name)
 			# W1.13: really picked — note it in the album (one door).
 			AlbumActions.note(game, "hoa", id, "vách núi")
+			# W1.14: the pick is a diary line (spec §3.2 picked_herb).
+			var dsvc = game.get("service")
+			if dsvc != null:
+				dsvc.request("diary_note", {"key": "picked_herb", "args": {"herb": id}})
 		else:
 			game._toast("Túi đầy — %s rơi mất!" % item_name)
 	return true

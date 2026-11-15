@@ -92,3 +92,5 @@ func _on_new_day(_season := {}) -> void:
 	# W1.13: the milestone stamps re-derive once per day (spec §4.3); the
 	# album opening (AlbumPanel, W1.12) calls the same action.
 	await svc.request("album_tem_sync")
+	# W1.14: the 6:00 rollover closes yesterday's diary line (spec §3.3).
+	await svc.request("diary_write")

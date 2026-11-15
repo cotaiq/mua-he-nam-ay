@@ -585,6 +585,10 @@ func _land_fish() -> void:
 		return
 	# W1.13: the fish is really in the bag — note it in the album (one door).
 	AlbumActions.note(game, "ca", species, _place_name(spot))
+	# W1.14: the catch is a diary line (spec §3.2 caught_fish).
+	var dsvc = game.get("service")
+	if dsvc != null:
+		dsvc.request("diary_note", {"key": "caught_fish", "args": {"n": 1, "fish": species, "kg": weight}})
 	game.award_xp(FishingRules.xp_for(species), "Câu được %s %.1f kg!" % [name_vi, weight])
 	_show_fish_in_hand()
 	if fish != null:

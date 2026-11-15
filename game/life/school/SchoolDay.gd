@@ -174,6 +174,10 @@ func finish_lesson(correct: int) -> Dictionary:
 				vo = game.inventory.add("vo", 1)
 		if game.has_method("save_now"):
 			game.save_now()
+	# W1.14: the lesson is a diary line (spec §3.2 school_day).
+	var dsvc = game.get("service") if game != null else null
+	if dsvc != null:
+		dsvc.request("diary_note", {"key": "school_day", "args": {"correct": correct, "total": LessonBank.QUESTIONS}})
 	return {"correct": correct, "xp": xp, "xu": xu, "vo": vo}
 
 

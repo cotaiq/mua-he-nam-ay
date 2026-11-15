@@ -255,6 +255,10 @@ func perform(i: int, action: String, id: String, refresh_now := true) -> Diction
 			if got > 0:
 				# W1.13: some of the harvest reached the bag — note it (one door).
 				AlbumActions.note(game, "hoa", crop, "vườn nhà")
+				# W1.14: the harvest is a diary line (spec §3.2 harvested).
+				var dsvc = game.get("service")
+				if dsvc != null:
+					dsvc.request("diary_note", {"key": "harvested", "args": {"n": got, "crop": crop}})
 			var msg := "Thu hoạch %d %s" % [n, Items.name_of(crop).to_lower()]
 			if y.seed_back:
 				var seed: String = FarmRules.CROPS[crop].seed

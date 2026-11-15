@@ -603,6 +603,7 @@ func _setup_combat() -> void:
 	preload("res://game/core/actions/ProfileActions.gd").register(service) # profile_set (character creation)
 	preload("res://game/core/actions/WorldActions.gd").register(service) # world_subdue, world_new_day, witness
 	preload("res://game/core/actions/AlbumActions.gd").register(service) # album_see, album_tem_sync (W1.11)
+	preload("res://game/core/actions/DiaryActions.gd").register(service) # diary_note, diary_write (W1.14)
 	police = preload("res://game/life/village/Police.gd").new().setup(self)
 	camera_crew = preload("res://game/meme/CameraCrew.gd").new().setup(self) # Chú Camera, the ally against Bồn cầu nhảy
 	add_child(police)
@@ -1901,6 +1902,9 @@ func _pick_fruit(f: Dictionary) -> void:
 	else:
 		# W1.13: the mango really reached the bag — note it (one door).
 		AlbumActions.note(self, "hoa", "xoai", "cây xoài")
+		# W1.14: the pick is a diary line (spec §3.2 picked_fruit).
+		if service != null:
+			service.request("diary_note", {"key": "picked_fruit", "args": {"fruit": "xoai"}})
 
 
 # --- Activities, ported from src/activities.js ---

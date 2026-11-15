@@ -26,6 +26,7 @@ const FinisherScript = preload("res://game/combat_fx/Finisher.gd")
 const SoftLandingScript = preload("res://game/combat_fx/SoftLanding.gd")
 var _finisher: Node = null
 var _faint_pos := Vector3.ZERO
+var _last_attacker := "kẻ nào đó" # W1.14: who brought the child down, for the diary
 var _spark_pool: Array = []
 var _spark_i := 0
 var _projectile_mat: ShaderMaterial
@@ -430,6 +431,9 @@ func _spark(pos: Vector3) -> void:
 func hurt_player(amount: float, from: Vector3, source = null, melee := true) -> float:
 	if stats.dead or clock < invulnerable_until:
 		return 0.0
+	# W1.14: remember who hit, so the faint's diary line can name them.
+	if source != null and is_instance_valid(source) and source.get("cfg") is Dictionary:
+		_last_attacker = str(source.cfg.get("name", _last_attacker))
 	if melee and clock < parry_until:
 		parry_until = 0.0
 		if source != null and is_instance_valid(source) and source.has_method("stagger"):
@@ -595,6 +599,11 @@ func _pouch_pos(p: Vector3) -> Vector3:
 
 func _drop_pouch(pos: Array) -> void:
 	await game.service.request("faint_drop", {"pos": pos})
+	# W1.14: the faint is a diary line (spec §3.2 fainted), named after
+	# whoever did it.
+	var dsvc = game.get("service")
+	if dsvc != null:
+		dsvc.request("diary_note", {"key": "fainted", "args": {"enemy": _last_attacker}})
 	if game.has_method("_pouch_sync"):
 		game._pouch_sync()
 

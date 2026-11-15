@@ -87,6 +87,7 @@ static func problems() -> Array[String]:
 	out.append_array(_puzzle_problems())
 	out.append_array(_chest_problems())
 	out.append_array(_album_problems())
+	out.append_array(_diary_problems())
 	return out
 
 
@@ -177,6 +178,13 @@ static func _album_known_ids() -> Dictionary:
 static func _album_problems() -> Array[String]:
 	var rules = load("res://game/core/AlbumRules.gd")
 	return rules.album_problems_in(table("album"), _album_known_ids())
+
+
+# Problems in diary.json: DiaryRules.diary_problems_in (loaded on use for
+# the same cyclic-preload reason).
+static func _diary_problems() -> Array[String]:
+	var rules = load("res://game/core/DiaryRules.gd")
+	return rules.diary_problems_in(table("diary"))
 
 
 static func _chest_problems() -> Array[String]:

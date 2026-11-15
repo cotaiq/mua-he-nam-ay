@@ -283,6 +283,10 @@ func _advance(svc, id: String, i: int, key: String) -> bool:
 	_retry_at.erase(key)
 	_entered["%s|%d" % [id, i + 1]] = true
 	_entered.erase(key)
+	# W1.14: the story's last step is a diary line (spec §3.2 story_done).
+	if svc.state.get_at("story/" + id + "/done", false) == true:
+		var title := str(StoryRules.stories().get(id, {}).get("title", id))
+		svc.request("diary_note", {"key": "story_done", "args": {"story": title}})
 	return true
 
 

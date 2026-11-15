@@ -360,7 +360,9 @@ func test_chest_grant_notes_the_tab() -> void:
 	var svc = _svc(g)
 	var cc = CaveChests.new()
 	cc.game = g
+	# one batch = one request: the chest's own state write marks it a chest
 	cc._on_events([
+		{"type": "set", "path": "profile/flags/chests/c1", "value": {"opened": true}},
 		{"type": "grant", "kind": "material", "id": "da_mau", "n": 2},
 		{"type": "grant", "kind": "xu", "id": "", "n": 30},
 		{"type": "grant", "kind": "page", "id": "dinh_than", "n": 1},
@@ -368,6 +370,36 @@ func test_chest_grant_notes_the_tab() -> void:
 	check(_seen(svc, "vat_pham_hang", "da_mau"), "the granted stone is noted")
 	check(_seen(svc, "vat_pham_hang", "dinh_than"), "the granted page is noted")
 	check(not _seen(svc, "vat_pham_hang", "sat_vun"), "what the chest did not give is not met")
+	# the same grants without a chest write (a quest reward elsewhere) note nothing
+	var g2 := StubGame.new()
+	var svc2 = _svc(g2)
+	var cc2 = CaveChests.new()
+	cc2.game = g2
+	cc2._on_events([{"type": "grant", "kind": "material", "id": "da_mau", "n": 2}])
+	check(not _seen(svc2, "vat_pham_hang", "da_mau"), "a non-chest batch is not a chest")
+	cc.free()
+	cc2.free()
+	g.free()
+	g2.free()
+
+
+# ---- (8b) the same batch words the diary line
+
+func test_chest_grant_buffers_the_diary_line() -> void:
+	var g := StubGame.new()
+	var svc = _svc(g)
+	preload("res://game/core/actions/DiaryActions.gd").register(svc)
+	var cc = CaveChests.new()
+	cc.game = g
+	cc._on_events([
+		{"type": "set", "path": "profile/flags/chests/c5", "value": {"opened": true}},
+		{"type": "grant", "kind": "xu", "id": "", "n": 90},
+		{"type": "grant", "kind": "page", "id": "dinh_than", "n": 1},
+	])
+	var buf: Dictionary = svc.state.get_at("profile/diary_day", {})
+	check(str(buf.get("key", "")) == "opened_chest", "the chest opening buffers a diary line")
+	var text: String = preload("res://game/core/DiaryRules.gd").render(buf)
+	check(text.contains("nhận được 90 xu · 1 trang Định thân pháp."), "the loot is worded (%s)" % text)
 	cc.free()
 	g.free()
 

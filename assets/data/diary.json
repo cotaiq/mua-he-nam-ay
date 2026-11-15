@@ -1,0 +1,60 @@
+{
+	"version": 1,
+	"keep": 30,
+	"events": {
+		"story_done": {
+			"priority": 95,
+			"merge": "count",
+			"text": "Trời {weather}. Nghe hết chuyện {story}.",
+			"args": {"story": "text"}
+		},
+		"caught_fish": {
+			"priority": 90,
+			"merge": "count_max_kg",
+			"text": "Trời {weather}. Câu được {n} con cá; con to nhất là {fish}, {kg} kg.",
+			"args": {"n": "int", "fish": "item", "kg": "float1"}
+		},
+		"opened_chest": {
+			"priority": 85,
+			"merge": "count",
+			"text": "Trời {weather}. Mở hòm trong hang, nhận được {loot}.",
+			"args": {"loot": "text"}
+		},
+		"fainted": {
+			"priority": 80,
+			"merge": "count",
+			"text": "Trời {weather}. Bị {enemy} đuổi, ngất giữa đường; tỉnh dậy đã thấy mình ở nhà.",
+			"args": {"enemy": "text"}
+		},
+		"picked_herb": {
+			"priority": 70,
+			"merge": "count",
+			"text": "Trời {weather}. Hái được {herb} trên vách đá.",
+			"args": {"herb": "item"}
+		},
+		"harvested": {
+			"priority": 65,
+			"merge": "count",
+			"text": "Trời {weather}. Vườn nhà thu được {n} {crop}.",
+			"args": {"n": "int", "crop": "item"}
+		},
+		"school_day": {
+			"priority": 60,
+			"merge": "count",
+			"text": "Trời {weather}. Ở lớp 3A, làm đúng {correct}/{total} câu.",
+			"args": {"correct": "int", "total": "int"}
+		},
+		"picked_fruit": {
+			"priority": 55,
+			"merge": "count",
+			"text": "Trời {weather}. Hái được một quả {fruit} trên cây trong làng.",
+			"args": {"fruit": "item"}
+		},
+		"new_album": {
+			"priority": 50,
+			"merge": "count",
+			"text": "Trời {weather}. Dán thêm {n} mục vào sổ, có {first}.",
+			"args": {"n": "int", "first": "item"}
+		}
+	}
+}

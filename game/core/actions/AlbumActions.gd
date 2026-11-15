@@ -28,13 +28,16 @@ static func register(service) -> void:
 # Never throws — the album is a side feature and must not break fishing or
 # chest opening. LocalService.request is synchronous today (R1); when a
 # NetService lands, only this function has to change, not its 10 callers.
+# W1.14: a first encounter is also a diary line (new_album, spec §3.2).
 static func note(game, kind: String, id: String, place: String) -> void:
 	if game == null:
 		return
 	var svc = game.get("service")
 	if svc == null:
 		return
-	svc.request("album_see", {"kind": kind, "id": id, "place": place})
+	var r: Dictionary = svc.request("album_see", {"kind": kind, "id": id, "place": place})
+	if bool(r.get("is_new", false)):
+		svc.request("diary_note", {"key": "new_album", "args": {"n": 1, "first": id}})
 
 
 static func _see(svc, p: Dictionary) -> Dictionary:

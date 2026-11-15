@@ -22,6 +22,7 @@ const ChestActions = preload("res://game/core/actions/ChestActions.gd")
 const DataStore = preload("res://game/core/DataStore.gd")
 const PuzzleHost = preload("res://game/puzzle/PuzzleHost.gd")
 const AlbumActions = preload("res://game/core/actions/AlbumActions.gd")
+const Items = preload("res://game/life/shops/Items.gd")
 
 const REACH := 2.0 # metres from the chest (flat)
 const KEY_ITEM := "chia_van_nang"
@@ -211,20 +212,49 @@ func _build_lock(rec: Dictionary) -> void:
 # ------------------------------------------------------------------ state
 
 func _on_events(events: Array) -> void:
-	# W1.13: the granted things are already applied (this is the service's
-	# events_emitted), so the album notes them here, on the client — calling
-	# the service from inside a handler would recurse into the running
-	# request. Only the 8 album ids of the tab pass the note (R3: xu/xp and
-	# unknown ids are skipped silently).
-	for e in events:
-		if str(e.get("type", "")) == "grant" and str(e.get("kind", "")) in ["item", "material", "page"]:
-			var id := str(e.get("id", ""))
-			if _album_has(id):
-				AlbumActions.note(game, "vat_pham_hang", id, "hang sau thác")
+	# One call is one request's applied events. Only a batch that also wrote
+	# a chest's own state is a chest opening; other systems' grants (a quest
+	# reward, a shop) must not feed the album. This runs on the client, after
+	# the service finished applying (the listener fires between apply and
+	# return: calling request() from inside a HANDLER would recurse into the
+	# running request_now, which is why this hook lives here — spec §2.2-8).
+	var opened := false
 	for e in events:
 		if str(e.get("type", "")) == "set" and str(e.get("path", "")).begins_with(CHEST_PATH):
-			_sync_all(true) # announced by the service: this one may play the opening
-			return
+			opened = true
+			break
+	if not opened:
+		return
+	# W1.13: the granted things already in the bag note the album (only the
+	# tab's own 8 ids pass; xu/xp and unknown ids are skipped silently).
+	# W1.14: the same grants word the diary line ("nhận được ...").
+	var loot: Array = []
+	for e in events:
+		if str(e.get("type", "")) != "grant":
+			continue
+		var kind := str(e.get("kind", ""))
+		var id := str(e.get("id", ""))
+		var n := int(e.get("n", 0))
+		if n <= 0:
+			continue
+		if kind == "xu":
+			loot.append("%d xu" % n)
+		elif kind == "item":
+			loot.append("%d × %s" % [n, Items.name_of(id)])
+			if _album_has(id):
+				AlbumActions.note(game, "vat_pham_hang", id, "hang sau thác")
+		elif kind == "material":
+			loot.append("%d × %s" % [n, DataStore.material_name(id)])
+			if _album_has(id):
+				AlbumActions.note(game, "vat_pham_hang", id, "hang sau thác")
+		elif kind == "page":
+			loot.append("%d trang %s" % [n, str(DataStore.table("pages").get("pages", {}).get(id, {}).get("name", id))])
+			if _album_has(id):
+				AlbumActions.note(game, "vat_pham_hang", id, "hang sau thác")
+	var svc = game.get("service") if game != null else null
+	if svc != null and not loot.is_empty():
+		svc.request("diary_note", {"key": "opened_chest", "args": {"loot": " · ".join(loot)}})
+	_sync_all(true) # announced by the service: this one may play the opening
 
 
 # The album lookup, without naming the profile/album state path here (that

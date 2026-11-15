@@ -13,7 +13,10 @@ const DailyRules = preload("res://game/core/DailyRules.gd")
 # plus the exact paths profile/reputation, profile/name and profile/gender
 # (profile_set: the character creation).
 const WRITABLE := ["quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/", "profile/flags/", "profile/mailbox/", "world/", "profile/album/"]
-const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender"]
+# Exact paths a handler may write besides the prefixes: the character fields
+# (profile_set) and the diary's two whole-state paths (W1.14: they are exactly
+# as long as a prefix would be, so they cannot ride the prefix rule).
+const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender", "profile/diary", "profile/diary_day"]
 
 var _handlers: Dictionary = {} # action -> Callable(service, params) -> Dictionary
 var history: Array = [] # the last 50 requests: [action, ok, error]

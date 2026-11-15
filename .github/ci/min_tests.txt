@@ -2,4 +2,4 @@
 # Total, not a floor: a checkout without assets/ skips the 17 suites in
 # tests/needs_assets.txt (141 tests), so run + skipped must equal this.
 # Raise it only together with new tests.
-1172
+1184
