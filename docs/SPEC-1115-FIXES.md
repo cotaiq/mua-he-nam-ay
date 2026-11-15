@@ -16,7 +16,7 @@
 - In: layout HUD vòng kỹ năng, mapping input chuột, va chạm sàn các công trình nâng, hành vi NPC/động vật trong làng, kiểm thử tự động cho cả 4 nhóm.
 - Out: nội dung kỹ năng mới, thiết kế HUD khác (thanh máu, hotbar, quest card giữ nguyên), enemy AI (sói/monster), hiệu năng thế giới.
 
-**Tiêu chí thành công.** Cả 10 mục AC ở §3 đạt, `MeasureHudDiscs` PASS 0 failures với số mới, cổng test đầy đủ xanh, mắt nhìn không còn 4 hiện tượng trên.
+**Tiêu chí thành công.** Cả 11 mục AC ở §3 đạt, `MeasureHudDiscs` PASS 0 failures với số mới, cổng test đầy đủ xanh, mắt nhìn không còn 4 hiện tượng trên.
 
 ---
 
@@ -35,6 +35,7 @@
 | Trigger đánh/đỡ | attack khi `act_attack` pressed (PlayerSkills.gd:190-191), parry khi `act_parry` pressed (PlayerSkills.gd:225) | đọc code |
 | Camera | LMB và RMB đều set `dragging` để xoay camera (SceneRebuilder.gd:4019-4020) | đọc code |
 | Sàn chợ | slab nâng `FLOOR_LIFT 0.14` (MarketMeshes.gd:28,199); nhà dân plinth `FLOOR_Y 0.35`, tầng 2 `UPPER_Y 3.45` (HouseBuilder.gd:33,41) | đọc code |
+| Độ cao đứng hiện trạng | **hard-code bằng hàm**: `_floor_height` trả 0.16 trong hộp (-44..4, -101..-55) (SceneRebuilder.gd:1410-1411), `_ground_height` trả 0.41 cứng cho 1 rect (:1427-1428), `_manor_ground` mirror Manor.gd — không phải physics nâng đỡ | đọc code |
 | NPC | có lịch seeded đầy đủ (NpcSchedule.gd) + nav đường làng (VillageNav), nhưng `nav_blocked` có thể > 0; động vật: module chỉ swap visual, chuyển động tuỳ code di chuyển node gốc (RealismAnimals.gd:3-6) | đọc code |
 
 ---
@@ -51,6 +52,7 @@ Cách kiểm viết tắt: **H** = test headless tự động (chạy godot `--h
 | **R1.4** | ...và không mất chức năng khi thu nhỏ. | Đủ 15 đĩa; không 2 face giao nhau; mọi cặp (đĩa–đĩa, đĩa–nút, đĩa–panel) cách nhau ≥ **8 px** (hiện cặp gần nhất 7.4 px và heal–quest panel ~2.5 px là 2 vi phạm phải hết); tap circle ≥ 88 px khi touch; không vào vùng joystick; camera kéo qua cụm vẫn xoay. | T (DISC + EDGE MEASURE 0 failures) + M | P1 |
 | **R2** | Là người chơi, tôi muốn chuột phải chỉ xoay camera, không đánh/đỡ. | Bấm/giữ/kéo **chuột phải** tại 3 vùng — thế giới, trên đĩa HUD, trên panel (menu/nhiệm vụ/đối thoại) — **không** kích hoạt attack hay parry (0 lần trigger trong 50 lần bấm mỗi vùng, test headless); camera vẫn xoay đủ trục; cầm cung giữ chuột phải vẫn **kéo cung** được, thả chuột phải không bắn; chuột trái bấm vào UI không làm nhân vật đánh. | H (test input mới) + M | **P0** |
 | **R3** | Là người chơi, tôi muốn không chìm dưới sàn ở công trình nào. | Tại **mọi sàn nâng trong 5 công trình** (§4.3), đứng/bõ/nhảy xuống sàn: độ lệch chân so với mặt sàn hiển thị \|ΔY\| ≤ **2 cm (0.02 m)** ở ≥ 95% điểm đo, và không có điểm nào lệch > 4 cm; không rơi xuyên sàn. | H (tool scan mới + AuditCollision) + M (mắt tại Tạp hóa Cô Lan) | **P0** |
+| **R3.5** | Là dev, tôi muốn sàn nâng có collider vật lý thật — physics tự nâng đỡ, không đo độ cao bằng hằng số hard-code. | Mọi sàn nâng (shop, nhà, trường, dinh, cầu, bậc thềm) là **`StaticBody3D` + `CollisionShape3D`** thật; **cấm** xác định độ cao đứng của nhân vật bằng hằng số/hàm hard-code trong code game (hiện trạng vi phạm: `SceneRebuilder.gd:1410-1411` `_floor_height` trả 0.16 trong hộp toạ độ, `:1427-1428` trả 0.41 cứng cho 1 rect). `_ground_height()` (SceneRebuilder.gd:1420) **chỉ còn dùng cho spawn/camera/địa hình thủ tục**, không quyết định vị trí đứng của nhân vật/NPC. | H (raycast ≥ 5 điểm/sàn assert có collider; nhân vật đứng 2 giây không tụt > 2 cm) + T (script grep cấm thêm hằng số toạ độ sàn mới vào SceneRebuilder) | **P0** |
 | **R4.1** | Là dev, tôi cần biết chính xác vì sao NPC/động vật đứng yên. | Báo cáo root-cause có **file:line** cho từng phân hệ (NPC có trong NpcLife không? nav_blocked bao nhiêu edge? con chó/l NPC ngoài đường là node ai di chuyển? AnimLod/LOD có tắt animation không?). Điều kiện chặn bắt đầu R4.2-R4.4. | M (đọc code + log `NPC nav: ... blocked`) — việc của Architect | **P0** (điều tra) |
 | **R4.2** | Là người chơi, tôi muốn NPC sống động, đi lại thật. | Mỗi NPC ngoài trời, trong cửa sổ quan sát **60 giây** (tốc độ game thật, thời gian ban ngày): đổi vị trí ít nhất 1 lần và tổng quãng đường > 2× chiều dài thân; trải ≥ **3 trạng thái** (idle / di chuyển / hành vi seg hiện tại như làm vườn, đứng nói chuyện); animation Walk/Jog khớp tốc độ di chuyển (foot-slide: sai lệch tốc độ clip vs tốc độ thực ≤ 10%); không xuyên tường/prop; đúng lịch NpcSchedule của ngày đó. | H (headless capture 60 s + check nav_blocked = 0) + M | P1 |
 | **R4.3** | ...tôi muốn con vật có vòng đời thật. | Mỗi con vật (chó, trâu, chim, cá, dế…): trong 60 giây ≥ 1 lần đổi vị trí > 1× chiều dài thân, ≥ **3 trạng thái** (nghỉ / đi lang thang / phản ứng — ví dụ chó chạy tới/né khi người chơi lại gần trong 3 m), clip chọn đúng theo tốc độ thực (RealismAnimals đã có cơ chế — node gốc phải di chuyển), không trượt băng, không xuyên vật thể. | H + M | P1 |
@@ -94,6 +96,15 @@ Test headless mới (mở rộng `test_movement_input.gd`/`TestAllSkills.gd`): m
 
 Cách kiểm H: tool mới (mở rộng `tools/AuditCollision.gd`/`tools/ScanSpawns.gd`) — với mỗi công trình, rải lưới điểm đứng trên mọi mặt sàn nâng, raycast từ chân xuống, so mặt sàn visual mesh; in bảng `FLOOR MEASURE:` kiểu `DISC MEASURE` (PASS/FAIL từng điểm + tỉ lệ đạt ≥ 95%, max ≤ 4 cm). Điểm hiện tượng gốc (chân chìm trong shop cô Lan) phải chuyển từ FAIL → PASS sau fix. Root-cause chính xác (thiếu collision box? terrain height sai chỗ? player bị đẩy qua slab?) do Architect bàn giao file:line trước khi sửa.
 
+**R3.5 — AC kiến trúc (Sếp chỉ đạo 15/11):** "physics nó tự làm chứ? tính ngu thế này hèn gì để lọt bugs, fix hoài không xong?" — độ cao đứng hiện được tính bằng hàm (`_floor_height` hard 0.16 cho vùng chợ, `_ground_height` hard 0.41 cho 1 rect, `_manor_ground` mirror `Manor.gd`), nên mỗi sàn mới/công trình mới lại phải nhớ thêm số — đúng nguồn bug tái phát. Chuẩn kiến trúc mới:
+- Sàn nâng = collider vật lý thật (`StaticBody3D` + `CollisionShape3D`), nhân vật đứng bằng physics engine, không qua bảng tra/hàm.
+- `_ground_height()` bị giới hạn công dụng: chỉ dùng cho **spawn điểm ban đầu / camera / địa hình thủ tục (núi, hang, chân cầu)** — không được dùng để giữ nhân vật/NPC trên sàn.
+- Di chuyển hiện trạng: các rect hard-code trong `_floor_height`/`_ground_height` (SceneRebuilder.gd:1410-1411, 1427-1428) chuyển thành collider tương ứng; kèm refactor nhỏ để không còn dead code.
+
+Cách kiểm R3.5:
+- **H:** với mỗi sàn trong danh sách 5 công trình (+ thềm nhà, landing cầu thang), raycast thẳng đứng xuống tại ≥ 5 điểm → assert có `StaticBody3D` chặn; spawn nhân vật đứng 2 giây → assert tụt ≤ 2 cm.
+- **T (script grep vào cổng CI):** cấm commit thêm hằng số toạ độ sàn mới vào `SceneRebuilder.gd` (mở rộng pattern scan của R4.4/ParseCheck: các hàm `_floor_height`/`_ground_height` không nhận rect/mức cao mới).
+
 ### 4.4 R4 — NPC/động vật sống động
 - Giả thuyết cần Architect kiểm chứng (không kết luận sớm): (a) một số "người ngoài đường" là prop tĩnh chưa đăng ký NpcLife; (b) `nav_blocked > 0` sau khi ground cover bake chặn đường; (c) con chó là node gốc không được code nào di chuyển (RealismAnimals chỉ swap visual — node gốc đứng yên thì model đứng yên); (d) AnimLod tắt animation ở xa quan sát.
 - Kiểm H: headless chạy 60 s thật (như pattern `tools/CheckNpcBikes.gd`/`PerfNpc.gd`), ghi vị trí mỗi giây → kiểm quãng đường, số trạng thái, sai lệch tốc độ clip vs tốc độ thực, va chạm xuyên (raycast biên).
@@ -117,9 +128,9 @@ Cách kiểm H: tool mới (mở rộng `tools/AuditCollision.gd`/`tools/ScanSpa
 
 ## 6. Definition of Done (cả 4 nhóm)
 
-- [ ] Cả 10 dòng bảng §3 đạt AC, không ngoại lệ.
+- [ ] Cả 11 dòng bảng §3 đạt AC (gồm R3.5 kiến trúc), không ngoại lệ.
 - [ ] `MeasureHudDiscs` + EDGE MEASURE: **0 failures** với số mới đã điền (không hạ ngưỡng 44 dp).
-- [ ] Test headless R2, tool FLOOR MEASURE R3, capture 60 s R4 vào cổng: full gate xanh (min_tests hiện 1191 + test mới), CI xanh.
+- [ ] Test headless R2, tool FLOOR MEASURE R3 (+ raycast/stand-test và script grep cấm hằng số sàn của R3.5), capture 60 s R4 vào cổng: full gate xanh (min_tests hiện 1191 + test mới), CI xanh.
 - [ ] Mắt: 4 hiện tượng gốc không còn trên build thật (HUD nhỏ gọn góc phải; chuột phải chỉ xoay; không chìm sàn ở shop cô Lan; NPC/động vật đi lại).
 - [ ] Review Architect pass, QA đối kháng pass, không regression (joystick, jump/interact, cung, combat Q/R giữ nguyên).
 
