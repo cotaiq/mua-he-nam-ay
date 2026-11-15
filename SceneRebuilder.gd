@@ -3980,6 +3980,8 @@ func _ui_menu_active() -> bool:
 			return true
 		if hud.has_method("journal_open") and hud.journal_open():
 			return true
+		if hud.has_method("album_open") and hud.album_open():
+			return true
 		if hud.has_method("_shop_open") and hud._shop_open():
 			return true
 		if hud.has_method("_puzzle_open") and hud._puzzle_open():

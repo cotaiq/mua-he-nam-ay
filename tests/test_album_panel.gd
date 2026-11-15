@@ -332,3 +332,44 @@ func test_hud_gate_blocks_the_album_while_the_screen_is_busy() -> void:
 	tree.paused = false
 	hud.free()
 	g.free()
+
+
+# A SceneRebuilder that skips the world build and the frame callbacks so the
+# headless probe exercises the real _ui_menu_active() without booting the game.
+class MenuScene:
+	extends "res://SceneRebuilder.gd"
+	func _ready() -> void:
+		pass
+	func _process(_delta: float) -> void:
+		pass
+	func _physics_process(_delta: float) -> void:
+		pass
+	func _input(_event: InputEvent) -> void:
+		pass
+	func _unhandled_input(_event: InputEvent) -> void:
+		pass
+	func _notification(_what: int) -> void:
+		pass
+
+
+func test_open_album_counts_as_a_ui_menu() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene := MenuScene.new()
+	tree.root.add_child(scene)
+	var hud := GameHUD.new()
+	hud.name = "HUD"
+	scene.add_child(hud)
+	await tree.process_frame
+	hud.set_process(false)
+	var g := FakeGame.new()
+	hud.game = g
+	tree.paused = false
+	hud.open_album()
+	check(hud.album_open(), "the album opens over the scene")
+	check(scene._ui_menu_active(), "SceneRebuilder._ui_menu_active() sees the open album")
+	if hud.album_open():
+		hud.album.close()
+	check(not hud.album_open() and not scene._ui_menu_active(), "closing the album frees the menu check")
+	hud.free()
+	g.free()
+	scene.free()
