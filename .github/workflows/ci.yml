@@ -205,7 +205,9 @@ jobs:
           fi
           # Only the small data the game and the tests load may be tracked;
           # binaries stay in the asset repo (AC-01.5). W1.1, 2026-11-14.
-          bad=$(git ls-files assets | grep -vE '^(assets/data/|assets/cave2/|assets/places\.json$|assets/world/[^/]+\.json$)' || true)
+          # assets/floor_colliders.json: the R3 bake artifact the runtime
+          # loads - committed, so it belongs on the same whitelist.
+          bad=$(git ls-files assets | grep -vE '^(assets/data/|assets/cave2/|assets/places\.json$|assets/world/[^/]+\.json$|assets/floor_colliders\.json$)' || true)
           if [ -n "$bad" ]; then
             echo "::error::binary assets are tracked - they belong in the asset repo (AC-01.5)"
             echo "$bad"
