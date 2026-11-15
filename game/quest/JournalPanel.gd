@@ -423,4 +423,13 @@ func _build_collection() -> void:
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			col.add_child(d)
 		row.add_child(_label("×%d" % int(r.n), 15, ACCENT, 600))
-	_body.add_child(_label("Sắp có: trang sách, tem mùa và album sưu tầm.", 13, FAINT))
+	var album_button := Button.new()
+	album_button.text = "Mở Album"
+	album_button.focus_mode = Control.FOCUS_NONE
+	MenuTheme.skin(album_button)
+	album_button.pressed.connect(func() -> void:
+		close() # đóng Sổ tay trước để không chồng 2 panel (_album_free() chặn khi journal còn mở)
+		if hud != null and hud.has_method("open_album"):
+			hud.open_album()
+	)
+	_body.add_child(album_button)

@@ -225,7 +225,7 @@ func test_collection_lists_materials() -> void:
 	check(rows.size() == 1 and rows[0].id == "tre" and rows[0].n == 2, "only owned materials (%s)" % str(rows))
 	p.show_tab(2)
 	check(_has_text(p, "Tre") and _has_text(p, "2"), "the collection tab names the material and the count")
-	check(_has_text(p, "Sắp có"), "room left for the pages and the album")
+	check(_album_button(p) != null, "the collection tab ends with a real 'Mở Album' button")
 	p.free()
 	_free(g)
 
@@ -239,6 +239,38 @@ func test_close_emits_and_unpauses() -> void:
 	p.close()
 	check(got[0], "closed signal")
 	check(not p.is_open(), "is_open false after close")
+	p.free()
+	_free(g)
+
+
+class FakeHud:
+	extends RefCounted
+	var opens := 0
+	func _caps(_value: String, _font_size: int, _colour: Color, _spacing: int = 2) -> Label:
+		return Label.new()
+	func open_album() -> void:
+		opens += 1
+
+
+func _album_button(p: Node) -> Button:
+	for b in p.find_children("*", "Button", true, false):
+		if (b as Button).text == "Mở Album":
+			return b
+	return null
+
+
+func test_open_album_button_closes_journal_and_hands_over() -> void:
+	var g := _make()
+	var hud := FakeHud.new()
+	var p = JournalPanel.new()
+	p.open(g, hud)
+	p.show_tab(2)
+	var btn := _album_button(p)
+	check(btn != null, "the collection tab has a real 'Mở Album' button")
+	if btn != null:
+		btn.pressed.emit()
+		check(not p.is_open(), "the button closes the journal first (no two panels stacked)")
+		check(hud.opens == 1, "the button then calls hud.open_album()")
 	p.free()
 	_free(g)
 
