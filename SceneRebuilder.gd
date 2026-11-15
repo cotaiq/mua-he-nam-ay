@@ -46,6 +46,7 @@ var cam_rig = null # game/camera/CameraRig.gd (W1.5 S1, ADR-04): the follow/FP c
 var cam_debug := {} # last frame's camera numbers (VerifyGame reads them; CameraRig writes them)
 var assembly = null # game/world/SceneAssembly.gd (W1.5 S2, ADR-04)
 var ambience = null # game/world/Ambience.gd (W1.5 S2, ADR-04)
+var interaction = null # game/ui/InteractionRouter.gd (W1.5 S3, ADR-04)
 var sun: DirectionalLight3D
 var environment_settings: Environment
 var realism
@@ -291,6 +292,9 @@ func _ready() -> void:
 	ambience = preload("res://game/world/Ambience.gd").new() # W1.5 S2 (ADR-04): leaves, butterflies, fireflies, ghosts, labels
 	add_child(ambience)
 	ambience.game = self
+	interaction = preload("res://game/ui/InteractionRouter.gd").new() # W1.5 S3 (ADR-04): E/F routing, the prompt
+	add_child(interaction)
+	interaction.game = self
 	preload("res://game/WindowFit.gd").apply_startup() # a window larger than the screen opens maximised (not for pinned/off-screen runs)
 	preload("res://game/ui/Cursor.gd").apply() # the cream-and-gold arrow pointer, also over buttons
 	if preload("res://game/DetScan.gd").wanted(): # debug-only det == 0 tracer, off by default
@@ -2415,161 +2419,26 @@ func _greet_nearest() -> void:
 		talk_count = mini(3, talk_count + 1)
 
 
-# E: drop from tree, end/start an activity, pick up a branch, climb, or greet.
-# An interactable may declare `priority() -> int` (default 0): a higher one is asked
-# first by E and the prompt, whatever the order of registration (plan 3 final
-# fix I3: the quest givers beat the city vendors standing at the same spot; the
-# recall board beats the bus ticket sign). Equal priorities keep registration order.
+# W1.5 S3 (ADR-04): the E/F routing, the prompt and the menu check moved to
+# game/ui/InteractionRouter.gd. The forwarders create the node on demand:
+# tests drive SceneRebuilder subclasses whose _ready skips the world build.
+func _interaction_rig():
+	if interaction == null:
+		interaction = preload("res://game/ui/InteractionRouter.gd").new()
+		interaction.game = self
+	return interaction
+
+
 func register_interactable(o) -> void:
-	if o == null or (o in interactables):
-		return
-	var pr := _interactable_priority(o)
-	var at := interactables.size()
-	for i in interactables.size():
-		if _interactable_priority(interactables[i]) < pr:
-			at = i
-			break
-	interactables.insert(at, o)
+	_interaction_rig().register_interactable(o)
 
 
-func _interactable_priority(o) -> int:
-	if o != null and is_instance_valid(o) and o.has_method("priority"):
-		return int(o.priority())
-	return 0
-
-
-var _interact_busy := false
-
-
-# E. A coroutine inside (Mẹ's chat and the chests ask the service), but the
-# per-frame callers do not wait for it: a second E press while one is pending
-# is ignored.
 func _interact() -> void:
-	if _interact_busy:
-		return
-	_interact_busy = true
-	await _interact_run()
-	_interact_busy = false
+	_interaction_rig()._interact()
 
 
-func _interact_run() -> void:
-	# the race start and the bike come first: the village bus station
-	# stands right on the road where the bike is ridden and parked
-	if _race_interact():
-		return
-	if _bike_interact():
-		return
-	for o in interactables:
-		if is_instance_valid(o) and o.interact():
-			return
-	if fishing != null and fishing.active():
-		fishing.cancel("Thôi câu.")
-		return
-	if not climbing.is_empty():
-		_drop_from_tree()
-		return
-	if not activity.is_empty():
-		if activity.id == "bees":
-			var p := player.position
-			var tree := _nearest_tree(2.1)
-			if (not tree.is_empty() and (tree.get("kind") == "bamboo" or tree.get("hide", false))) or Vector2(p.x + 2.6, p.z + 24.0).length() < 2.1 or Vector2(p.x - 3.5, p.z + 23.0).length() < 2.1:
-				_end_activity(true)
-				return
-		_end_activity(activity.get("id") == "bees" and activity.get("elapsed", 0.0) > 4.0)
-		return
-	if home != null and await home.interact(player.position):
-		return
-	if _manor_interact(): # a door of Dinh thự hoang (same place in _prompt())
-		return
-	if _farm_interact():
-		return
-	if _school_interact():
-		return
-	if await _treasure_interact():
-		return
-	# A villager with a job E action beats the places around them (final
-	# fix M-prompt); _prompt() asks the same question at the same point.
-	var giver := _job_giver_first()
-	if giver != null and _jobs_interact(str(giver.name)):
-		return
-	var station := _nearest_station()
-	if not station.is_empty():
-		_begin_activity(station)
-		return
-	var stick := _nearest_loose_stick()
-	if stick != null:
-		_pick_up_stick(stick)
-		return
-	# A clerk in range beats the tree by the counter (3b Task 0): standing
-	# at the shop, E trades rather than climbing the shade tree beside it.
-	var shop_i := _nearest_shop_index()
-	if shop_i != -1:
-		if not _shop_is_open(shop_i):
-			_toast(_shop_closed_text())
-			return
-		shops_open(shop_i)
-		return
-	var tree := _nearest_tree(1.55)
-	if not tree.is_empty() and tree.get("climbable", false):
-		_start_climb(tree)
-		return
-	if _jobs_interact_nearest():
-		return
-	_greet_nearest()
-
-
-# F: act inside an activity, otherwise pick a fruit or a floating book.
 func _pickup() -> void:
-	if not activity.is_empty():
-		if activity.id == "kite":
-			activity.height = minf(22.0, activity.height + 1.2)
-		else:
-			_act_in_activity()
-		return
-	# A bag of rubbish on the stream bank (the ranger's quest, plan 3 Q6) beats casting
-	# from the same bank, unless a line is already out.
-	if litter != null and (fishing == null or not fishing.active()) and litter.pickup(player.position):
-		return
-	# Rod in hand (3b Task 3): F casts near water, hooks, reels.
-	if equipped == "can_cau" and fishing != null and fishing.press():
-		return
-	# Stuck arrows and shot birds (3b Task 5), whatever is in hand.
-	if archery != null and archery.try_pickup():
-		return
-	# The pouch left where the player fainted.
-	if _pouch_near(POUCH_REACH):
-		_pouch_collect()
-		return
-	var fruit := _nearest_fruit(2.2)
-	if not fruit.is_empty():
-		_pick_fruit(fruit)
-		return
-	# Rare herbs on cliff ledges (wave 4 Task 6): linh chi / lan rừng.
-	if _herb_pickup():
-		return
-	# The map fragment at Hang Dơi's sign-post (wave 4 Task 4).
-	if _treasure_pickup():
-		return
-	# A Chìa vạn năng at one of the secret cave's common / good chests (plan 4b M5).
-	if cave_chests != null and cave_chests.use_key():
-		return
-	# A bag of rubbish on the stream bank (the ranger's quest, plan 3 Q6).
-	if litter != null and litter.pickup(player.position):
-		return
-	var p := player.position
-	for book in books:
-		if not is_instance_valid(book) or not book.visible:
-			continue
-		var d := Vector2(p.x - book.position.x, p.z - book.position.z).length()
-		if d < 2.4:
-			book.visible = false
-			books_taken += 1
-			# Flavor toast first so "+N KN" wins last.
-			_toast("Đủ sách rồi. Đến trường thôi!" if books_taken >= books.size() else "Đã nhặt một quyển sách.")
-			award_xp(15, "Nhặt sách")
-			return
-	# Nothing to pick up: F switches the flashlight in hand (wave 4 Task 4).
-	_cave_flashlight_toggle()
+	_interaction_rig()._pickup()
 
 
 # --- Actors / ambient life ---
@@ -2906,130 +2775,13 @@ func _set_time(is_night: bool) -> void:
 
 
 func _prompt() -> String:
-	var race_prompt := _race_prompt()
-	if race_prompt != "":
-		return race_prompt
-	var bike_prompt := _bike_prompt()
-	if bike_prompt != "":
-		return bike_prompt
-	if _bike_riding():
-		return "" # no bus tickets from the saddle
-	for o in interactables:
-		if is_instance_valid(o):
-			var reg_prompt: String = o.prompt()
-			if reg_prompt != "":
-				return reg_prompt
-	if not climbing.is_empty():
-		return "Leo cây · Space lên · C xuống · E nhảy xuống"
-	if not activity.is_empty():
-		var extra := " · %d/120 m" % int(activity.distance) if activity.id == "dog" else (" · " + str(activity.hint) if str(activity.get("hint", "")) != "" else "")
-		return str(activity.name) + extra + " · E để dừng"
-	if home != null:
-		var home_prompt: String = home.prompt(player.position)
-		if home_prompt != "":
-			return home_prompt
-	var manor_prompt := _manor_prompt()
-	if manor_prompt != "":
-		return manor_prompt
-	var farm_prompt := _farm_prompt()
-	if farm_prompt != "":
-		return farm_prompt
-	var school_prompt := _school_prompt()
-	if school_prompt != "":
-		return school_prompt
-	var treasure_prompt := _treasure_prompt()
-	if treasure_prompt != "":
-		return treasure_prompt
-	var giver := _job_giver_first()
-	if giver != null:
-		return aff_prompt_label(str(giver.name), aff_name(giver), village_jobs.e_action(str(giver.name)))
-	# a rubbish bag in reach before the fishing hints (the bags lie by the water)
-	if litter != null and player != null and (fishing == null or not fishing.active()):
-		var bag_prompt: String = litter.prompt(player.position)
-		if bag_prompt != "":
-			return bag_prompt
-	if fishing != null:
-		var fishing_prompt: String = fishing.prompt()
-		if fishing_prompt != "":
-			return fishing_prompt
-	if archery != null:
-		var archery_prompt: String = archery.prompt()
-		if archery_prompt != "":
-			return archery_prompt
-	var station := _nearest_station()
-	if not station.is_empty():
-		return "E · " + str(station.name)
-	if _nearest_loose_stick() != null:
-		return "E · Nhặt cành cây"
-	# Same order as _interact(): a clerk in range beats the tree beside the
-	# counter (3b Task 0).
-	var shop_i := _nearest_shop_index()
-	if shop_i != -1:
-		if not _shop_is_open(shop_i):
-			return str(Shops.DEFS[shop_i].name) + " · " + _shop_closed_text()
-		return "E · Mua bán — " + str(Shops.DEFS[shop_i].name)
-	if _pouch_near(POUCH_REACH):
-		return "F · Nhặt túi xu"
-	if not _nearest_fruit(2.2).is_empty():
-		return "F · Hái quả"
-	var herb_prompt := _herb_prompt()
-	if herb_prompt != "":
-		return herb_prompt
-	var fragment_prompt := _treasure_pickup_prompt()
-	if fragment_prompt != "":
-		return fragment_prompt
-	if litter != null and player != null:
-		var litter_prompt: String = litter.prompt(player.position)
-		if litter_prompt != "":
-			return litter_prompt
-	var tree := _nearest_tree(1.55)
-	if not tree.is_empty():
-		if tree.get("climbable", false):
-			return "E · Leo cây"
-		if tree.get("kind") == "bamboo":
-			return "E · Nấp vào tre"
-	var p := player.position
-	for book in books:
-		if is_instance_valid(book) and book.visible and Vector2(p.x - book.position.x, p.z - book.position.z).length() < 2.4:
-			return "F · Nhặt sách"
-	var jobs_prompt := _jobs_prompt()
-	if jobs_prompt != "":
-		return jobs_prompt
-	var aff_prompt := _aff_prompt()
-	if aff_prompt != "":
-		return aff_prompt
-	if held_stick != null and equipped == "gay":
-		return "Q · Vung gậy / rung cây"
-	var torch_prompt := _cave_flashlight_prompt()
-	if torch_prompt != "":
-		return torch_prompt
-	if equipped != "tay_khong":
-		return "X · Cất đồ"
-	return ""
+	return _interaction_rig()._prompt()
 
 
 # --- Frame loop ---
 
 func _ui_menu_active() -> bool:
-	if movement_locked:
-		return true
-	if shop_panel != null and is_instance_valid(shop_panel):
-		return true
-	var hud = get_node_or_null("HUD")
-	if hud != null:
-		if hud.get("overlay") != null and hud.overlay.visible:
-			return true
-		if hud.has_method("journal_open") and hud.journal_open():
-			return true
-		if hud.has_method("album_open") and hud.album_open():
-			return true
-		if hud.has_method("_shop_open") and hud._shop_open():
-			return true
-		if hud.has_method("_puzzle_open") and hud._puzzle_open():
-			return true
-		if hud.has_method("map_open") and hud.map_open():
-			return true
-	return false
+	return _interaction_rig()._ui_menu_active()
 
 
 func _capture_mouse() -> void:
