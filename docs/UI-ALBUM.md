@@ -5,10 +5,10 @@
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
 | **Tính năng** | W2 — Album sưu tập (5 nhóm) + Nhật ký + Tổng kết mùa |
 | **Tài liệu** | Thiết kế UI/UX (luồng, wireframe, trạng thái, thành phần, điều hướng) |
-| **Phiên bản** | v1.0 — 2026-11-14 |
+| **Phiên bản** | v1.1 — 2026-11-15 (đối chiếu code W1.11–W1.15 theo `main` `98eaf9f`) |
 | **Tác giả** | @UI-Designer |
 | **Nguồn** | `docs/PRD.md` v1.1 (§4.2, US-05→US-08), `docs/TECH-DESIGN.md` §4 (đặc biệt §4.8 contract), `GameHUD.gd`, `game/quest/JournalPanel.gd`, `game/ui/MapPanel.gd`, `game/ui/Glass.gd`, `game/ui/HudArt.gd`, `game/menu/RpgMenuTheme.gd`, `game/menu/RpgMenuFrame.gd`, `game/life/UiKit.gd`, `assets/data/rarity.json`, `assets/data/seasons.json` |
-| **Trạng thái** | Thiết kế — **chưa có scene, chưa render** (xem §16) |
+| **Trạng thái** | Thiết kế gốc, **đã triển khai trong code** (W1.11–W1.15: `game/ui/AlbumPanel.gd` + hook + nhật ký + Save v5) — **chưa chụp ảnh render để đối chiếu thiết kế** (xem §16) |
 
 > Đây là tài liệu thiết kế. Nó **không** sửa code, không tạo scene, không đổi schema. Mọi con số kích thước là **logical px trên canvas 1280×720** của project.
 
@@ -17,7 +17,7 @@
 ## 0. Sáu quyết định chính
 
 1. **Album là một trang giấy trong Sổ tay, không phải dashboard.** Dùng đúng `RpgMenuFrame` (giấy + viền son kép) và `RpgMenuTheme` của các màn pause hiện có, nên Album trông như cùng một cuốn sổ với Sổ tay / Túi đồ / Bản đồ.
-2. **Vào bằng hai phím, không thêm hotkey toàn cục.** `J` mở Sổ tay → tab **Bộ sưu tập** → nút **Mở Album** (đang được focus sẵn) → `Enter`. Mọi phím chữ không modifier đều đã bị game dùng (`Q R H G B Z Y J L U P M T…`), thêm một phím nữa là đánh cược vào xung đột.
+2. **Hai cửa vào, không thêm hotkey toàn cục (theo code, W1.12 + `7c8f239`).** Album mở bằng **nút Book** trên rail trái (`GameHUD.gd:154`, icon `book-open`, 46×46, dưới nút Bản đồ) hoặc **nút "Mở Album"** cuối tab Bộ sưu tập của Sổ tay (`JournalPanel.gd:427` — đóng Sổ tay trước rồi mở Album, không chồng 2 panel). `J` **chỉ mở Sổ tay** và **đóng** Album khi Album đang mở — không có phím mở Album. Thiết kế gốc trong tài liệu này ("`J` → tab Bộ sưu tập → `Enter`") không theo code. Mọi phím chữ không modifier đều đã bị game dùng (`Q R H G B Z Y J L U P M T…`), nên vẫn giữ nguyên tắc không thêm hotkey.
 3. **Sáu tab dọc bên trái** — 5 nhóm + **Nhật ký** — cộng nút **Tổng kết mùa** ở chân rail. Tổng kết mùa không phải tab vì nó chỉ có nghĩa một lần mỗi mùa.
 4. **Lưới giữ thứ tự in sẵn, không sắp lại theo "đã gặp".** Mỗi mục có chỗ cố định như một trang album thật; gặp mục mới thì ảnh *hiện ra tại chỗ*, lưới không nhảy. Xem §5.1 để có lý do và hệ quả.
 5. **Mục chưa gặp = khung ảnh trống**, không phải ô xám vô hồn: nền giấy sẫm + gạch chéo mờ + `?` lớn + **gợi ý vùng** ("ven suối"), tuyệt đối không có tên (đúng contract: `name` rỗng).
@@ -67,13 +67,15 @@ Brief gợi ý `ui/album/AlbumScreen.tscn`. Nhưng `D:\game\ui\` là **thư mụ
 
 Đề xuất: `game/ui/album/` cho script. Nếu buộc phải có `.tscn`, đặt `game/ui/album/AlbumScreen.tscn` — **không** đặt dưới `ui/`, và không thêm `.gd` vào `ui/` vì sẽ lẫn với asset pack.
 
-### 1.5 Hai chỗ code hiện tại phải đụng (không phải đổi phạm vi, chỉ nối dây)
+### 1.5 Ba chỗ code phải nối dây — ✅ đã xong (W1.12 + `bf7f431` / `7c8f239`)
 
-| Chỗ | Hiện tại | Cần |
+Bảng dưới giữ lại thiết kế ban đầu để đối chiếu; cột phải là những gì code thật đã làm (kiểm trên `main` `98eaf9f`):
+
+| Chỗ | Thiết kế trong tài liệu này | Thực tế đã làm |
 |---|---|---|
-| `SceneRebuilder._ui_menu_active()` (`SceneRebuilder.gd:3899`) | kiểm `overlay`, `journal_open()`, `_shop_open()`, `_puzzle_open()`, `map_open()` | thêm `hud.album_open()` — nếu thiếu, mở Album vẫn bị coi là "đang chơi" (AC-05.6) |
-| `GameHUD` | có `journal`, `open_journal()`, `journal_open()`, `book_dot` | thêm `album`, `open_album()`, `album_open()` cùng hình dạng; `_unhandled_input` phải kiểm `album_open()` **trước** `journal_open()` |
-| `JournalPanel` tab "Bộ sưu tập" (`JournalPanel.gd:426`) | dòng cuối: *"Sắp có: trang sách, tem mùa và album sưu tầm."* | thay bằng nút **Mở Album** (giữ nguyên danh sách vật liệu phía trên) |
+| `SceneRebuilder._ui_menu_active()` | thêm `hud.album_open()` — nếu thiếu, mở Album vẫn bị coi là "đang chơi" (AC-05.6) | ✅ **Đã xong (`bf7f431`)**: `_ui_menu_active()` (`SceneRebuilder.gd:3983`) kiểm `hud.album_open()` — Album đang mở được coi là UI menu, có test khoá (`test_album_panel.gd`) |
+| `GameHUD` | thêm `album`, `open_album()`, `album_open()`; `_unhandled_input` kiểm `album_open()` trước `journal_open()` | ✅ **Đã xong (W1.12)**: nút Book rail trái (`GameHUD.gd:154`) + `open_album()/album_open()` (`:871/:892`). `J` **không mở được Album** — chỉ mở Sổ tay; Album đang mở thì `J` đóng Album (`:921-933`); hai panel không bao giờ chồng nhau (`_album_free()`) |
+| `JournalPanel` tab "Bộ sưu tập" (`JournalPanel.gd:426`) | dòng cuối: *"Sắp có: trang sách, tem mùa và album sưu tầm."* → thay bằng nút **Mở Album** (giữ nguyên danh sách vật liệu phía trên) | ✅ **Đã xong (`7c8f239`)**: dòng "Sắp có…" đã thành nút **"Mở Album"** thật (`JournalPanel.gd:427`), giữ nguyên danh sách vật liệu phía trên; bấm thì đóng Sổ tay rồi mở Album |
 
 ---
 
@@ -175,7 +177,7 @@ flowchart TD
     E --> F5["Tem"]
     E --> F6["Nhật ký"]
     D -->|"nút ở header"| G["Tổng kết mùa<br/>(trang bưu thiếp)"]
-    D -->|"Esc / J / nút X"| A
+    D -->|"Esc / J / nút Đóng"| A
     F1 --> H["Chọn một card<br/>→ dòng chú thích ảnh ở chân trang"]
     F2 --> H
     F3 --> H
@@ -238,9 +240,9 @@ sequenceDiagram
 ```
 
 Luật cứng:
-- Album **chỉ đọc**. Không một `service.request` nào phát ra từ UI (§9.5).
-- Build model **một lần lúc mở**. Panel đang pause nên state không thể đổi trong lúc mở.
-- Đóng bằng `Esc`, `J`, hoặc nút `X` — cả ba đều `set_input_as_handled()`.
+- Album **chỉ đọc** — với đúng một ngoại lệ đã có trong code: mở panel gọi `album_tem_sync` một lần (`AlbumPanel.gd:220`) để dán tem khai sổ và suy ra tem mốc; ngoài 호출 đó không có `service.request` ghi nào phát ra từ UI (§9.5).
+- Build model **một lần lúc mở** (`_load_state()` chạy trong `open()`); panel đang pause nên state không đổi trong lúc mở.
+- Đóng bằng `Esc`, `J`, hoặc nút **"Đóng"** ở dải header (`AlbumPanel.gd:333`) — cả ba đường đều chặn input không cho xuống tầng dưới.
 - Không mở khi `_ui_menu_active()` đã true → **không toast, không rung**, đúng AC-05.6.
 
 ### 3.4 Tổng kết mùa tự mở một lần
@@ -289,7 +291,7 @@ Nếu Architect không muốn thêm `season.fresh` vào model, fallback **không
 │   │ │   Côn trùng  │  │ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐  │ │     │
 │   │ │        2/5   │  │ │  ảnh   │ │  ảnh   │ │   ?    │ │  ảnh   │  │ │     │
 │   │ │   Hang   4/8 │  │ │        │ │        │ │        │ │        │  │ │     │
-│   │ │   Tem    1/6 │  │ │ Cá rô  │ │ Cá diếc│ │ ven    │ │ Cá trê │  │ │     │
+│   │ │   Tem    1/8 │  │ │ Cá rô  │ │ Cá diếc│ │ ven    │ │ Cá trê │  │ │     │
 │   │ │   Nhật ký    │  │ └────────┘ └────────┘ └────────┘ └────────┘  │ │     │
 │   │ │              │  │ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐  │ │     │
 │   │ │              │  │ │   ?    │ │   ?    │ │        │ │        │  │ │     │
@@ -316,7 +318,7 @@ Mỗi mục: `Button` toggle, **200 × 52**, gap 8. Nội dung: icon 20 px (trá
 | 2 | `hoa` | Hoa & cây | `sprout` (`ui/icons/sprout.svg`) | `7/7` |
 | 3 | `trung` | Côn trùng | `fireflies` | `2/5` |
 | 4 | `hang` | Vật phẩm hang | `poi_cave` | `4/8` |
-| 5 | `tem` | Tem | `poi_dot` | `1/6` |
+| 5 | `tem` | Tem | `poi_dot` | `1/8` |
 | 6 | `nhat_ky` | Nhật ký | `quest` | số dòng (tối đa 30) |
 
 Chân rail:
@@ -437,29 +439,34 @@ Mục 100% (ví dụ Hoa 7/7): số đếm đậm hơn (600) + một dấu ✓ n
 - Trang sách (`dinh_than`, `quat_ba_tieu`) là mục `hang` — card của chúng dùng khung ảnh **dọc** (120 × 132 trong khung 172 × 132, canh giữa) để đọc ra "trang giấy" chứ không phải "đồ vật". Đây là ngoại lệ duy nhất về tỉ lệ ảnh.
 - Mục `tier` cao (Quý/Huyền thoại) có chấm 6 px — tab này là nơi chấm có tác dụng nhất.
 
-### 5.7 Tab Tem (6 mục) — bố cục riêng
+### 5.7 Tab Tem (8 mục) — bố cục riêng
 
-Tem không phải ảnh chụp; nó là **con tem giấy có răng cưa**. Vì vậy tab này dùng lưới 3 cột, card 240 × 150.
+Tem không phải ảnh chụp; nó là **con tem giấy có răng cưa**. Tab này dùng lưới **3 cột** (`assets/data/album.json` đặt `"columns": 3` cho tab `tem`), card tem 240 × 150 (`STAMP_SIZE`, `AlbumPanel.gd:47`) — card lớn hơn card ảnh vì tem phải chứa cả tên lẫn dòng chữ.
+
+**Đối chiếu code (main `98eaf9f`, `AlbumPanel.gd::_draw_stamp()`):**
+
+- **8 tem, cả 8 đều là tem mốc** (`"source": "milestone"`), không phải tem mùa: `tem_khai_so` (mở sổ lần đầu), `tem_ca_dau` (con cá đầu), `tem_hoa_dau`, `tem_vuon_dau` (vụ gặt đầu), `tem_hom_dau` (hòm đầu), `tem_truyen_cay_gao`, `tem_truyen_dinh_thu`, `tem_truyen_soi` (3 tem chuyện — nghe hết một truyện được một tem). Thiết kế cũ ở đây vẽ 6 tem theo 6 mùa; code đã đi theo hướng tem mốc — ghi nhận theo code (Q8, §14).
+- 8 tem × 3 cột = **3 hàng** (3 + 3 + 2). Rộng: 3 × 240 + 2 × 20 = 760 ≤ 820 ✔ (canh trái). Cao: 3 × 150 + 2 × 20 = 490 > 426 → lưới **cuộn dọc** (vùng nội dung nằm trong `ScrollContainer`, cuộn ngang tắt — như tab ảnh đông).
+- Tem đã dán: ruột `PHOTO_MAT` + nền son pha loãng (`WAX` α 0.12), tên tem 16/600 `INK`, dòng *"đã dán"* 12 px `INK_SOFT` — chữ luôn đạt tương phản, không bao giờ nền màu đặc.
+- Tem chưa có: ruột `PHOTO_MAT_EMPTY`, `?` 26 px + dòng *"(chưa có tem)"* 12 px, màu `INK_SOFT`.
+- Răng cưa: vẽ bằng `draw_circle` màu giấy ở mỗi 12 px dọc 4 cạnh (đường kính 6) — đúng thiết kế gốc, không cần texture/asset.
+- Tem là nhóm duy nhất **100% vẽ bằng code** — không cần asset ảnh.
 
 ```
- TEM                                              1/6   ▓▓░░░░░░░░
+ TEM                                              1/8   ▓▓░░░░░░░░░░
  ──────────────────────────────────────────────────────────────
- ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮
- ┊   MÙA HÈ NĂM ẤY   ┊ ┊        ?         ┊ ┊        ?         ┊
- ┊    (hình mùa)     ┊ ┊   (chưa có tem)  ┊ ┊   (chưa có tem)  ┊
- ┊   đã dán           ┊ ┊                  ┊ ┊                  ┊
- ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯
- ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╮
- ┊        ?         ┊ ┊        ?         ┊ ┊        ?         ┊
- ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╯
- "Mỗi mùa một con tem. Tem dán vào sổ, không mua được."
+ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮
+ ┊ Tem khai sổ    ┊ ┊ Tem cá đầu    ┊ ┊      ?        ┊
+ ┊   đã dán       ┊ ┊   đã dán       ┊ ┊ (chưa có tem)  ┊
+ ╰┄┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄╯
+ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄┄┄┄╮
+ ┊      ?        ┊ ┊      ?        ┊ ┊      ?        ┊  ← 3 tem chuyện
+ ╰┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄┄┄┄╯
+ ╭┄┄┄┄┄┄┄┄┄┄╮ ╭┄┄┄┄┄┄┄┄┄┄╮
+ ┊      ?        ┊ ┊      ?        ┊                      ← 2 tem cuối
+ ╰┄┄┄┄┄┄┄┄┄╯ ╰┄┄┄┄┄┄┄┄┄╯
+ "Mỗi cột mốc một con tem. Tem dán vào sổ, không mua được."
 ```
-
-- Răng cưa: vẽ bằng `draw_circle` nền giấy ở mỗi 12 px dọc 4 cạnh (đường kính 6) — rẻ hơn texture, và không cần asset.
-- Tem đã có: nền là **màu mùa pha loãng** (`mua_he` ấm vàng, `mua_mua_bao` xanh mực, `trung_thu` hổ phách, `tet` đỏ son, `lua_chin` vàng lúa, `mua_dieu` xanh trời) ở α 0.18 trên `PHOTO_MAT` — **không bao giờ là màu đặc**, để chữ `INK` trên đó luôn ≥ 5:1. Tên mùa 16/600, một hình mờ (mặt trời / mây / đèn lồng / hoa mai / bông lúa / cánh diều) vẽ bằng `_draw` cùng màu mùa ở α 0.35. **Không cần asset ảnh cho tem** — đây là nhóm duy nhất làm được 100% bằng code.
-- Tem chưa có: răng cưa vẫn vẽ, ruột là giấy sẫm + `?`, chữ *"(chưa có tem)"* 12 px.
-- Lưới 3 cột: 3 × 240 + 2 × 24 = 768 ≤ 820 (52 px dư bên phải, canh trái).
-- 2 hàng = 324 px ≤ 426 ✔.
 
 ### 5.8 Trạng thái 100% một tab
 
@@ -690,9 +697,9 @@ Tab Tem dùng `Grid` với `columns = 3` và `StampCard` thay `EntryCard` — **
 | `game/ui/album/DiaryPage.gd` | `Control` | trang kẻ dòng, dấu lặng, mép rách | đọc `model.diary` |
 | `game/ui/album/SeasonPage.gd` | `Control` | bưu thiếp tổng kết | đọc `model.season` |
 | `game/ui/AlbumModel.gd` | thuần | **của @Architect/SWE** — UI chỉ đọc | đã có trong TECH-DESIGN §4.8 |
-| `GameHUD.gd` (sửa) | | `album`, `open_album()`, `album_open()`, nhánh `J` | ~20 dòng |
-| `SceneRebuilder.gd` (sửa) | | `_ui_menu_active()` thêm `album_open()` | 1 dòng |
-| `JournalPanel.gd` (sửa) | | thay dòng "Sắp có…" bằng nút Mở Album | ~12 dòng |
+| `GameHUD.gd` (sửa) | | ✅ đã làm (W1.12): `album`, `open_album()`, `album_open()`, nút Book + nhánh `J` | ~20 dòng |
+| `SceneRebuilder.gd` (sửa) | | ✅ đã làm (`bf7f431`): `_ui_menu_active()` thêm `album_open()` | 1 dòng |
+| `JournalPanel.gd` (sửa) | | ✅ đã làm (`7c8f239`): dòng "Sắp có…" thành nút **Mở Album** | ~12 dòng |
 
 **Không** tạo `assets/album/` mới nếu tránh được: đặt ảnh ở `assets/ui/album/` để thừa hưởng import **lossless** (CLAUDE.md: chỉ `assets/ui`, `assets/map`, `assets/textures` giữ lossless) và không phải thêm thư mục vào allowlist. Nếu Architect giữ `assets/album/` như TECH-DESIGN §4.2, phải đặt `.import` lossless cho cả thư mục — nếu không ảnh 2D sẽ bị nén VRAM và nhoè ở 190 px.
 
@@ -752,8 +759,8 @@ Những gì contract **đã đủ** và UI dựa vào:
 
 | Hành động | Bàn phím | Tay cầm | Ghi chú |
 |---|---|---|---|
-| Mở Album | `J` → tab Bộ sưu tập → `Enter` | — | không thêm hotkey toàn cục (§0.2) |
-| Đóng | `Esc` · `J` · nút `X` | `B` · `Start` | `J` phải `set_input_as_handled()` để `GameHUD` không mở lại Sổ tay |
+| Mở Album | **nút Book** rail trái (`GameHUD.gd:154`) **hoặc** Sổ tay → Bộ sưu tập → nút **"Mở Album"** (`7c8f239`) | — | `J` **không mở** được Album — `J` chỉ mở Sổ tay và đóng Album khi Album đang mở (§0.2); không thêm hotkey toàn cục |
+| Đóng | `Esc` · `J` · nút "Đóng" | `B` · `Start` | `J` phải `set_input_as_handled()` để `GameHUD` không mở lại Sổ tay |
 | Đổi tab | `←` `→` · `A` `D` · `1…6` | `LB` / `RB` · `D-pad ←→` | `1…6` = thứ tự rail |
 | Di chuyển trong lưới | `↑` `↓` `←` `→` · `W` `A` `S` `D` | `D-pad` / stick trái | trái/phải hết hàng thì sang card kế (wrap trong tab) |
 | Chọn card | `Enter` · `Space` | `A` | cập nhật dòng chú thích; **không** mở màn mới |
@@ -874,7 +881,7 @@ Godot **không có** ARIA, không có screen-reader bridge cho Control. Vì vậ
 | **Q5** | Phần thưởng khi đủ bộ (spec §4 có, PRD không đưa vào W2) | @ProductSpec | **không** thưởng, không toast 100% | Nếu có thưởng, thêm 1 dòng ở §5.8 và 1 action |
 | **Q6** | Ảnh ở `assets/ui/album/` (lossless sẵn) hay `assets/album/` (TECH-DESIGN §4.2) | @Architect | `assets/ui/album/` | Nếu giữ `assets/album/`, phải set import lossless cho thư mục |
 | **Q7** | Tổng kết mùa tự mở: `season.fresh` (save) hay `settings.cfg` (UI-local) | @Architect | `settings.cfg` | Không ảnh hưởng UI, chỉ 1 chỗ đọc |
-| **Q8** | 3 điểm nội dung ở TECH-DESIGN §4.1 (côn trùng = nhìn thấy, tem = 6 mùa, không có "ảnh chụp") | @ProductSpec | theo TECH-DESIGN | Đổi số mục → đổi số đếm, không đổi bố cục |
+| **Q8** | 3 điểm nội dung ở TECH-DESIGN §4.1 (côn trùng = nhìn thấy, tem = 6 mùa, không có "ảnh chụp") | @ProductSpec | **Code đã đi trước**: thực tế là **8 tem mốc**, không phải 6 tem mùa (`album.json`, §5.7 đã sửa theo); côn trùng = nhìn thấy đúng thiết kế | Đổi số mục → đổi số đếm, không đổi bố cục — đã giữ đúng: 8 tem, 3 cột, bố cục không đổi |
 
 Câu hỏi **không** cần chốt (tôi đã quyết theo mặc định hợp lý): 4 cột, rail dọc, 6 tab, thứ tự in sẵn, nhật ký mới-nhất-trên, không hotkey mới, không `.tscn`.
 
@@ -885,8 +892,8 @@ Câu hỏi **không** cần chốt (tôi đã quyết theo mặc định hợp l
 Thứ tự làm — mỗi bước phải xong trước bước sau:
 
 1. `AlbumModel.build()` theo TECH-DESIGN §4.8 (+ A1–A4 nếu Architect đồng ý) và test `tests/ui/test_album_model.gd`.
-2. `AlbumPanel` khung + `Dim` + `RpgMenuFrame` + `open()/close()` + pause + `closed` — **chưa có nội dung**. Kiểm: mở/đóng bằng Esc, `_ui_menu_active()` đúng.
-3. `GameHUD.open_album()/album_open()` + nhánh `J` + nút "Mở Album" trong `JournalPanel` (thay dòng "Sắp có…").
+2. ✅ **Đã làm** (W1.12 + `bf7f431`): khung panel + pause + `closed` + `_ui_menu_active()` coi Album đang mở là UI menu (có test khoá).
+3. ✅ **Đã làm** (W1.12 + `7c8f239`): `GameHUD.open_album()/album_open()` + nút Book + nhánh `J` (J đóng Album, không mở Album) + nút "Mở Album" trong `JournalPanel` (thay dòng "Sắp có…").
 4. `AlbumRail` + chuyển tab + nhớ focus.
 5. `AlbumTab` + `EntryCard` (đã gặp / chưa gặp / mới / lỗi ảnh).
 6. `StampCard` + tab Tem.
@@ -903,8 +910,8 @@ Thứ tự làm — mỗi bước phải xong trước bước sau:
 
 Nói thẳng để không ai đọc tài liệu này thành "đã chạy":
 
-- **Chưa có scene, chưa có ảnh render.** Toàn bộ wireframe ở trên là hình vẽ bằng chữ; chưa có pixel nào của Album được dựng. Lần render thật đầu tiên là bước 2 của checklist, và tôi sẽ kiểm ảnh đó trước khi nói "giao diện đã đúng".
+- **Chưa có ảnh render đối chiếu.** Panel đã có code thật (W1.12, `game/ui/AlbumPanel.gd`, dựng Control thuần code — không `.tscn` đúng §9.1) nhưng **chưa chụp ảnh render trong Godot**; wireframe ở trên vẫn là hình vẽ bằng chữ. Tôi sẽ kiểm ảnh render thật trước khi nói "giao diện đã đúng".
 - **Số đo lấy từ đọc code, không từ chạy game.** 1120 × 648, 4 cột, 190 × 182 là tính từ `RpgMenuFrame` (margin 24/18, dải 66/70) + `RpgMenuTheme` + canvas 1280 × 720. Nếu `MenuFrame` vẽ khác thực tế khi chạy, các số này lệch — bước 2 phải chỉnh lại.
 - **Tương phản** tính bằng công thức WCAG trên hex, chưa đo bằng máy.
 - **`assets/ui/album/` chưa tồn tại** (`Test-Path` = false) và không có ảnh nào — trạng thái S5/S6 là thiết kế cho tình huống đó, không phải mô tả hiện trạng.
-- **Chưa chốt Q1–Q8** — mọi chỗ phụ thuộc đều đã có fallback, nhưng fallback không phải quyết định cuối.
+- **Chưa chốt lại Q1–Q7** — Q8 đã có câu trả lời theo code (8 tem mốc, §5.7); Q1–Q7 mọi chỗ phụ thuộc đều đã có fallback, nhưng fallback không phải quyết định cuối.
