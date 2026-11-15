@@ -42,7 +42,7 @@ func test_every_technique_is_a_disc_of_the_picture() -> void:
 	check(hud.find_child("SkillSwap", true, false) == null, "no page swap button: nothing is hidden")
 	check(hud.slots.size() == 15, "all techniques including fan have a slot")
 	var orb: Control = hud.slots[0][0]
-	check(orb.size.x >= 100.0, "the attack disc is big (%.0f)" % orb.size.x)
+	check(orb.size.x >= 88.0, "the attack disc is a 44 dp tap target (%.0f)" % orb.size.x)
 	var discs: Array = []
 	for si in hud.slots.size():
 		var slot = hud.slots[si][0]
@@ -63,10 +63,13 @@ func test_every_technique_is_a_disc_of_the_picture() -> void:
 	hud.free()
 
 
-# The discs sit on two even arcs round the orb: one radius per arc, the same
-# gap orb to arc and arc to arc, the same spacing along an arc, and the outer
-# arc's ends EDGE off the screen edges.
-func test_discs_on_even_arcs() -> void:
+# The discs sit on the honeycomb lattice of UI-HUD-CORNER §2 (R1, 15/11): the
+# orb takes the corner prime spot, four rows step up-left from it — even rows
+# on the orb's column, odd rows offset half a step — every neighbour
+# CombatHUD.STEP_X / STEP_Y apart, every face CombatHUD.EDGE off the right and
+# bottom edges. The positions below are the doc's verified table, so any
+# re-shuffle of the lattice turns this test red.
+func test_discs_on_the_corner_lattice() -> void:
 	var hud := CombatHUD.new()
 	hud.setup(SkillGame.new())
 	var art = preload("res://game/ui/HudArt.gd")
@@ -75,27 +78,42 @@ func test_discs_on_even_arcs() -> void:
 	for entry in hud.slots:
 		var slot = entry[0]
 		at[str(slot.glyph)] = [origin + slot.position + slot.size * 0.5, float(slot.disc_r)]
+	var want := {
+		"stick": [Vector2(1190, 630), CombatHUD.ORB_R],
+		"kame": [Vector2(1100, 630), CombatHUD.FACE_R], "heal": [Vector2(1010, 630), CombatHUD.FACE_R], "water": [Vector2(920, 630), CombatHUD.FACE_R],
+		"dash": [Vector2(1145, 552), CombatHUD.FACE_R], "kick": [Vector2(1055, 552), CombatHUD.FACE_R], "meditate": [Vector2(965, 552), CombatHUD.FACE_R], "fan": [Vector2(875, 552), CombatHUD.FACE_R],
+		"parry": [Vector2(1190, 474), CombatHUD.FACE_R], "shield": [Vector2(1100, 474), CombatHUD.FACE_R], "quake": [Vector2(1010, 474), CombatHUD.FACE_R], "fireflies": [Vector2(920, 474), CombatHUD.FACE_R],
+		"star_leap": [Vector2(1145, 396), CombatHUD.FACE_R], "dinh_than": [Vector2(1055, 396), CombatHUD.FACE_R], "whirlwind": [Vector2(965, 396), CombatHUD.FACE_R],
+	}
+	check(want.size() == at.size(), "every glyph is on the lattice (%d)" % at.size())
 	var orb: Vector2 = at["stick"][0]
-	var ring_r: float = float(at["stick"][1]) + CombatHUD.GAP
-	var low := Vector2(INF, INF)
-	for ring in CombatHUD.RINGS:
-		var dr: float = ring[0]
-		var glyphs: Array = ring[2]
-		ring_r += dr
-		var spacing := -1.0
-		for i in glyphs.size():
-			var g: String = glyphs[i]
-			var c: Vector2 = at[g][0]
-			check(absf(float(at[g][1]) - dr) < 0.01, "%s has its arc's radius" % g)
-			check(absf(c.distance_to(orb) - ring_r) < 0.01, "%s sits on its arc (%.1f vs %.1f)" % [g, c.distance_to(orb), ring_r])
-			low = low.min(Vector2(art.W - c.x - dr, art.H - c.y - dr))
-			if i > 0:
-				var d: float = c.distance_to(at[glyphs[i - 1]][0])
-				if spacing < 0.0:
-					spacing = d
-				check(absf(d - spacing) < 0.01 and d - 2.0 * dr >= 6.0, "%s/%s evenly spaced, apart (%.2f)" % [glyphs[i - 1], g, d - 2.0 * dr])
-		ring_r += dr + CombatHUD.GAP
-	check(absf(low.x - CombatHUD.EDGE) < 0.05 and absf(low.y - CombatHUD.EDGE) < 0.05, "the outer arc keeps EDGE off both edges (%s)" % low)
+	check(absf(orb.x - (art.W - CombatHUD.EDGE - CombatHUD.ORB_R)) < 0.05, "the orb keeps EDGE off the right edge")
+	check(absf(orb.y - (720.0 - CombatHUD.EDGE - CombatHUD.ORB_R)) < 0.05, "the orb keeps EDGE off the bottom edge")
+	var min_face := INF
+	var min_tap := INF
+	for g in want:
+		if not at.has(g):
+			check(false, "%s is on the lattice" % g)
+			continue
+		var c: Vector2 = at[g][0]
+		var w: Vector2 = want[g][0]
+		check(c.distance_to(w) < 0.05, "%s sits at its lattice place (%.1f,%.1f vs %.1f,%.1f)" % [g, c.x, c.y, w.x, w.y])
+		check(absf(float(at[g][1]) - float(want[g][1])) < 0.05, "%s keeps its face radius" % g)
+		for h in want:
+			if h == g or not at.has(h):
+				continue
+			var other: Vector2 = at[h][0]
+			var dist: float = c.distance_to(other)
+			if dist > 0.01:
+				min_face = min(min_face, dist - float(at[g][1]) - float(at[h][1]))
+				min_tap = min(min_tap, dist - 88.0)
+	check(min_face >= 12.0, "no two faces closer than 12 px (%.1f)" % min_face)
+	check(min_tap >= 2.0, "no two tap circles closer than 2 px (%.1f)" % min_tap)
+	# the rare discs sit furthest from the thumb: EXTRA_DISCS on the top row,
+	# the fan at row B's far end
+	for g in ["dinh_than", "whirlwind"]:
+		check(absf(float(at[g][0].y) - 396.0) < 0.05, "%s stays on the top row" % g)
+	check(absf(float(at["fan"][0].x) - 875.0) < 0.05, "the fan keeps row B's far end")
 	hud.free()
 
 func _ancestors_visible(node: Control, root: Control) -> bool:

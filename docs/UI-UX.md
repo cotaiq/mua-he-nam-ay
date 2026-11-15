@@ -4,7 +4,7 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
 | **Tài liệu** | Thiết kế UI/UX tổng: kiến trúc thông tin, design system, HUD desktop + mobile, chế độ HUD theo hoạt động, màn hình từng phase, trạng thái, accessibility, bàn giao |
-| **Phiên bản** | v1.3 — 2026-11-15 (v1.0: 2026-11-14) |
+| **Phiên bản** | v1.4 — 2026-11-15 (v1.3 cùng ngày; v1.0: 2026-11-14) |
 | **Tác giả** | @UI-Designer |
 | **Nguồn** | `docs/PRD.md` v2.10 (bản gốc v2.1 — US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
 | **Đo từ code** | `GameHUD.gd` (923 dòng), `CombatHUD.gd`, `HudRadialLayout.gd`, `game/ui/HudArt.gd`, `game/ui/MapPanel.gd`, `game/quest/JournalPanel.gd` (426 dòng), `game/puzzle/PuzzlePanel.gd`, `game/life/UiKit.gd`, `game/menu/RpgMenuFrame.gd`, `RpgMenuTheme.gd`, `game/cave2/SecretCave.gd`, `game/life/vehicles/Bicycle.gd`, `TouchJoystick.gd`, `AutoQuality.gd`, `project.godot` |
@@ -235,6 +235,8 @@ Dùng nguyên §1.3. Bảng dưới chỉ bổ sung **màu ngữ nghĩa** cho tr
 | Nhịp trong panel | 6 / 8 / 10 / 12 / 14 / 20 | `_menu_group`, `UiKit`, `PuzzlePanel` |
 | Bán kính | 8 (toast), 13 (thanh đáy), 16 (khung menu), 18 (panel nội dung) | `GameHUD.gd:330,362,565,609` |
 | Lề trong `MenuFrame` | 24 ngang / 18 dọc | `RpgMenuFrame.gd:5-9` |
+
+> **Thiết kế lại cụm góc dưới-phải (15/11, R1 của Sếp):** mọi hằng `GAP`/`EDGE`/`RINGS` của vòng chiêu sẽ đổi theo **`docs/UI-HUD-CORNER.md`** — lattice tổ ong 4 hàng bám góc, mặt đĩa 64 px (orb 80), vùng chạm ẩn 88 px, Nhảy/E chuyển cột cạnh trái cụm. Bảng ở mục này phản ánh **code hiện tại**; khi SWE implement xong, đồng bộ lại theo UI-HUD-CORNER §2.
 | Dải đầu/cuối khung giấy | 66 / 70 | `RpgMenuFrame.gd:30-31` |
 
 ### 3.4 Khoảng cách chạm (bảng quyết định)
@@ -346,6 +348,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 - **Joystick hiện tại đã đúng** (164 px = 82 dp). Giữ nguyên.
 - **Vòng kỹ năng 15 chiêu về đủ 15 đĩa quanh orb (hoàn tác 15/11/2026 theo yêu cầu Thuong).** Bản `7fb15be`: orb đánh thường + 2 vòng cung (inner 5 chiêu bước 52°, outer 9 glyph bước 26°), đĩa 90 px, mọi chiêu bấm được ngay một chạm. Phương án A (`b873abc`) từng giữ 5 chiêu + nút "…" mở trang 9 chiêu, nhưng người chơi chốt giấu chiêu là thao tác vô dụng trong combat — "đưa hub về như cũ".
 - Đo thật (`tools/MeasureHudDiscs.gd`, bản 15 đĩa): cụm 490×490 ở góc phải dưới = **26%** canvas — đánh đổi người chơi chấp nhận; Nhảy/E nằm trong miệng cung như `7fb15be`.
+- **15/11 tối: Sếp chơi thử và chốt ngược — cụm này "quá to, sắp xếp không thông minh, dư trống trong góc, tràn ra ngoài, che hết màn hình" (R1). Thiết kế thay thế đã chốt số đo trong `docs/UI-HUD-CORNER.md`**: quạt tổ ong bám góc (orb 80 px ngồi ngay góc, 14 đĩa 64 px, vùng chạm ẩn 88 px = 44 dp), bbox còn **387×306 = −50,7% diện tích**, Nhảy/E rời miệng cung sang cột cạnh trái cụm (vẫn 88 px, vẫn ≥ 96 px mép). Chưa code — chờ @SWE-Builder theo UI-HUD-CORNER §7.
 
 > **Chốt 14/11/2026 (@Architect): phương án A — 5 đĩa vòng + nút "…" + trang 9 chiêu, đã làm ở `b873abc` (W1.8d).** *(Hoàn tác 15/11/2026 theo yêu cầu trực tiếp của Thuong khi chơi thử `--touch-controls`: "đưa hub về như cũ ngay" — mọi chiêu phải bấm được ngay một chấm, không thêm thao tác. Mọi đo đạc plan A dưới đây chỉ còn giá trị lịch sử.)* Số đo rect thật (headless): cụm chiêu `x 986..1268, y 426..708` (282×282); nút Nhảy `x 890..978, y 452..540` và nút E `x 890..978, y 560..648` **không chồng** lên (cách 8 px). **Phương án loại:** giữ đủ 15 đĩa 90 px — cụm 490×490 = **26,1%** canvas và đè la bàn nhiệm vụ (`QuestHud` ở `y 295..333`); vòng wedge bán kính cũ — đĩa chỉ 44–50 px (21–24 dp), dưới ngưỡng 88 px.
 
@@ -357,7 +360,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 | Trái/phải | 40 px | tai máy, notch khi xoay ngang |
 | Trên | 24 px | camera đục lỗ |
 
-Cụm nút sát góc **đã nhấc lên 48 dp cả hai mép** (`330ce43`): đo thật (`tools/MeasureHudDiscs.gd`) — nút Nhảy cách mép phải **96 px** / mép đáy **200 px**, nút E cách **96 px / 96 px**, đĩa gần nhất (Lá chắn) cách cặp nút **6,4 px** — không chồng, không vào vùng gesture. Joystick đã nhấc xong ở W1.8c: `TOUCH_EDGE := 96` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`).
+Cụm nút sát góc **đã nhấc lên 48 dp cả hai mép** (`330ce43`): đo thật (`tools/MeasureHudDiscs.gd`) — nút Nhảy cách mép phải **96 px** / mép đáy **200 px**, nút E cách **96 px / 96 px**, đĩa gần nhất (Lá chắn) cách cặp nút **6,4 px** — không chồng, không vào vùng gesture. Joystick đã nhấc xong ở W1.8c: `TOUCH_EDGE := 96` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`). Thiết kế mới (`UI-HUD-CORNER.md`) giữ nguyên hai ranh này: mặt đĩa ≥ 50 px (25 dp) mép phải/đáy, Nhảy/E ≥ 96 px — chỉ vị trí cặp nút đổi (cột cạnh trái cụm), rule không đổi.
 
 ### 5.3 Bảng kiểm parity: mọi hành động có đường chạm?
 
@@ -861,6 +864,7 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 
 ## 15. Changelog
 
+- **v1.4 — 15/11/2026 (@UI-Designer):** thêm tài liệu thiết kế **`UI-HUD-CORNER.md`** (R1 của Sếp: cụm vòng chiêu góc dưới-phải quá to, che màn hình). Thiết kế mới: quạt tổ ong bám góc — orb 80 px tại (1190, 630), 14 đĩa mặt 64 px trên lattice 90×78, vùng chạm ẩn 88 px = 44 dp (giữ ngưỡng AC), bbox 490→**387×306 px (−50,7%)**, cặp Nhảy/E chuyển sang cột (740..828) cạnh trái cụm giữ rule mép 96 px, feed thu `offset_right 140→88`. Con số trong §3.3 vẫn là code hiện tại cho tới khi SWE implement; §5.1/§5.2 đã ghi chú chuyển tiếp. Docs-only, không đụng code.
 - **v1.3 — 15/11/2026 (@UI-Designer):** đồng bộ §3.3 và §5.2 với HUD sau `330ce43` (AC-03B.4): `GAP` cụm dưới 10 → **96 px = 48 dp** cả hai mép, thêm dòng `ACTION_STEP` 104 và `CombatHUD.EDGE` 50 (nhấc cung 38 px theo đường chéo); câu cảnh báo "27 px trong vùng gesture" ở §5.2 đổi thành **đã nhấc**, kèm số đo thật từ `tools/MeasureHudDiscs.gd`: Nhảy mép phải **96 px** / mép đáy **200 px**, E **96/96 px**, đĩa gần nhất cách cặp nút **6,4 px**, không chồng. Không đổi AC, không đụng code/test.
 - **v1.2 — 15/11/2026 (`e678c13`):** đồng bộ theo HEAD `baff801` — Album/Sổ đã có code (W1.11–15), hoàn tác phương án A về 15 đĩa quanh orb, chốt 2 điểm lệch spec với PRD v2.10 (AC-06.4, AC-07.3).
 - **v1.1 — 14/11/2026:** đồng bộ W1.8 — nút Nhảy/E 88 px, joystick `TOUCH_EDGE` 96 px, bảng khoảng cách chạm, phương án A tạm chốt (sau đó hoàn tác ở v1.2).

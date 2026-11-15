@@ -79,7 +79,10 @@ func set_disc(r: float, glyph_at: Rect2) -> void:
 
 
 func hit_radius() -> float:
-	return disc_r * (HIT_F if glyph != "stick" else ORB_EDGE_F)
+	# UI-HUD-CORNER §1: the tap circle is 44 px (88 px = 44 dp) on every disc,
+	# drawn faces are smaller (orb 40, techniques 32) — the extra ring is
+	# transparent glass that only catches taps.
+	return maxf(disc_r, 44.0)
 
 
 func set_state(is_locked: bool, is_active: bool) -> void:
@@ -388,7 +391,7 @@ const EDGE_F := 0.99
 const ARC_IN := 0.75
 const ARC_OUT := 0.935
 const ORB_EDGE_F := 0.97
-const HIT_F := 1.0 # W1.8c: the whole face is the touch target (45 px radius = 90 px = 45 dp)
+const HIT_F := 1.0 # kept for the cooldown overlay's inset maths (set_disc); the tap circle is hit_radius()
 # glyph: [face, mid arc ("" = none), light arc, a0]
 const DISC := {
 	"heal": ["256d57", "4cc278", "8be5b1", 95.0],

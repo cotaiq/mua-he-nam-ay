@@ -6,27 +6,33 @@ const SLOTS := [["Q", "combo", "Gậy", "stick", "act_attack"], ["K", "kame", "C
 const HudArt = preload("res://game/ui/HudArt.gd")
 # The two techniques the reference picture does not show: shown only once learnt.
 const EXTRA_DISCS := {"dinh_than": true, "whirlwind": true}
-# The thumb cluster (logical px): the attack orb in the bottom-right corner and
-# the techniques on two concentric arcs round it, each arc centred on the
-# corner's diagonal (MID_DEG, screen degrees: 180 = left, 270 = up). RINGS rows
-# are [disc radius, degrees between neighbours, glyphs]: the inner arc's step is
-# twice the outer's, so every inner disc lines up with every other outer one.
-# GAP is the gap orb to arc and arc to arc; the outer arc's ends keep EDGE off
-# the screen edges, which places the orb. The outer arc's two end places belong
-# to the EXTRA_DISCS, so until they are learnt the arc shows 7, still centred.
-const ORB_R := 57.4
-const GAP := 12.0
-# W1.8d2 (AC-03B.4): the Jump / E pair sits 96 px off the corner now
-# (GameHUD.GAP), so the whole ring lifts 38 px along the diagonal: the arc's
-# up-right end disc clears the pair, and every disc still keeps EDGE off the
-# right and bottom edges.
+# The thumb cluster (logical px, UI-HUD-CORNER §2): the attack orb sits in the
+# bottom-right corner and the fourteen techniques stack on a honeycomb lattice
+# of four rows that steps up-left from it — even rows (A, C) share the orb's
+# column, odd rows (B, D) are offset half a step, every neighbour exactly
+# STEP_X / STEP_Y apart so the invisible 88 px tap circles keep 2 px of air.
+# The drawn faces are smaller than the tap circles (orb 80 px, discs 64 px);
+# HotbarSlot.hit_radius() holds the 44 dp touch target. EXTRA_DISCS and the fan
+# take the outer places (row D and row B's far end) so the rarely-there discs
+# sit furthest from the thumb.
+const ORB_R := 40.0 # the attack orb's face radius (80 px face)
+const FACE_R := 32.0 # a technique disc's face radius (64 px face)
+const TAP_R := 44.0 # every disc's tap radius: 88 px = 44 dp (HotbarSlot.hit_radius)
+# EDGE keeps the orb's face 50 px off the right and bottom edges (25 dp).
 const EDGE := 50.0
-const MID_DEG := 225.0
-# W1.8c: 45 px radius = a 90 px disc, so every face is a 44 dp touch target on
-# a phone (0.5 canvas scale). The two arcs widen to 208 deg (26 deg a step,
-# twice that inside) so neighbours keep 7 px of air; the cluster takes the
-# bottom-right quarter and the Jump / E buttons sit in the arc's mouth.
-const RINGS := [[45.0, 52.0, ["kame", "dash", "kick", "parry", "shield"]], [45.0, 26.0, ["dinh_than", "quake", "star_leap", "water", "meditate", "heal", "fireflies", "fan", "whirlwind"]]]
+const STEP_X := 90.0 # horizontal step within a row
+const STEP_Y := 78.0 # row pitch (hex: the diagonal comes to STEP_X)
+const ORB_C := Vector2(1190.0, 630.0)
+# The lattice centres (UI-HUD-CORNER §2, verified by that doc's script):
+# row A (y 630): kame / heal / water; row B (y 552): dash / kick / meditate / fan;
+# row C (y 474): parry / shield / quake / fireflies; row D (y 396): star_leap /
+# dinh_than / whirlwind. The orb keeps (1190, 630).
+const DISC_AT := {
+	"kame": Vector2(1100, 630), "heal": Vector2(1010, 630), "water": Vector2(920, 630),
+	"dash": Vector2(1145, 552), "kick": Vector2(1055, 552), "meditate": Vector2(965, 552), "fan": Vector2(875, 552),
+	"parry": Vector2(1190, 474), "shield": Vector2(1100, 474), "quake": Vector2(1010, 474), "fireflies": Vector2(920, 474),
+	"star_leap": Vector2(1145, 396), "dinh_than": Vector2(1055, 396), "whirlwind": Vector2(965, 396),
+}
 const HudIcons = preload("res://game/HudIcons.gd")
 const INK := Color(0.96, 0.97, 0.95)
 const MUTED := Color(0.96, 0.97, 0.95, 0.62)
@@ -74,7 +80,7 @@ func setup(scene) -> void:
 	xp_bar.offset_top = -4
 	xp_bar.offset_bottom = 0
 	xp_bar.visible = false # not in the reference picture; the level badge shows the level
-	# The skill discs in the bottom-right corner (RINGS, _disc_of): the attack
+	# The skill discs in the bottom-right corner (DISC_AT, _disc_of): the attack
 	# orb and twelve techniques, learnt or not (locked ones are washed out with a
 	# padlock); dinh_than and whirlwind (EXTRA_DISCS) show only once learnt.
 	hotbar = Control.new()
@@ -91,8 +97,11 @@ func setup(scene) -> void:
 		var s = SLOTS[i]
 		var slot := preload("res://game/HotbarSlot.gd").new()
 		var d := _disc_of(str(s[3]))
-		slot.setup(s[0], s[2], s[3], s[4], d.z * 2.0)
-		var at := Rect2(Vector2(d.x, d.y) - Vector2.ONE * d.z, Vector2.ONE * d.z * 2.0)
+		# UI-HUD-CORNER §1: the control is the 88 px tap circle, bigger than the
+		# drawn face (64 px disc / 80 px orb) — the extra ring is transparent
+		# glass that only catches taps.
+		slot.setup(s[0], s[2], s[3], s[4], TAP_R * 2.0)
+		var at := Rect2(Vector2(d.x, d.y) - Vector2.ONE * TAP_R, Vector2.ONE * TAP_R * 2.0)
 		slot.position = at.position - box.position
 		slot.size = at.size
 		# the picture's glyph, kept where it sat on its own disc, scaled to this one
@@ -142,45 +151,27 @@ func setup(scene) -> void:
 	game.combat.respawned.connect(func(): _fade_target = 0.0)
 
 
-# A disc's centre and radius in logical px (RINGS round the orb).
+# A disc's centre and radius in logical px (the honeycomb lattice round the orb).
 static func _disc_of(glyph: String) -> Vector3:
-	var c := orb_centre()
 	if glyph == "stick":
-		return Vector3(c.x, c.y, ORB_R)
-	var r := ORB_R + GAP
-	for ring in RINGS:
-		var dr: float = ring[0]
-		var glyphs: Array = ring[2]
-		r += dr
-		var i := glyphs.find(glyph)
-		if i >= 0:
-			var a := deg_to_rad(MID_DEG + (float(i) - float(glyphs.size() - 1) * 0.5) * float(ring[1]))
-			return Vector3(c.x + r * cos(a), c.y + r * sin(a), dr)
-		r += dr + GAP
-	return Vector3(c.x, c.y, 0.0)
+		return Vector3(ORB_C.x, ORB_C.y, ORB_R)
+	var c: Vector2 = DISC_AT.get(glyph, ORB_C)
+	return Vector3(c.x, c.y, FACE_R)
 
 
-# The orb's centre: the outer arc's end discs keep EDGE off the right and
-# bottom edges (the arcs are symmetric about the diagonal).
+# The orb's centre: the corner prime spot (UI-HUD-CORNER §2) — its face keeps
+# EDGE off the right and bottom edges.
 static func orb_centre() -> Vector2:
-	var r := ORB_R + GAP
-	for ring in RINGS:
-		r += float(ring[0]) * 2.0 + GAP
-	var outer: Array = RINGS[RINGS.size() - 1]
-	var dr: float = outer[0]
-	r -= dr + GAP
-	var half := deg_to_rad(float(outer[1]) * float((outer[2] as Array).size() - 1) * 0.5)
-	var reach := r * cos(deg_to_rad(MID_DEG) + half) # how far right of the orb the up-right end disc sits
-	return Vector2(HudArt.W, HudArt.H) - Vector2.ONE * (EDGE + dr + reach)
+	return ORB_C
 
 
-# The cluster's box: from the top-left of all discs to the canvas corner (so
-# the discs, hung from the bottom-right corner, keep their places).
+# The cluster's box: from the top-left of all tap circles to the canvas corner
+# (so the discs, hung from the bottom-right corner, keep their places).
 func _disc_box() -> Rect2:
 	var lo := Vector2(INF, INF)
 	for s in SLOTS:
 		var d := _disc_of(str(s[3]))
-		lo = lo.min(Vector2(d.x - d.z, d.y - d.z))
+		lo = lo.min(Vector2(d.x, d.y) - Vector2.ONE * TAP_R)
 	return Rect2(lo, Vector2(HudArt.W, HudArt.H) - lo)
 
 
