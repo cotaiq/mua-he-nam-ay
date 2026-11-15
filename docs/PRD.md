@@ -4,10 +4,10 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.6** (đối chiếu `TECH-PLAN.md` v1.3 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
-| **Ngày** | 2026-11-14 |
+| **Phiên bản PRD** | **v2.9** (đối chiếu `TECH-PLAN.md` v1.5 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
+| **Ngày** | 2026-11-15 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
-| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` đã push, CI chạy thật; đo tại `c9c9c0d` |
+| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 hạ tầng (bước 1–10, 16, 17 + W1.8 HUD) đã push `main`; `main` @ `416e1bd`, CI GitHub chạy thật 8 lần (7 xanh + 1 đỏ chủ đích), test `1.114 run, 0 failed`; **R1 bước 11–15 (Album, Nhật ký, Save v5) đang làm, chưa xong**; đo tại `416e1bd` |
 | **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*` (3 file), `docs/superpowers/plans/*` (12 file), `game/core/CONTRACTS.md` |
 
 > **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file ngày 2026-11-14**, sau commit baseline `81f76b6`; riêng AC-01.1/01.4/01.5 và US-03 đo lại tại HEAD `82469ae` (sau R1 bước 1–3). Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
@@ -73,11 +73,11 @@
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Nhánh / commit | `main` @ **`c9c9c0d`** (đã push `origin/main`); `81f76b6` = **baseline source**; R1 bước 1–3 gộp vào `main` ở `1d842ab` (nhánh `chore/r1-ci` đã xoá sau merge) | nhánh làm việc hiện tại: `main`, cây sạch |
-| File tracked | **1.429** file, **36,8 MB** | đo tại `82469ae` (baseline `81f76b6`: 1.384 file / 35,1 MB); gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
-| Mục chưa commit | **0** — cây sạch | đo tại `82469ae`; baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
+| Nhánh / commit | `main` @ **`416e1bd`** (đã push `origin/main`); `81f76b6` = **baseline source**; R1 hạ tầng bước 1–10, 16, 17 đã gộp `main` (từ `1d842ab`); 3 fix người chơi 15/11: `532dfc5` / `df05802` / `416e1bd` (xem §12.4) | nhánh làm việc hiện tại: `main`, cây sạch |
+| File tracked | **1.437** file, **36,9 MB** | đo lại 15/11 tại `416e1bd` (baseline `81f76b6`: 1.384 file / 35,1 MB); gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
+| Mục chưa commit | **0** — cây sạch | đo tại `416e1bd`; baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
 | Remote | `github.com/1bilstar/mua-he-nam-ay` | source; asset sẽ sang GitLab (Q2) |
-| `.git` | **34,4 MB** | `git gc --aggressive` đã chạy tại `538dff6` (782 MB → 34,4 MB) |
+| `.git` | **35,6 MB** | `git gc --aggressive` đã chạy tại `538dff6` (782 MB → 34,4 MB); đo lại 15/11 tại `416e1bd`: 35,6 MB (tăng nhẹ do commit mới) |
 | `.gitignore` chặn | `assets/`, `android/`, `video/`, `baked/`, `artifacts/`, `node_modules/` | `git check-ignore` xác nhận từng mục |
 
 ### 1.2 Code & test
@@ -177,7 +177,7 @@
 | **R4** | APK **1.735 MB**, pck mang cả cây asset | 🟠 Cao (mobile) | đo từ `artifacts/release/` | **W1.3** |
 | **R5** | `SceneRebuilder.gd` 4.967 LOC gánh dựng cảnh + vòng lặp + camera + input + service + quick travel + ngày mới | 🟠 Cao | 216 KB | **W1.5** |
 | **R6** | ~~Test runner trả exit code 1~~ | 🟢 Hạ mức | đo hôm nay: **exit 0**; v1.1 ghi 1 | W1.4 (vẫn parse stdout) |
-| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — 4 lần: 1 đỏ có chủ đích, 3 xanh | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
+| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — 8 lần: 1 đỏ có chủ đích, 7 xanh (đo tại `416e1bd`) | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
 | **R8** | `.superpowers/sdd/base/` 8 bản `SceneRebuilder.gd` cũ | 🟡 TB | 357 file / 6,2 MB | **W1.6** |
 | **R9** | ~~`.git` 782 MB chưa `git gc`~~ | ✅ **Đã xử lý** | `git gc --aggressive` tại `538dff6`: 782 MB → **34,4 MB** | **W1.6** |
 | **R10** | Tài liệu lệch (xem §1.7) | 🟡 TB | D3–D6 | **W1.7** |
@@ -480,7 +480,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-03B.3** `[G]` Touch hiện **đủ 15 đĩa chiêu quanh orb** (2 vòng cung `RINGS` như `7fb15be`) — cả **15 chiêu** bấm được ngay một chạm, không nút "…", không trang giấu chiêu; bàn phím **ẩn cả vòng** (phím số mới có nghĩa). Không có hàng 15 ô riêng nào. *(Hoàn tác phương án A 15/11/2026 theo yêu cầu Thuong: giấu 9 chiêu sau một trang là thao tác vô dụng trong lúc combat.)*
 > *Ghi chú lịch sử — chốt 14/11/2026: phương án A từng làm ở `b873abc` (W1.8d) vì bản 15 đĩa 90 px phủ 26,1% canvas (490×490) và đè la bàn nhiệm vụ; 15/11/2026 Thuong chốt đánh đổi đó đáng giá để mọi chiêu bấm được ngay một chạm, hoàn tác về `7fb15be`.*
 **AC-03B.4** `[G]` Thanh đáy và joystick cách mép màn hình ≥ **48 dp** (ngoài vùng gesture hệ điều hành).
-> *Trạng thái 14/11/2026:* **chưa đạt** — `GAP := 24` px = **12 dp** cho cụm nút hành động; joystick theo toạ độ ảnh gốc cách đáy **33 px ≈ 16,6 dp**, cách trái **29,7 px ≈ 15 dp**. Chưa có thay đổi nào cho AC này.
+> *Trạng thái 15/11/2026, đọc code tại `416e1bd`:* **chưa đạt** — cụm nút hành động vẫn cách góc phải-đáy `GAP := 24` px = **12 dp** (< 48 dp), thanh đáy chưa đo lại ở bản 15 đĩa; riêng **joystick đã đạt**: `TOUCH_EDGE := 96.0` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`, W1.8c). Phần còn lại của AC này chưa có thay đổi nào.
 **AC-03B.5** `[M]` Chỉ sửa **4 file**: `GameHUD.gd`, `game/CombatHUD.gd`, `game/ui/MapPanel.gd`, `game/HudRadialLayout.gd`; `project.godot` **không đổi** (không đổi stretch mode/aspect — đổi cũng không cứu, xem §1.9 U2).
 > *Vì sao 4 file:* đường kính nút hành động **không nằm trong `GameHUD.gd`** mà ở `game/HudRadialLayout.gd:9` `const BUTTON := 60.0`; `ring_position()` trừ `BUTTON * 0.5` để căn tâm, nên sửa ở call-site `GameHUD.gd:402–404` sẽ **lệch cả vòng chiêu**. Đổi hằng số ở nguồn là cách duy nhất giữ vòng chiêu tròn.
 **AC-03B.6** `[T]` `run_tests.gd` vẫn `TESTS PASSED: 1114 run, 0 failed` sau khi sửa 4 file HUD.
@@ -983,7 +983,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.6.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.3), `UI-UX.md` + `UI-ALBUM.md`, và lần này đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 bước 1–3 đã gộp `main` (`1d842ab`); `main` @ `c9c9c0d` **đã push GitHub** và CI chạy thật 4 lần; **chưa export, chưa phát hành**.
+**SPEC ĐÃ KHÉP — v2.9.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.5), `UI-UX.md` + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 hạ tầng bước 1–10, 16, 17 đã gộp & push `main`; `main` @ `416e1bd`, CI GitHub chạy thật 8 lần (7 xanh + 1 đỏ chủ đích), test `1.114 run, 0 failed`. **R1 bước 11–15 (Album data+rules, Album UI 6 tab, hook 5 nguồn, Nhật ký, Save v5) chưa có dòng code — đang làm từ 15/11, R1 chưa xong.** **Chưa export, chưa phát hành.**
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1024,6 +1024,18 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 > **Việc còn phải làm ở tài liệu khác:** `UI-ALBUM.md` §5.7 còn ghi "Tab Tem (6 mục)" và câu "Sắp có: … tem mùa …" ở `:76` — **@UI-Designer** sửa cùng lúc với `AlbumPanel`; PRD không sửa hộ tài liệu UI.
 
 **Sửa đổi v2.8 (so với v2.7) — hoàn tác AC-03B.3 về 15 đĩa (15/11/2026, yêu cầu trực tiếp của Thuong khi chơi thử `--touch-controls`).** Không phải quyết định của PM: người chơi chốt rằng giấu 9 chiêu sau nút "…" + trang là thao tác vô dụng trong combat, "đưa hub về như cũ". Code hoàn tác về bản 2 vòng cung 15 đĩa của `7fb15be` (commit riêng, xoá `HudMoreButton.gd`); các chỗ nêu "phương án A" ở §1.9 U3, §5 W1.8, AC-03B.3, bảng chốt §11, bàn giao §12.2 đã ghi rõ ghi chú hoàn tác. Đánh đổi được người chơi chấp nhận: cụm 490×490 = 26% canvas, Nhảy/E trong miệng cung.
+
+**Sửa đổi v2.9 (so với v2.8) — đồng bộ trạng thái tài liệu với đĩa thật tại `main` @ `416e1bd` (15/11/2026); không đổi AC nào, không đổi phạm vi.** Header (phiên bản + trạng thái), §1.1 (nhánh/commit, file tracked, `.git`), R7 (số run CI), §12.3 và note trạng thái AC-03B.4 cập nhật theo HEAD thật; thêm §12.4 (nhật ký 3 lỗi 15/11). Lưu ý: các số đo `b873abc` trong mục v2.6 chỉ còn **giá trị lịch sử** — code đã hoàn tác về 15 đĩa; số đo hiện hành lấy từ `tools/MeasureHudDiscs.gd` (bản 15 đĩa). `TECH-PLAN.md` → v1.5, `UI-UX.md` → v1.1 cùng commit.
+
+### 12.4 Nhật ký sửa lỗi 15/11/2026
+
+3 lỗi người chơi báo khi chơi thử `--touch-controls`; 3 commit riêng đã push `main`; sau mọi commit test vẫn `1.114 run, 0 failed`. Mỗi lỗi có tool đo đứng (chạy lại được, kèm negative control) — nay là **cổng đứng** khi đụng HUD / NPC trên xe / scatter thực vật:
+
+| # | Lỗi | Commit | Sửa gì | Tool đo — kết quả |
+|---|---|---|---|---|
+| 1 | HUD touch giấu 9 chiêu sau nút "…" + trang (hoàn tác phương án A) | `532dfc5` | về 15 đĩa 90 px 2 vòng cung như `7fb15be`; xoá `HudMoreButton.gd`; Nhảy/E về miệng cung | `tools/MeasureHudDiscs.gd` — 15 đĩa, nhỏ nhất 90 px (45 dp), `failures: 0` |
+| 2 | Bánh xe xe đạp NPC lún ~10 cm dưới mặt đường vẽ | `df05802` | pose xe NPC lấy cao độ bề mặt vẽ (ray) thay cao độ terrain thô | `tools/CheckNpcBikes.gd` — PASS, 40 điểm đo, lệch tệ 0,000 m (negative control: mọi mẫu −0,09 m) |
+| 3 | Cây/tre mọc giữa đường | `416e1bd` | flora kiểm tra hành lang đường (VillageNav + transit, +1 m) ở mọi điểm đặt; WorldFlora bỏ cây trên đường khi build | `tools/CheckFloraOnRoads.gd` — PASS, 0 cây trên hành lang (trước fix: 211) |
 
 
 ---

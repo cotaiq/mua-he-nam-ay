@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
-| **Tài liệu** | TECH-PLAN v1.4 (kiến trúc tổng, phủ R1–R3) |
-| **Ngày** | 2026-11-14 |
+| **Tài liệu** | TECH-PLAN v1.5 (kiến trúc tổng, phủ R1–R3) |
+| **Ngày** | 2026-11-15 |
 | **Tác giả** | @Architect (Principal Solution Architect) |
-| **Trạng thái** | **Spec đã khép — PRD v2.6.** R1 bước 1–3 đã gộp `main` (`1d842ab`); tài liệu này chỉ chốt kiến trúc, không chứa code |
-| **Nguồn** | `docs/PRD.md` v2.6, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14 |
+| **Trạng thái** | **Spec đã khép — PRD v2.9.** R1 hạ tầng bước 1–10, 16, 17 đã push `main` (`416e1bd`); bước 11–15 (Album, Nhật ký, Save v5) đang làm từ 15/11, chưa có code; 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng; tài liệu này chỉ chốt kiến trúc, không chứa code |
+| **Nguồn** | `docs/PRD.md` v2.9, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14, cập nhật trạng thái 15/11 tại `416e1bd` |
 | **Phạm vi** | A (đóng gói/ổn định), B (album/nhật ký), C (căn cứ), D (hang 2–3 + 9 mini-game), E (phương tiện), F (lễ hội/tổng kết) |
 
 > **Quan hệ với `TECH-DESIGN.md`:** TECH-DESIGN.md (848 dòng) là bản chi tiết của **A + B** — CI, tách `SceneRebuilder`, `album.json`, save v5, asset pack. Tài liệu này là bản **tổng A→F**: nó **kế thừa** TECH-DESIGN cho A/B và **bổ sung** C/D/E/F, đồng thời **sửa 3 điểm** ở TECH-DESIGN/PRD mà lần đo hôm nay cho thấy chưa đúng (§2). Khi hai tài liệu mâu thuẫn: **TECH-PLAN thắng** cho phần kiến trúc, PRD thắng cho phần phạm vi/AC.
@@ -29,15 +29,15 @@
 
 ---
 
-## 1. Baseline kỹ thuật — đo lại 2026-11-14
+## 1. Baseline kỹ thuật — đo lại 2026-11-14; cập nhật commit/test 15/11 tại `416e1bd`
 
 ### 1.1 Repo & môi trường
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Commit hiện tại | `1d842ab` (merge R1 vào `main`); đo tại `f6cd9f6` — **19 commit** | baseline `81f76b6` là 3 commit |
-| File tracked | **1.429 file / 36,8 MB** | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
-| `.git` | **34,4 MB** | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 33,4 MB); W1.6 xong |
+| Commit hiện tại | `416e1bd` (HEAD `main`, đã push `origin/main`); đo tại `416e1bd` — **35 commit** | baseline `81f76b6` là 3 commit |
+| File tracked | **1.437 file / 36,9 MB** (đo lại 15/11) | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
+| `.git` | **35,6 MB** (đo 15/11) | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 34,4 MB); W1.6 xong |
 | Remote source | `github.com/1bilstar/mua-he-nam-ay` | giữ nguyên |
 | GitLab | `git.thuongh.xyz`, API **19.5.3**, `enterprise:false` (CE self-hosted) | đã đăng nhập sẵn bằng `glab` (user `thuong.truong`); **không cần xin token mới** |
 | Godot | 4.7.2 stable, `Godot_v4.7.2-stable_win64_console.exe` | `GODOT_BIN` trong `tools/test_parallel.py` |
@@ -574,6 +574,8 @@ Nguồn: `docs/R1-ALBUM-DIARY-SPEC.md` §0.1. Mỗi điểm ghi kèm phương á
 
 ### 8.1 R1 — Nền & Sổ tay (6 tuần)
 
+**Trạng thái bước (15/11/2026, tại `main` @ `416e1bd`):** bước 1–10, 16, 17 ✅ **xong, đã push** (CI GitHub 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); bước 11–15 🔄 **đang làm** (giao từ 15/11, chưa có dòng code). 3 tool đo mới là **cổng đứng**: `tools/MeasureHudDiscs.gd` (HUD 15 đĩa), `tools/CheckNpcBikes.gd` (xe NPC trên đường), `tools/CheckFloraOnRoads.gd` (cây trên đường) — chi tiết ở PRD §12.4.
+
 | Thứ tự | Gói việc | File chạm | Phụ thuộc | Cổng ra |
 |---|---|---|---|---|
 | 1 | `git gc` + xoá `.superpowers/sdd/base` | — | — | `.git` < 200 MB; `git status` sạch |
@@ -757,12 +759,12 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 
 | Bên | Việc tiếp theo | Đầu vào từ tài liệu này |
 |---|---|---|
-| **@SWE-Builder** | R1 bước 1→6 (nền: gc, ParseCheckAll, CI, asset repo, census, tối ưu) — **chưa** làm B cho tới khi nền xanh | §8.1, ADR-01/02/03 |
-| **@UI-Designer** | `UI-UX.md`: Album **6 tab** (5 nhóm sưu tầm + Nhật ký), BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết. W1.8 sửa **4 file** — xem §8.1 | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
+| **@SWE-Builder** | Nền R1 (bước 1→6) **đã xanh**; việc còn lại của R1 là **bước 11–15** (Album data+rules, hook 5 nguồn, Nhật ký, Save v5) — đang làm từ 15/11, chưa có code | §8.1, ADR-01/02/03, `R1-ALBUM-DIARY-SPEC.md` |
+| **@UI-Designer** | `UI-UX.md`: Album **6 tab** (5 nhóm sưu tầm + Nhật ký) — bước 12 của R1, đang mở; BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết. **W1.8 đã xong** tại `416e1bd` (hoàn tác A: 15 đĩa, xem §8.1) | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
 | **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7), **đã đóng P7/AC-04.1** (mốc ≤ 3.000 dòng vật lý cuối R1 / ≤ 1.500 LOC cuối R2) và **đã đồng bộ US-03 AC với CI thật** (PRD v2.4). Còn 1 mục nhỏ đã quyết giữ nguyên: số AC nhảy 16.3 → 16.5, không đánh lại | ADR-04, §3 P7 |
-| **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Việc còn lại: push lên GitHub + chạy Actions thật để đóng AC-03.5 ("2 lần chạy thật") | — |
+| **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Push GitHub + chạy Actions thật **đã xong**: 8 run tại `416e1bd` (7 xanh + 1 đỏ chủ đích) — điều kiện "2 lần chạy thật" của AC-03.5 đã đủ | — |
 
-**Trạng thái (14/11/2026, sau merge R1):** spec đã khép — PRD **v2.6**, `UI-UX.md` đã đồng bộ **6 tab**; R1 bước 1–3 (parse gate, 5-job CI, track 1,5 MB data asset) đã gộp `main` (`1d842ab`), cây sạch tại `f6cd9f6` (HEAD lúc đo). **Chưa push lên GitHub, chưa export.** Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4.
+**Trạng thái (15/11/2026):** spec đã khép — PRD **v2.9**, `UI-UX.md` đã đồng bộ **6 tab**; R1 hạ tầng bước 1–10, 16, 17 đã push `main` @ `416e1bd` (CI GitHub 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); **bước 11–15 (Album, Nhật ký, Save v5) đang làm, chưa có code**. 3 lỗi người chơi 15/11 đã sửa (`532dfc5` HUD hoàn tác A, `df05802` xe NPC, `416e1bd` cây trên đường) kèm 3 tool đo đứng — xem PRD §12.4. Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4. **Chưa export.**
 
 **Nhật ký sửa đổi**
 
@@ -776,3 +778,4 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.2 | 2026-11-14 | §8.2 dòng 12: **Album UI 6 tab** (bản cũ còn sót "5 tab") | Đối chiếu PRD v2.3 + UI-UX.md; AC-06.2 chốt 6 tab, dòng 573 là chỗ duy nhất còn lệch |
 | v1.3 | 2026-11-14 | Header + §1.1 + §13: trạng thái thật sau merge — PRD v2.4, `main` @ `f6cd9f6` (merge `1d842ab`), **19 commit**, **1.429 file / 36,8 MB**, `.git` 34,4 MB sau gc; đóng 2 mục bàn giao (P7/AC-04.1, duyệt Q1–Q3) | M6 của review R1: tài liệu còn ghi "chưa commit, HEAD 81f76b6, chờ duyệt" trong khi R1 bước 1–3 đã lên `main` |
 | v1.4 | 2026-11-14 | §6 thêm `profile/diary_day` + đổi "Ghi bởi" của `profile/album` (album_see 4 nhóm · album_tem_sync cho tem) và của `profile/diary` (diary_write rollover); `WRITABLE` thêm `profile/diary_day`. §7 thêm `album_tem_sync`, `diary_note`, đổi chữ ký `diary_write` thành `{}` (rollover), `album_see` từ chối `kind=tem`. Mới §7.1 chốt 3 điểm treo (D-ALB-1/2/3) kèm phương án đã loại. §8.1 cập nhật bước 11/13/14 + bảng **hoãn khỏi R1**. Header/§13 → PRD v2.6 | Đặc tả `R1-ALBUM-DIARY-SPEC.md` (644 dòng): AC-08.1 cần bộ đệm ngày (mảng 30 dòng không giữ được "hôm nay"); tem cột mốc cần action dẫn xuất; `diary_write {key,args}` cũ trái "1 dòng/ngày" |
+| v1.5 | 2026-11-15 | Header + §1.1 + §8.1 + §13: trạng thái thật tại `main` @ `416e1bd` — hạ tầng R1 bước 1–10, 16, 17 xong & push (CI 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); bước 11–15 đang làm, chưa có code; 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng | Đồng bộ docs theo HEAD sau 3 fix người chơi 15/11 (xem PRD §12.4); câu "R1 bước 1–3 đã gộp `1d842ab`" đã cũ |

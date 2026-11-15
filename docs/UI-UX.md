@@ -4,11 +4,11 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
 | **Tài liệu** | Thiết kế UI/UX tổng: kiến trúc thông tin, design system, HUD desktop + mobile, chế độ HUD theo hoạt động, màn hình từng phase, trạng thái, accessibility, bàn giao |
-| **Phiên bản** | v1.0 — 2026-11-14 |
+| **Phiên bản** | v1.1 — 2026-11-15 (v1.0: 2026-11-14) |
 | **Tác giả** | @UI-Designer |
-| **Nguồn** | `docs/PRD.md` v2.1 (US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
+| **Nguồn** | `docs/PRD.md` v2.9 (bản gốc v2.1 — US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
 | **Đo từ code** | `GameHUD.gd` (923 dòng), `CombatHUD.gd`, `HudRadialLayout.gd`, `game/ui/HudArt.gd`, `game/ui/MapPanel.gd`, `game/quest/JournalPanel.gd` (426 dòng), `game/puzzle/PuzzlePanel.gd`, `game/life/UiKit.gd`, `game/menu/RpgMenuFrame.gd`, `RpgMenuTheme.gd`, `game/cave2/SecretCave.gd`, `game/life/vehicles/Bicycle.gd`, `TouchJoystick.gd`, `AutoQuality.gd`, `project.godot` |
-| **Trạng thái** | Thiết kế — **chưa dựng scene, chưa render trong Godot** (xem §14) |
+| **Trạng thái** | Thiết kế — các màn hình mới (Album, Căn cứ, lễ hội…) **chưa dựng scene, chưa render trong Godot** (xem §14); riêng HUD chạm (W1.8) đã triển khai trong code — hoàn tác về 15 đĩa tại `416e1bd` |
 
 > Tài liệu này **không** sửa code, không tạo scene, không đổi schema. Mọi con số là **logical px trên canvas 1280×720** trừ khi ghi rõ "ref" (px trên ảnh tham chiếu 1672×940) hoặc "dp" (đơn vị cảm ứng của thiết bị).
 
@@ -21,7 +21,7 @@
 1. **Một cửa vào "Sổ", không có màn hình mồ côi.** Sổ tay (nhiệm vụ) + Album + Nhật ký + Căn cứ + Bản đồ đều mở từ **một chỗ**: nút *Sổ* trên thanh đáy (`SystemChat`, ref 535–1057 × 848–905). Không thêm hotkey toàn cục — mọi phím chữ đã bị 15 chiêu + 6 phím hệ thống dùng hết, và `J` đã bị tranh chấp (xem §1.6).
 2. **HUD là lớp thông tin, không phải bảng điều khiển.** Ba vùng cố định: góc trên-trái = *bạn là ai / đang thế nào*, góc trên-phải = *bạn có gì / đi đâu*, đáy = *hai ngón tay*. Không widget nào được sinh ra ngoài ba vùng này.
 3. **Mỗi hoạt động là một "chế độ HUD", không phải một cụm nút mới.** Đi xe, lượn diều, chèo thuyền, vào hang, mở hòm, lễ hội — mỗi cái bật/tắt một *mode* có đúng một dòng trạng thái + một hành động thoát. Tổng cộng 9 mode (§6), không phải 9 bộ nút.
-4. **Chạm trước, phím sau.** Mỗi hành động phải có đường chạm; phím chỉ là tắt cho người chơi PC. Bảng kiểm parity ở §5.3 — hiện **có 1 hành động không có đường chạm: Nhảy**.
+4. **Chạm trước, phím sau.** Mỗi hành động phải có đường chạm; phím chỉ là tắt cho người chơi PC. Bảng kiểm parity ở §5.3 — Nhảy và E đã có nút 88 px từ W1.8; còn thiếu đường chạm cho **đèn pin (`F`)** và **đổi dụng cụ (`1`/`2`)**.
 5. **Hai "thế giới" màu, không thêm màu thứ ba.** HUD = kính tối trên cảnh; Sổ/Bản đồ/Album = giấy. Lý do và số đo ở §1.3. Không có gradient mới, không có accent mới.
 6. **Không chặn người chơi bằng UI.** Mọi trạng thái "không làm được" phải nói **thiếu gì + lấy ở đâu**, và luôn có một nút thoát. UI không bao giờ là ngõ cụt.
 7. **UI không ghi state.** UI gọi action → action trả `events` (`grant/spend/put/flag/unlock/toast`) → UI vẽ lại từ state + hiện toast. Đây là contract của `Events.gd` (8 loại event) và là điều kiện để @Architect không trả PR về.
@@ -257,7 +257,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 | C5 | `PromptLine` | "E · …", "F · bật đèn" | thường / khoá | 1 dòng, 22 px cao, wrap |
 | C6 | `Toast` | mọi phản hồi | vào/giữ/ra | pad 14×6, 1–2 dòng |
 | C7 | `RailButton` | trophy/people/pin | thường / hover / nhấn / tắt | 42 → 88 px (touch) |
-| C8 | `RadialDisc` | 15 chiêu | sẵn / hồi / khoá / thiếu nội lực | orb 112, đĩa 90, nút "…" 88 |
+| C8 | `RadialDisc` | 15 chiêu | sẵn / hồi / khoá / thiếu nội lực | orb 112, đĩa 90 (nút "…" đã xoá 15/11 khi hoàn tác phương án A) |
 | C9 | `AlbumCard` | Album | đã gặp / chưa gặp / mới / đang chọn | 190×182 |
 | C10 | `CostRow` | Căn cứ, chợ tem | đủ / thiếu / tối đa | 1 dòng, 2 cột số |
 | C11 | `RecipeRow` | Xưởng chế | chế được / thiếu / khoá cấp | 1 dòng + 3 chip |
@@ -330,7 +330,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 │              vùng nhìn (không chạm)                   │
 │                                                       │
 │  ╭──────╮                             ╭─── vòng ───╮ │
-│  │ stick│  ngón cái trái              │ orb + 5 đĩa │ │
+│  │ stick│  ngón cái trái              │ orb + 15 đĩa│ │
 │  │ 164  │                              │  ngón cái P │ │
 │  ╰──────╯                             ╰─────────────╯ │
 │         [Sổ] [Túi] [⏸]  ← 56 px, nhấc 48 px lên       │
@@ -352,7 +352,7 @@ Mỗi thành phần: trạng thái bắt buộc + kích thước + hành vi focu
 | Trái/phải | 40 px | tai máy, notch khi xoay ngang |
 | Trên | 24 px | camera đục lỗ |
 
-Thanh đáy hiện cách mép **27 px** → nằm trong vùng gesture. Phải nhấc lên. Joystick cách đáy 33 px → cũng phải nhấc.
+Thanh đáy hiện cách mép **27 px** → nằm trong vùng gesture. Phải nhấc lên. Joystick đã nhấc xong ở W1.8c: `TOUCH_EDGE := 96` = **48 dp** cả trái lẫn đáy (`GameHUD.gd:25`).
 
 ### 5.3 Bảng kiểm parity: mọi hành động có đường chạm?
 
@@ -848,4 +848,4 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 - **"Không có nút E trên chạm"** kết luận từ việc đọc `GameHUD`/`TouchJoystick`/`AutoQuality` — chưa chạy `--touch-controls` để xác nhận bằng mắt. Nếu có nút E ở nơi khác mà tôi chưa thấy, §5.3 sẽ sai ở dòng đó.
 - **Hotbar trên touch** (`GameHUD.gd:893`) — **hoàn tác 15/11/2026 theo yêu cầu Thuong**: vòng chiêu là nơi duy nhất để bấm chiêu; code hiện đủ 15 đĩa quanh orb như `7fb15be` (nút "…" + trang 9 chiêu đã xoá); xem §5.3.
 - **`SecretCave` chưa có `floor` export** — chip "Tầng 2/3" ở §6.6 là thiết kế cho trạng thái sau khi @Architect làm W4.5, không phải hiện trạng.
-- **Chưa đối chiếu với PRD v2.1 lần cuối** về C/D/E/F: PRD đang ở v2.1, nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo.
+- **Chưa đối chiếu lần cuối với PRD về C/D/E/F:** PRD hiện ở v2.9 (đồng bộ trạng thái 15/11), nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo.
