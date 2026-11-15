@@ -60,6 +60,7 @@ func impact(shape: String, a: Vector3, b: Vector3, radius: float, push: float, t
 				dir0 = (b - a)
 				dir0.y = 0.0
 			lp0.push(a, b, radius, clampf(push / 9.0, 0.12, 0.75), dir0, tags)
+		_stick_scares_dog(a)
 		return
 	var s := clampf(push / 7.0, 0.25, 1.4)
 	var light := push < 3.0 # a whirlwind's tug, a firefly: only the grass feels it
@@ -312,6 +313,18 @@ static func weight(p: Vector2, a: Vector2, b: Vector2, r: float) -> float:
 	return 1.0 - smoothstep(r * 0.5, r, d)
 
 
+# A stick swung near the dog sends it off (R4): the pet is not hittable,
+# it just takes fright and runs.
+func _stick_scares_dog(a: Vector3) -> void:
+	var al = game.get("animal_life")
+	var dg = game.get("dog")
+	if al == null or not (dg is Node3D) or not is_instance_valid(dg):
+		return
+	var dgp: Vector3 = (dg as Node3D).global_position
+	if Vector2(dgp.x - a.x, dgp.z - a.z).length() < 4.5:
+		al.scare(dg, a, 2.0)
+
+
 func _away(p: Vector3, a: Vector3, b: Vector3, dir: Vector3) -> Vector3:
 	var seg := Vector2(b.x - a.x, b.z - a.z)
 	var t := clampf(Vector2(p.x - a.x, p.z - a.z).dot(seg) / maxf(seg.length_squared(), 0.0001), 0.0, 1.0)
@@ -389,6 +402,14 @@ func _react(a: Vector3, b: Vector3, r: float, s: float, dir: Vector3, tags: Dict
 		_flee[node] = f
 		if game.get("fishes") is Array and node in game.fishes and game.fx != null:
 			game.fx.splash(np, 0.6)
+	# the pet dog bolts too (R4): its home is the Places "dog_home" spot, so
+	# its brain runs rather than its base being pushed
+	var al = game.get("animal_life")
+	var dg = game.get("dog")
+	if al != null and dg is Node3D and is_instance_valid(dg):
+		var dgp: Vector3 = (dg as Node3D).global_position
+		if weight(Vector2(dgp.x, dgp.z), a2, b2, r + 5.0) > 0.0 and absf(dgp.y - a.y) < 10.0:
+			al.scare(dg, a, 2.5 + s)
 
 
 # ------------------------------------------------------------ helpers

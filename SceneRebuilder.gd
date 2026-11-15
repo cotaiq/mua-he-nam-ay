@@ -427,6 +427,7 @@ func _ready() -> void:
 	_bind_shop_clerks() # after _collect_actors(): needs npc_states (Task 10)
 	_build_shop_lights()
 	_npc_life_setup() # villagers' daily schedules: last, once the clerks are bound
+	_animal_life_setup() # the animals' brains (R4): after the people, whose roads they share
 	_maybe_opening.call_deferred() # a new game starts with the narration and the character creation
 	_shader_warm.call_deferred()
 	if not preload("res://game/AutoQuality.gd").is_mobile_device() and DisplayServer.get_name() != "headless":
@@ -3220,8 +3221,7 @@ func _collect_actors() -> void:
 			cars.append(node)
 			car_states[node] = _create_car_state(cars.size() - 1)
 		elif asset_name == "Dog":
-			dog = node
-			dog.position = Vector3(1.4, 0.0, 8.0)
+			dog = node # AnimalLife (R4) gives it a brain; home = the Places "dog_home" spot
 		elif asset_name == "Buffalo":
 			buffalo = node
 		elif asset_name == "VillageFlag":
@@ -3322,6 +3322,8 @@ func _update_life(delta: float, time: float) -> void:
 	var index := 0
 	if npc_life != null:
 		npc_life.update(delta) # schedules, routes and poses (knocked NPCs: below)
+	if animal_life != null:
+		animal_life.update(delta, time) # the animals' brains (R4)
 	for person in people:
 		var state: Dictionary = npc_states[person]
 		var knock: Dictionary = npc_knocked.get(person, {})
@@ -3368,14 +3370,6 @@ func _update_life(delta: float, time: float) -> void:
 			rig.arms[0].rotation_degrees = Vector3(-22.0 + sin(time * 1.7 + index) * 18.0, 0.0, 16.0)
 		index += 1
 
-	if dog != null and activity.get("id") != "dog":
-		var x := 1.4 + sin(time * 0.46) * 4.2
-		var z := 8.0 + sin(time * 0.31) * 2.2
-		var old := dog.position
-		dog.position = Vector3(x, absf(sin(time * 6.0)) * 0.035, z)
-		dog.rotation.y = atan2(x - old.x, z - old.z)
-		if audio != null and randf() < delta * 0.02:
-			audio.play_sfx("dog_bark", dog)
 	if buffalo != null and activity.get("id") != "buffalo" and not buffalo.has_meta("job_hold"): # job_hold: led by a villager job (3c Task 5)
 		var base: Vector3 = entity_bases.get(buffalo, buffalo.position)
 		var angle := time * 0.055
@@ -5625,6 +5619,21 @@ func _wolf_setup() -> void:
 # here), and the shops open with their clerk's shift (_shop_is_open). ---
 
 var npc_life = null # game/life/NpcLife.gd
+
+# --- The village's animals (R4): game/life/animals/AnimalLife.gd gives the
+# dog, the buffalo, the egrets, the pond fish and the small wild animals an
+# AnimalBrain each — seeded wandering, wall rays, reactions to the player —
+# where they used to march along hard-coded sine curves. ---
+
+var animal_life = null # game/life/animals/AnimalLife.gd
+
+
+func _animal_life_setup() -> void:
+	if "raw" in OS.get_cmdline_user_args():
+		return # the flat-colour capture has no animals to drive
+	animal_life = preload("res://game/life/animals/AnimalLife.gd").new()
+	add_child(animal_life)
+	animal_life.setup(self)
 
 
 # The red scarf (khăn quàng đỏ) is the pupils' alone: a grown-up villager

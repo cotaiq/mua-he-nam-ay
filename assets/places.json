@@ -3,6 +3,7 @@
 	"note": "Named places in the valley that gameplay code triggers on (game/Places.gd). point = [x, y, z] or [x, z]; area = {centre: [x, z], half: [hx, hz]} or {min_z/max_z, x: [centre, half]}. Move a place here, not in code.",
 	"points": {
 		"spawn": [0.0, 0.5, 16.0],
+		"dog_home": [1.4, 8.0],
 		"bee_tree": [3.2, -12.0],
 		"rope_spot": [-20.0, -69.0],
 		"rooster": [-41.0, 0.5, -89.0],
