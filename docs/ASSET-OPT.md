@@ -101,8 +101,9 @@ Cách dọn cache bước 0: xoá sạch `.godot/imported/` rồi
 
 | Bước | Thay đổi | Số đo thật | Cổng |
 |---|---|---|---|
-| 0 | Xoá `.godot/imported` + re-import sạch | Cache **4.275 file / 4,18 GB → 3.849 / 2,96 GB** (mồ côi −506 file, −1,22 GB). Trong pck thật sự: **plain ctex chỉ 67 file / 57 MB** (đa số icon UI), scn 1.100 / 309 MB, ASTC 197 / 979 MB, ETC2 174 / 235 MB. **get-size không đổi: 1.762.580.018** (pck không đổi — cache không vào pck) | ✅ parse 291/0 · test 1.243/0 · smoke OK |
-| 1 | — | — | — |
+| 0 | Xoá `.godot/imported` + re-import sạch | Cache **4.275 file / 4,18 GB → 3.849 / 2,96 GB** (mồ côi −506 file, −1,22 GB). Trong pck thật sự: **plain ctex chỉ 67 file / 57 MB** (đa số icon UI), scn 1.100 / 309 MB, ASTC 197 / 979 MB, ETC2 174 / 235 MB. Re-import cũng làm mới **scn cũ 430 MB → 309 MB** (cache cũ chứa bản .scn dựng bằng phiên bản import cũ) — phần giảm này đo gộp ở bước 1 vì bước 0 không build lại AAB | ✅ parse 291/0 · test 1.243/0 · smoke OK |
+| 1 | 9 file texture 3D → `compress/mode=2` (grass_mask hoàn tác: texture dữ liệu đọc pixel ở `RealismGrass.gd`, nén lossy rủi ro đổi hành vi, file ~0 MB không lời) | **AAB 1.795,3 → 1.679,1 MB** (−116,2 MB, gồm scn làm mới ở bước 0); **get-size 1.727.899.956** (baseline 1.762.580.018 → **−34,7 MB**) | ✅ parse 291/0 · test 1.243/0 · smoke OK |
+| 2 | — | — | — |
 | 2 | — | — | — |
 | 3 | — | — | — |
 | 4 | — | — | — |
