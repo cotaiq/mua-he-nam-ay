@@ -600,6 +600,7 @@ func _setup_combat() -> void:
 	preload("res://game/core/actions/StoryActions.gd").register(service) # story_start, story_step
 	preload("res://game/core/actions/ProfileActions.gd").register(service) # profile_set (character creation)
 	preload("res://game/core/actions/WorldActions.gd").register(service) # world_subdue, world_new_day, witness
+	preload("res://game/core/actions/AlbumActions.gd").register(service) # album_see, album_tem_sync (W1.11)
 	police = preload("res://game/life/village/Police.gd").new().setup(self)
 	camera_crew = preload("res://game/meme/CameraCrew.gd").new().setup(self) # Chú Camera, the ally against Bồn cầu nhảy
 	add_child(police)

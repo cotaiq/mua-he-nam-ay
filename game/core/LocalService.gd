@@ -12,7 +12,7 @@ const DailyRules = preload("res://game/core/DailyRules.gd")
 # State paths a handler may write with Events.add / Events.put (prefixes),
 # plus the exact paths profile/reputation, profile/name and profile/gender
 # (profile_set: the character creation).
-const WRITABLE := ["quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/", "profile/flags/", "profile/mailbox/", "world/"]
+const WRITABLE := ["quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/", "profile/flags/", "profile/mailbox/", "world/", "profile/album/"]
 const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender"]
 
 var _handlers: Dictionary = {} # action -> Callable(service, params) -> Dictionary

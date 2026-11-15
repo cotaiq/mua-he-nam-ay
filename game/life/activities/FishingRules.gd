@@ -23,6 +23,11 @@ const SPECIES := {
 	"ca_tre": {"name": "Cá trê", "spots": ["pond"], "time": "night", "weight_min": 0.4, "weight_max": 1.2, "rarity": 1.0, "price": 18},
 	"ca_chep": {"name": "Cá chép", "spots": ["pond", "falls"], "time": "morning_evening", "weight_min": 0.8, "weight_max": 2.5, "rarity": 1.0, "price": 30},
 	"ca_loc": {"name": "Cá lóc", "spots": ["canal", "falls"], "time": "all", "weight_min": 1.0, "weight_max": 3.0, "rarity": 0.08, "price": 40},
+	# W1.11 (R1-ALBUM-DIARY-SPEC §1.10): three canal-only species so the album's
+	# Cá tab has 8. Never at pond/falls, so test_fishing_rules' spot sets hold.
+	"ca_bong": {"name": "Cá bống", "spots": ["canal"], "time": "night", "weight_min": 0.1, "weight_max": 0.4, "rarity": 1.0, "price": 12},
+	"ca_thia": {"name": "Cá thia", "spots": ["canal"], "time": "day", "weight_min": 0.1, "weight_max": 0.4, "rarity": 1.0, "price": 14},
+	"ca_linh": {"name": "Cá linh", "spots": ["canal"], "time": "morning_evening", "weight_min": 0.2, "weight_max": 0.4, "rarity": 0.1, "price": 16},
 }
 
 

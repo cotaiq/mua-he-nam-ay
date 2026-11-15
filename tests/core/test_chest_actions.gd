@@ -123,7 +123,10 @@ func test_loot_uses_the_chest_tier() -> void:
 			mats[e.id] = int(e.n)
 		if e.type == "grant" and e.kind == "xu":
 			xu = int(e.n)
-	check(mats.has("da_mau") and mats.size() == 1, "thuong chest gives da_mau only (%s)" % str(mats))
+	# W1.11: sat_vun joined da_mau in the thuong table (R1-ALBUM-DIARY-SPEC
+	# §1.10) — a thuong chest still gives only thuong things, never a page or
+	# ngoc_hang.
+	check(mats.has("da_mau") and mats.has("sat_vun") and mats.size() == 2, "thuong chest gives da_mau + sat_vun only (%s)" % str(mats))
 	check(xu >= int(tiers.thuong[0].min) and xu <= int(tiers.thuong[0].max), "thuong xu %d" % xu)
 	var s5 = _svc()
 	var r5: Dictionary = s5.request_now("chest_try", {"id": "c5", "answer": _answer(_puzzle_for("c5", 0))})

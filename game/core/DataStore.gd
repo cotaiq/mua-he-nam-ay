@@ -86,6 +86,7 @@ static func problems() -> Array[String]:
 	out.append_array(hint_problems_in(table("hints"), quest_ids()))
 	out.append_array(_puzzle_problems())
 	out.append_array(_chest_problems())
+	out.append_array(_album_problems())
 	return out
 
 
@@ -150,6 +151,32 @@ static func _puzzle_problems() -> Array[String]:
 
 
 const CAVE_META := "res://assets/cave2/floor1_meta.json"
+
+
+# The id universe of the album's four item tabs (AC-06.4): Items.DATA ∪
+# materials ∪ pages ∪ every id the loot tables grant.
+static func _album_known_ids() -> Dictionary:
+	var out := {}
+	for id in Items.DATA:
+		out[id] = true
+	for id in table("materials").get("items", {}):
+		out[id] = true
+	for id in table("pages").get("pages", {}):
+		out[id] = true
+	var tables = table("loot_tables").get("tables", {})
+	for tid in tables:
+		for tier in tables[tid].get("tiers", {}):
+			for e in tables[tid].tiers[tier]:
+				if str(e.get("kind", "")) in ["item", "material", "page"]:
+					out[str(e.get("id", ""))] = true
+	return out
+
+
+# Problems in album.json: A1-A9 of R1-ALBUM-DIARY-SPEC §1.9. AlbumRules is
+# loaded on use (it preloads this script, like StoryRules does).
+static func _album_problems() -> Array[String]:
+	var rules = load("res://game/core/AlbumRules.gd")
+	return rules.album_problems_in(table("album"), _album_known_ids())
 
 
 static func _chest_problems() -> Array[String]:
