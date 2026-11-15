@@ -4,11 +4,11 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
 | **Tài liệu** | Thiết kế UI/UX tổng: kiến trúc thông tin, design system, HUD desktop + mobile, chế độ HUD theo hoạt động, màn hình từng phase, trạng thái, accessibility, bàn giao |
-| **Phiên bản** | v1.1 — 2026-11-15 (v1.0: 2026-11-14) |
+| **Phiên bản** | v1.2 — 2026-11-15 (v1.0: 2026-11-14) |
 | **Tác giả** | @UI-Designer |
-| **Nguồn** | `docs/PRD.md` v2.9 (bản gốc v2.1 — US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
+| **Nguồn** | `docs/PRD.md` v2.10 (bản gốc v2.1 — US-01→US-30, AC + §8 edge cases), `docs/TECH-PLAN.md` (§8 UI), `docs/UI-ALBUM.md` (910 dòng — phụ lục B), `docs/superpowers/specs/2026-09-29-gameplay-design.md` (§3, §9, §10) |
 | **Đo từ code** | `GameHUD.gd` (923 dòng), `CombatHUD.gd`, `HudRadialLayout.gd`, `game/ui/HudArt.gd`, `game/ui/MapPanel.gd`, `game/quest/JournalPanel.gd` (426 dòng), `game/puzzle/PuzzlePanel.gd`, `game/life/UiKit.gd`, `game/menu/RpgMenuFrame.gd`, `RpgMenuTheme.gd`, `game/cave2/SecretCave.gd`, `game/life/vehicles/Bicycle.gd`, `TouchJoystick.gd`, `AutoQuality.gd`, `project.godot` |
-| **Trạng thái** | Thiết kế — các màn hình mới (Album, Căn cứ, lễ hội…) **chưa dựng scene, chưa render trong Godot** (xem §14); riêng HUD chạm (W1.8) đã triển khai trong code — hoàn tác về 15 đĩa tại `416e1bd` |
+| **Trạng thái** | Thiết kế — **Album/Sổ lưu nghiệm đã triển khai trong code (W1.11–15, `main` @ `baff801`)**: `game/ui/AlbumPanel.gd` 6 tab + nút Book trên HUD (`GameHUD.gd:154`); các màn còn lại (Căn cứ, lễ hội…) **chưa dựng scene** (xem §14); HUD chạm (W1.8) đã triển khai — hoàn tác về 15 đĩa |
 
 > Tài liệu này **không** sửa code, không tạo scene, không đổi schema. Mọi con số là **logical px trên canvas 1280×720** trừ khi ghi rõ "ref" (px trên ảnh tham chiếu 1672×940) hoặc "dp" (đơn vị cảm ứng của thiết bị).
 
@@ -18,7 +18,7 @@
 
 ## 0. Bảy quyết định chính
 
-1. **Một cửa vào "Sổ", không có màn hình mồ côi.** Sổ tay (nhiệm vụ) + Album + Nhật ký + Căn cứ + Bản đồ đều mở từ **một chỗ**: nút *Sổ* trên thanh đáy (`SystemChat`, ref 535–1057 × 848–905). Không thêm hotkey toàn cục — mọi phím chữ đã bị 15 chiêu + 6 phím hệ thống dùng hết, và `J` đã bị tranh chấp (xem §1.6).
+1. **Một cửa vào "Sổ", không có màn hình mồ côi.** Sổ tay (nhiệm vụ) + Album + Nhật ký + Căn cứ + Bản đồ đều mở từ **nút bấm được**: Sổ tay từ nút *Sổ* trên thanh đáy (`SystemChat`, ref 535–1057 × 848–905), **Sổ lưu niệm từ nút Book mới trên rail trái** (W1.12, xem §1.6 — quyết định cũ "không nút HUD mới" đã bị code vượt). Không thêm hotkey toàn cục mới — `J` vẫn bị tranh chấp (xem §1.6).
 2. **HUD là lớp thông tin, không phải bảng điều khiển.** Ba vùng cố định: góc trên-trái = *bạn là ai / đang thế nào*, góc trên-phải = *bạn có gì / đi đâu*, đáy = *hai ngón tay*. Không widget nào được sinh ra ngoài ba vùng này.
 3. **Mỗi hoạt động là một "chế độ HUD", không phải một cụm nút mới.** Đi xe, lượn diều, chèo thuyền, vào hang, mở hòm, lễ hội — mỗi cái bật/tắt một *mode* có đúng một dòng trạng thái + một hành động thoát. Tổng cộng 9 mode (§6), không phải 9 bộ nút.
 4. **Chạm trước, phím sau.** Mỗi hành động phải có đường chạm; phím chỉ là tắt cho người chơi PC. Bảng kiểm parity ở §5.3 — Nhảy và E đã có nút 88 px từ W1.8; còn thiếu đường chạm cho **đèn pin (`F`)** và **đổi dụng cụ (`1`/`2`)**.
@@ -152,7 +152,9 @@ Phím đang dùng: `W A S D`, `Space`, `Shift`, `Ctrl/C`, `E`, `F`, `N`, `V`, `Q
 
 **`J` là ca tranh chấp thật** (`GameHUD.gd:855-858`): sau khi học *Bước Nhảy Sao* (`skills.rank("star_leap") > 0`), `J` thành chiêu, **`Shift+J`** mới mở Sổ. Nghĩa là: người chơi mới mở Sổ bằng `J`, người chơi cũ phải nhớ `Shift+J` — cùng một cửa, hai cách, không ai báo.
 
-→ **Quyết định:** Sổ/Album **không** dùng phím chữ nào nữa. Cửa chính là **nút *Sổ* trên thanh đáy** (đã có, `GameHUD.gd:340`) và **`Shift+J`** là tắt phụ. Trong Sổ, `Tab`/`←→` chuyển tab, `Esc` đóng. Không thêm phím mới, không sửa ánh xạ `J`.
+→ **Quyết định (cập nhật 15/11 theo code W1.12):**
+- **Sổ tay giữ nguyên:** nút *Sổ* trên thanh đáy là cửa chính; `J` mở (nhường cho *Bước Nhảy Sao* sau khi học — khi đó `Shift+J`), `J`/`Esc` đóng. Không thêm phím mới, không sửa ánh xạ `J`.
+- **Sổ lưu nghiệm có nút riêng: nút Book** (icon `book-open`, hint "Sổ lưu niệm — Album") trên **rail trái, ngay dưới nút Bản đồ** — `GameHUD.gd:154`, 46×46 tại (17, 338). Một chạm từ HUD tới ảnh sưu tầm; `J`/`Esc` **đóng** panel đang mở. Quyết định cũ "Album không dùng phím chữ, chỉ vào qua Sổ tay" **không theo code**: `J` không mở được Album (chỉ mở Sổ tay) và `JournalPanel` không có nút Mở Album — tab Bộ sưu tập vẫn ghi "Sắp có: trang sách, tem mùa và album sưu tầm.". Trong Album: `←/→` chuyển tab, `Esc`/`J` đóng.
 
 ---
 
@@ -163,12 +165,12 @@ graph TD
   W[Thế giới] -->|nút Sổ trên thanh đáy<br/>hoặc Shift+J| S[SỔ]
   W -->|Esc| M[Menu: Túi đồ · Cài đặt · Kỹ năng]
   W -->|nút Bản đồ| P[Bản đồ giấy]
+  W -->|nút Book trên rail trái| A[ALBUM: 6 tab — 5 nhóm + Nhật ký]
   W -->|E ở cửa chòi| B[Căn cứ]
   W -->|E ở hòm| Z[Mini-game]
   S --> T1[Nhiệm vụ: Đang làm]
   S --> T2[Nhiệm vụ: Đã xong]
-  S --> T3[Bộ sưu tập → Mở Album]
-  T3 --> A[ALBUM: 6 tab — 5 nhóm + Nhật ký, nút Tổng kết mùa]
+  S --> T3[Bộ sưu tập — nhãn "Sắp có",<br/>chưa có nút vào Album]
   B --> B1[Nâng cấp 5 cấp]
   B --> B2[Xưởng chế]
   B --> B3[Tủ trưng bày → chọn từ Album]
@@ -181,10 +183,10 @@ graph TD
 **Ba quy tắc điều hướng:**
 
 1. **Không có màn hình nào chỉ mở được bằng phím.** Mỗi đích trong sơ đồ trên đều có ít nhất một nút bấm/chạm được.
-2. **Đóng là quay về đúng chỗ đã mở.** Sổ mở từ thanh đáy → đóng về game. Album mở từ tab Bộ sưu tập → `Esc` về **Sổ, tab Bộ sưu tập**, không nhảy về game (mất ngữ cảnh). Căn cứ mở từ cửa chòi → đóng về game tại cửa.
+2. **Đóng là quay về đúng chỗ đã mở.** Sổ mở từ thanh đáy → đóng về game. Album mở từ nút Book → `Esc`/`J` đóng về game. Căn cứ mở từ cửa chòi → đóng về game tại cửa. *(Cửa vào Album qua Sổ tay → tab Bộ sưu tập → nút "Mở Album" là thiết kế cũ chưa từng được dựng — `JournalPanel` vẫn ghi "Sắp có: …".)*
 3. **Chỉ một lớp modal tại một thời điểm.** `SceneRebuilder._ui_menu_active()` phải biết mọi panel mới; thiếu một cái là game coi như "đang chơi" và người chơi bị bắn trong lúc đọc sổ.
 
-**Bảng "một cửa" cho B:** nút *Sổ* (thanh đáy) → Sổ tay → tab *Bộ sưu tập* → nút **Mở Album** (focus sẵn). Đây là đường duy nhất; không thêm nút Album lên HUD chính. Lý do: HUD đã có 9 nút (5 góc phải + 3 rail trái + thanh đáy), thêm nữa là loãng.
+**Cửa vào Album (thực tế W1.12):** **nút Book trên rail trái** (`GameHUD.gd:154` — `album_button`, icon `book-open`, 46×46 tại (17, 338), dưới nút Bản đồ) là **đường duy nhất hiện có**; mở panel gọi `album_tem_sync` (tem dẫn xuất). Bảng "một cửa" cũ (Sổ → Bộ sưu tập → nút **Mở Album**, "không thêm nút Album lên HUD chính") **không theo code**: `JournalPanel` tab Bộ sưu tập vẫn ghi "Sắp có: …", không có nút vào. Rail trái còn chỗ (3 → 4 nút), một chạm tới ảnh sưu tầm — đánh đổi được chấp nhận.
 
 ---
 
@@ -599,10 +601,12 @@ A là đóng gói. Ảnh hưởng UI duy nhất:
 
 1. **Lưới giữ thứ tự in sẵn**, không sắp lại theo "đã gặp" — gặp mục mới thì ảnh hiện tại chỗ, lưới không nhảy.
 2. **Mục chưa gặp = khung ảnh trống** + `?` + gợi ý vùng, **tuyệt đối không có tên** (AC-06.3).
-3. **Một cửa:** Sổ → Bộ sưu tập → Mở Album. Không nút HUD mới.
+3. **Cửa vào: nút Book trên rail trái** (`GameHUD.gd:154`) — một chạm từ HUD (W1.12 đã dựng; quyết định cũ "một cửa qua Sổ tay, không nút HUD mới" bị code vượt — xem §2).
 4. **Nhật ký 1 dòng/ngày, mới nhất trên cùng**, 1–2 ngày trống = dòng kẻ mờ, ≥ 3 ngày = "dấu lặng" (AC-08.1/08.2).
 5. **Toast "Đã ghi vào bộ sưu tập: …" chỉ 1 lần/mục** (AC-07.4) — và chỉ khi mục **mới**, không phải lần 2.
 6. **Mở Album khi đang hội thoại/mini-game = không mở, không pause chồng** (AC-06.6, E12).
+
+**Trạng thái triển khai (W1.11–15, `main` @ `baff801`):** `AlbumPanel` 6 tab dọc — **5 nhóm sưu tầm (Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem) + Nhật ký**, khung giấy 1120×648 (`FRAME_SIZE`), ô 190×182 (`CARD_SIZE`), tem 240×150 (`STAMP_SIZE`). Trạng thái ô: **khoá** (khung trống + `?` + gợi ý vùng, **không tên, không lộ id**), **đã mở** (tên + nơi gặp + ngày mùa), **mới trong ngày** (đánh dấu đúng 1 lần); thiếu bảng album → trang lỗi giấy; tab Nhật ký trống → trang trống. Mở panel → gọi `album_tem_sync` (tem dẫn xuất mỗi `new_day`); gate AC-06.6 im lặng (hội thoại/cutscene/puzzle/shop/bản đồ/đang ngắm → không mở, không toast). Phím: `←/→` chuyển tab, `Esc`/`J` đóng; dữ liệu đọc qua `get_at` (một cửa chỉ áp cho ghi). Kiểm: `test_album_panel.gd` (13 test) + `test_album_guards.gd` + `test_album_hooks.gd`.
 
 **Hai điểm từng phải sửa so với PRD (đã báo @ProductSpec; B-1 đã đồng bộ ở PRD v2.2):**
 
@@ -797,15 +801,15 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 
 | Chỗ | Thay đổi |
 |---|---|
-| `GameHUD` | thêm `album`, `open_album()`, `album_open()`, `base_open()`; `_unhandled_input` kiểm `album_open()` **trước** `journal_open()` |
-| `SceneRebuilder._ui_menu_active()` | thêm `hud.album_open()`, `hud.base_open()` — thiếu là pause sai |
-| `JournalPanel` tab Bộ sưu tập | dòng cuối "Sắp có: …" → nút **Mở Album** (focus sẵn) |
+| `GameHUD` | **Đã làm (W1.12)**: `album`, `open_album()`, `album_open()` + `album_button` rail trái (`:154`); `_unhandled_input` xử `album_open()` trước `journal_open()`; `base_open()` **chưa có** (chờ Phase C) |
+| `SceneRebuilder._ui_menu_active()` | **Đã làm (W1.12)**: có `hud.album_open()` (`:3983`); `base_open()` chưa có — thiếu là pause sai |
+| `JournalPanel` tab Bộ sưu tập | **Chưa có ở `baff801`** — dòng cuối vẫn là "Sắp có: trang sách, tem mùa và album sưu tầm."; nút **Mở Album** đang được @SWE-Builder dựng trong cây làm việc (chưa commit, chiều 15/11) — khi lên `main`, cập nhật lại §1.6/§2 (Album khi đó có 2 cửa: nút Book + Sổ tay → Bộ sưu tập) |
 
 ### 13.3 Nghiệm thu từng màn hình (chạy game thật, không chỉ test)
 
 | Màn hình | Cách kiểm | Đạt khi |
 |---|---|---|
-| Album | Mở từ Sổ, gặp 1 con cá mới | toast 1 lần, ô hiện ảnh tại chỗ, lưới **không nhảy**, `Esc` về đúng tab |
+| Album | Mở từ **nút Book trên rail trái**, gặp 1 con cá mới | toast 1 lần, ô hiện ảnh tại chỗ, lưới **không nhảy**, `Esc`/`J` về game |
 | Album (chưa gặp) | Soi 1 ô trống | không có tên, có gợi ý vùng, không đọc được id |
 | Nhật ký | Ngủ 2 đêm, 1 đêm không làm gì | đúng 2 dòng, đúng thứ tự, dấu lặng đúng |
 | Căn cứ | Nâng cấp 1→2 với thiếu 1 vật liệu | nút mờ + lý do, **không trừ xu** (atomic) |
@@ -822,7 +826,7 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 ### 13.4 Thứ tự làm (không làm song song để tránh vỡ HUD)
 
 1. `UiKit` mở rộng (C1, C4, C5, C13, C15) — không đổi hành vi cũ.
-2. Album (B) — chạm `GameHUD` + `JournalPanel` + `SceneRebuilder`, **1 PR riêng**.
+2. Album (B) — **đã làm (W1.11–15, `main` @ `baff801`)**: `AlbumPanel` 6 tab + nút Book HUD + hook một cửa + Nhật ký + Save v5; còn nghiệm thu `[G]` chạy game thật (bảng §13.3) và ảnh render đối chiếu thiết kế.
 3. `ModeChip` + `PromptButton` + fix touch (§12 Q-UI-1/2/3) — **1 PR riêng**, có ảnh trước/sau.
 4. Căn cứ (C).
 5. Hang HUD + mini-game shell (D).
@@ -842,10 +846,10 @@ Mặc định: **khối đầu tiên trong tab Nhật ký** (tối đa 12), gi�
 
 ## 14. Chưa kiểm chứng (nói thẳng)
 
-- **Chưa có scene, chưa có ảnh render trong Godot.** Toàn bộ wireframe ở trên là hình vẽ bằng chữ. Lần render thật đầu tiên là bước 2 của §13.4, và tôi sẽ xem ảnh đó trước khi nói "giao diện đã đúng".
+- **Album đã có code panel (W1.12) nhưng chưa chụp ảnh render trong Godot để đối chiếu thiết kế**; các màn hình khác (Căn cứ, lễ hội…) vẫn chưa dựng scene. Lần render thật đầu tiên cần xem ảnh trước khi nói "giao diện đã đúng".
 - **Số dp là tính, không phải đo.** Công thức `scale = min(w/1280, h/720)` đúng với `stretch canvas_items` + aspect mặc định, nhưng chưa chạy trên máy thật để xác nhận Godot làm tròn thế nào. Bước kiểm: cài APK lên 1 máy 20:9, chụp ảnh, đo bằng overlay 88 px.
 - **Tương phản tính bằng công thức trên hex**, chưa đo bằng máy đo màu trên màn hình thật (màn hình ngoài trời giảm tương phản nhiều hơn hex nói).
 - **"Không có nút E trên chạm"** kết luận từ việc đọc `GameHUD`/`TouchJoystick`/`AutoQuality` — chưa chạy `--touch-controls` để xác nhận bằng mắt. Nếu có nút E ở nơi khác mà tôi chưa thấy, §5.3 sẽ sai ở dòng đó.
 - **Hotbar trên touch** (`GameHUD.gd:893`) — **hoàn tác 15/11/2026 theo yêu cầu Thuong**: vòng chiêu là nơi duy nhất để bấm chiêu; code hiện đủ 15 đĩa quanh orb như `7fb15be` (nút "…" + trang 9 chiêu đã xoá); xem §5.3.
 - **`SecretCave` chưa có `floor` export** — chip "Tầng 2/3" ở §6.6 là thiết kế cho trạng thái sau khi @Architect làm W4.5, không phải hiện trạng.
-- **Chưa đối chiếu lần cuối với PRD về C/D/E/F:** PRD hiện ở v2.9 (đồng bộ trạng thái 15/11), nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo.
+- **Chưa đối chiếu lần cuối với PRD về C/D/E/F:** PRD hiện ở v2.10 (đồng bộ trạng thái + chốt 2 điểm lệch spec 15/11), nếu @ProductSpec sửa AC thì bảng §13.3 phải cập nhật theo. Riêng phần B đã khớp: PRD AC-06.4/07.3 và bảng §13.2/§13.3 ở tài liệu này đã đồng bộ cùng ngày.

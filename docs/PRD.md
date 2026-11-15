@@ -4,13 +4,13 @@
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — game 3D thế giới mở, làng quê Việt thập niên 90 |
 | **Nền tảng** | Godot 4.7.2 + GDScript, `D:\game`; phát hành Windows + Android |
-| **Phiên bản PRD** | **v2.9** (đối chiếu `TECH-PLAN.md` v1.5 + `UI-UX.md` + code CI thật; thay toàn bộ v1.1) |
+| **Phiên bản PRD** | **v2.10** (đối chiếu `TECH-PLAN.md` v1.6 + `UI-UX.md` v1.2 + code CI thật; thay toàn bộ v1.1) |
 | **Ngày** | 2026-11-15 |
 | **Tác giả** | @ProductSpec (Product Manager / BA) |
-| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 hạ tầng (bước 1–10, 16, 17 + W1.8 HUD) đã push `main`; `main` @ `416e1bd`, CI GitHub chạy thật 8 lần (7 xanh + 1 đỏ chủ đích), test `1.114 run, 0 failed`; **R1 bước 11–15 (Album, Nhật ký, Save v5) đang làm, chưa xong**; đo tại `416e1bd` |
+| **Trạng thái** | **Full scope A→F, spec đã khép** — R1–R3 cam kết, R4 để backlog. R1 **đủ 17/17 bước có code**, đã push `main`; `main` @ `baff801`, CI GitHub chạy thật 16 lần (10 xanh; 6 đỏ: 1 đỏ chủ đích + 5 đỏ 15/11 đã đóng ở `baff801`), test `1.189 run, 0 failed` (`min_tests.txt` = 1.189); đo tại `baff801` |
 | **Tài liệu nguồn** | `README.md`, `CLAUDE.md`, `docs/superpowers/specs/*` (3 file), `docs/superpowers/plans/*` (12 file), `game/core/CONTRACTS.md` |
 
-> **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file ngày 2026-11-14**, sau commit baseline `81f76b6`; riêng AC-01.1/01.4/01.5 và US-03 đo lại tại HEAD `82469ae` (sau R1 bước 1–3). Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
+> **Quy ước số liệu:** mọi con số trong tài liệu này được **đếm/đo trực tiếp từ file**, sau commit baseline `81f76b6`; riêng AC-01.1/01.4/01.5 và US-03 đo lại tại HEAD `82469ae` (sau R1 bước 1–3); trạng thái/commit/test số đo lại tại HEAD `baff801` (15/11). Chỗ nào là ước lượng hoặc giả định đều ghi rõ **[ước lượng]** / **[giả định]**.
 >
 > **Quy ước kiểm chứng AC:** `[G]` = chạy game thật (golden path, có ảnh/log); `[T]` = test headless trong `tests/`; `[M]` = đo/đếm bằng lệnh. Theo Q3, `[G]` là cổng chính, `[T]` là cổng phụ.
 
@@ -73,11 +73,11 @@
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Nhánh / commit | `main` @ **`416e1bd`** (đã push `origin/main`); `81f76b6` = **baseline source**; R1 hạ tầng bước 1–10, 16, 17 đã gộp `main` (từ `1d842ab`); 3 fix người chơi 15/11: `532dfc5` / `df05802` / `416e1bd` (xem §12.4) | nhánh làm việc hiện tại: `main`, cây sạch |
-| File tracked | **1.437** file, **36,9 MB** | đo lại 15/11 tại `416e1bd` (baseline `81f76b6`: 1.384 file / 35,1 MB); gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
-| Mục chưa commit | **0** — cây sạch | đo tại `416e1bd`; baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
+| Nhánh / commit | `main` @ **`baff801`** (đã push `origin/main`); `81f76b6` = **baseline source**; R1 hạ tầng bước 1–10, 16, 17 gộp `main` (từ `1d842ab`); 3 fix người chơi 15/11: `532dfc5` / `df05802` / `416e1bd` (xem §12.4); W1.11–15: `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` + `baff801` (Enemy.gd về ngưỡng P7) | nhánh làm việc hiện tại: `main`, cây sạch |
+| File tracked | **1.451** file, **37,0 MB** | đo lại 15/11 tại `baff801` (baseline `81f76b6`: 1.384 file / 35,1 MB; tại `416e1bd`: 1.437 / 36,9 MB); gồm `game/`, `tests/`, `tools/`, `shaders/`, `project.godot`, `SceneRebuilder.gd`, `docs/` |
+| Mục chưa commit | **0** — cây sạch | đo tại `baff801`; baseline `81f76b6` từng có 6 mục (5 tài liệu mới + `PRD.md` đang sửa), nay đã commit hết |
 | Remote | `github.com/1bilstar/mua-he-nam-ay` | source; asset sẽ sang GitLab (Q2) |
-| `.git` | **35,6 MB** | `git gc --aggressive` đã chạy tại `538dff6` (782 MB → 34,4 MB); đo lại 15/11 tại `416e1bd`: 35,6 MB (tăng nhẹ do commit mới) |
+| `.git` | **35,0 MB** | `git gc --aggressive` đã chạy tại `538dff6` (782 MB → 34,4 MB); đo lại 15/11 tại `baff801`: 35,0 MB (tăng nhẹ do commit mới) |
 | `.gitignore` chặn | `assets/`, `android/`, `video/`, `baked/`, `artifacts/`, `node_modules/` | `git check-ignore` xác nhận từng mục |
 
 ### 1.2 Code & test
@@ -86,8 +86,8 @@
 |---|---|---|
 | File `.gd` | **532** | `game/` 263, `tests/` 132, `tools/` 124, root 13 |
 | Tổng dòng GDScript | **153.484 dòng vật lý** — **136.204 dòng không rỗng (LOC)** | `game/` 97.056 (86.011 LOC), `tools/` 21.520 (20.016), `tests/` 22.864 (19.319), root 12.044 (10.858) |
-| Hàm `func test_` | **1.114** | khớp số test chạy được |
-| **Chạy thật hôm nay (2 lần)** | **`TESTS PASSED: 1114 run, 0 failed`** | `Godot_v4.7.2-stable_win64_console.exe --headless --path D:/game --script res://tests/run_tests.gd` |
+| Hàm `func test_` | **1.189** | khớp số test chạy được (`min_tests.txt` = 1.189) |
+| **Chạy thật (2 lần, 14/11)** | **`TESTS PASSED: 1114 run, 0 failed`** | đo tại thời điểm baseline; sau W1.11–15 runner in `1189 run` (`min_tests.txt` = 1.189, CI `baff801`: 1048 run + 141 skipped = 1.189, 0 failed) |
 | **Exit code của runner** | **0** | ✅ đính chính v1.1 (ghi 1). Không tái hiện được leak RID. CI vẫn đọc stdout cho chắc |
 | `assets/` | **2.042,7 MB** / **3.626 file** | không vào git |
 | APK Android hiện có | **1.735 MB** (`artifacts/release/MuaHeNamAy.apk`) | pck mang cả cây asset 2 GB |
@@ -177,7 +177,7 @@
 | **R4** | APK **1.735 MB**, pck mang cả cây asset | 🟠 Cao (mobile) | đo từ `artifacts/release/` | **W1.3** |
 | **R5** | `SceneRebuilder.gd` 4.967 LOC gánh dựng cảnh + vòng lặp + camera + input + service + quick travel + ngày mới | 🟠 Cao | 216 KB | **W1.5** |
 | **R6** | ~~Test runner trả exit code 1~~ | 🟢 Hạ mức | đo hôm nay: **exit 0**; v1.1 ghi 1 | W1.4 (vẫn parse stdout) |
-| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — 8 lần: 1 đỏ có chủ đích, 7 xanh (đo tại `416e1bd`) | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
+| **R7** | ~~Không có CI~~ | ✅ **Đã xử lý** | `.github/workflows/ci.yml` có 5 job (`parse-all`, `data`, `tests`, `guards`, `docs`); đã merge `main` (`1d842ab`) và **CI chạy thật trên GitHub** — 16 lần tới `baff801`: 10 xanh, 6 đỏ (1 đỏ chủ đích `27ea332`; 5 đỏ 15/11: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd` > 1.500 dòng — đã đóng ở `baff801`, run `43688092533` xanh) | **W1.4** (xong ở R1 bước 1–3, `82469ae`; merge `1d842ab`) |
 | **R8** | `.superpowers/sdd/base/` 8 bản `SceneRebuilder.gd` cũ | 🟡 TB | 357 file / 6,2 MB | **W1.6** |
 | **R9** | ~~`.git` 782 MB chưa `git gc`~~ | ✅ **Đã xử lý** | `git gc --aggressive` tại `538dff6`: 782 MB → **34,4 MB** | **W1.6** |
 | **R10** | Tài liệu lệch (xem §1.7) | 🟡 TB | D3–D6 | **W1.7** |
@@ -257,7 +257,7 @@ Architect phản biện bản v2.0 ngày 14/11; tôi kiểm lại từng điểm
 | S6 | Vật liệu có chỗ tiêu | chơi 1 giờ nhặt được ≥ 5 vật liệu và tiêu được trong căn cứ/xưởng | R2 |
 | S7 | Trụ cột giải đố đóng | 13/13 mini-game chơi được; hòm Quý ra đề Quý (không hạ bậc) | R2 |
 | S8 | Một mùa chơi trọn vẹn | từ ngày 1 đến 35: có lễ hội, tiêu được tem, có trang tổng kết + danh hiệu | R3 |
-| S9 | Không hồi quy | 1.114 test vẫn xanh + golden path 12 mục không mục nào fail | mỗi release |
+| S9 | Không hồi quy | 1.189 test vẫn xanh + golden path 12 mục không mục nào fail | mỗi release |
 
 ---
 
@@ -433,7 +433,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 - ❌ Đụng `artifacts/`, `video/`; `assets/` chỉ đọc để tối ưu, không sửa nội dung nghệ thuật
 - ❌ Viết lại `GameHUD.gd` (chỉ **sửa kích thước/nút cho touch** theo W1.8, và thêm nút mở Album/Căn cứ — không tái cấu trúc)
 - ❌ Setting "Giảm chuyển động" (R1) — animation hiện đều ≤ 250 ms; thêm khi có phản hồi thật từ người chơi
-- ❌ Bất kỳ thay đổi nào làm đỏ 1 trong 1.114 test hiện có
+- ❌ Bất kỳ thay đổi nào làm đỏ 1 trong 1.189 test hiện có
 
 ---
 
@@ -448,7 +448,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-01.2** ✅ `[M]` `git status --porcelain` không còn file source nào chưa track; chỉ còn tài liệu đang soạn (`docs/PRD.md`, `docs/TECH-PLAN.md`, `docs/UI-*.md`).
 **AC-01.3** ✅ `[M]` `git ls-files android` = 0; `git ls-files .superpowers` = 0.
 **AC-01.4** ✅ `[M]` file tracked lớn nhất 20,4 MB ≤ 100 MB; tổng **36,8 MB** (đo tại `82469ae`; baseline `81f76b6`: 35,1 MB).
-**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1114 run, 0 failed`. Trên clone **không** có `assets/`: **973 run + 141 skipped = 1.114**, 0 failed — cũng là xanh hợp lệ (141 test của 17 suite trong `tests/needs_assets.txt` bị skip, không phải mất test).
+**AC-01.5** ⏳ `[G]` phụ thuộc W1.2: clone GitHub + tải asset GitLab → `--headless --import` → `TESTS PASSED: 1189 run, 0 failed`. Trên clone **không** có `assets/`: **1048 run + 141 skipped = 1.189**, 0 failed — cũng là xanh hợp lệ (141 test của 17 suite trong `tests/needs_assets.txt` bị skip, không phải mất test). (v2.10: 973/1.114 → 1048/1.189 theo `min_tests.txt` sau W1.11–15)
 
 #### US-02 — Asset trên GitLab, gọn cho mobile (P3, P4, Must)
 *Là người chơi mobile, tôi muốn tải game về nhanh và không tốn 1,7 GB dung lượng.*
@@ -466,7 +466,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 **AC-03.1** `[M]` Workflow chạy **khi push lên `main`** và **mọi pull request** (`.github/workflows/ci.yml:7–10`); push lên nhánh khác mà **không** mở PR thì **không** chạy. 5 job song song (`parse-all`, `data`, `tests`, `guards`, `docs`), timeout 5–12 phút/job; đo 14/11 trên máy dev: parse 7,2 s, tests 37 s.
 **AC-03.2** `[M]` Job `parse-all` **đỏ** khi log có dòng `PARSE FAIL: <path>[:<line>] <msg>`, có `SCRIPT ERROR`, **thiếu** dòng tổng kết `PARSE CHECK ALL: <n> files scanned, failures: <m>`, hoặc `n < 276`. Phạm vi quét thật của **`ParseCheckAll.gd`**: **`game/` + `ui/` (đệ quy) + `*.gd` ở gốc** (`SceneRebuilder.gd`, `GameHUD.gd`); **cố ý bỏ** `tests/` (script test-only — job `tests` đã bắt), `tools/` (tooling: tool hỏng không được làm đỏ cổng parse của game), `.superpowers/`, `.godot/`, `artifacts/`. Không dùng `ParseCheck.gd` (chỉ 2 mục, không đệ quy).
-**AC-03.3** `[M]` Job `tests` **đỏ** khi log có dòng `FAIL `, có `TESTS FAILED`, **thiếu** dòng `TESTS PASSED: <n> run, <m> failed[, <k> skipped]`, `m ≠ 0`, hoặc **`n + k ≠ 1.114`** (`.github/ci/min_tests.txt`). Tiêu chí là **run + skipped**, không phải `run` đơn thuần: checkout **không** `assets/` cho **973 run + 141 skipped** và vẫn **xanh**; chỉ khi một suite biến mất mới đỏ.
+**AC-03.3** `[M]` Job `tests` **đỏ** khi log có dòng `FAIL `, có `TESTS FAILED`, **thiếu** dòng `TESTS PASSED: <n> run, <m> failed[, <k> skipped]`, `m ≠ 0`, hoặc **`n + k ≠ 1.189`** (`.github/ci/min_tests.txt`). Tiêu chí là **run + skipped**, không phải `run` đơn thuần: checkout **không** `assets/` cho **1048 run + 141 skipped** và vẫn **xanh**; chỉ khi một suite biến mất mới đỏ. (v2.10: 1.114 → 1.189 theo `min_tests.txt` sau W1.11–15)
 **AC-03.4** `[M]` Cả 5 job **xanh** khi chạy trên **clone sạch của commit `82469ae`** (nhánh `chore/r1-ci` đã xoá sau merge) ở **hai** điều kiện: không `assets/` (**973 run + 141 skipped = 1.114**, 0 failed) và có `assets/` (**1.114 run, 0 failed**). Không đòi "xanh trên `81f76b6`": commit đó có trước hạ tầng CI, và trên clone không asset thì 141 test luôn skip. Verdict đọc **stdout**, **không** đọc exit code của Godot (pass vẫn có thể exit 1 do leak RID lúc thoát).
 **AC-03.5** `[M]` Commit cố tình sửa sai 1 assert → đỏ; revert → xanh (2 lần chạy thật). *Đã kiểm 14/11/2026 trên `main` @ `04ef371`: đỏ [run 43593305401](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43593305401) (`FAIL test_police_rules.gd::test_arrival_behind_the_crook: at the distance`), xanh [run 43593392321](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43593392321) sau commit revert — qua PR #1 demo, đã đóng và xoá nhánh, không merge gì.*
 **AC-03.6** `[M]` Job `guards` **đỏ** khi: có file tracked > 100 MB; `android/`, `.superpowers/` hoặc `artifacts/` bị track; file trong `assets/` **ngoài allowlist** bị track — allowlist = `assets/data/`, `assets/cave2/`, `assets/places.json`, `assets/world/*.json` (dữ liệu nhỏ game + test cần, track **có chủ đích**; binary ở repo asset); hoặc tổng `assets/` track > **2.048 KB**. Cùng job cũng đỏ khi một script trong `game/` > 1.500 dòng không rỗng (P7, `Transit.gd` được miễn — xem AC-04.1).
@@ -499,7 +499,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 #### US-05 — Tài liệu khớp thực tế (P4, Must)
 **AC-05.1** ✅ `[M]` `CLAUDE.md` dòng 52 ghi đúng git repo + remote + danh sách versioned.
-**AC-05.2** `[M]` `README.md` ghi **1.114** test ở badge và phần Kiểm thử.
+**AC-05.2** `[M]` `README.md` ghi **1.189** test ở badge và phần Kiểm thử. (v2.10: đạt tại `baff801` — badge "1,189 passing")
 **AC-05.3** `[M]` `README.md` không còn câu "Chất lượng đồ hoạ đổi trong menu Cài đặt"; thay bằng mô tả `AutoQuality`.
 **AC-05.4** `[M]` `2026-09-30-plan6-story.md` được tick đủ 16/16 hoặc ghi rõ "đã ship, plan không cập nhật".
 **AC-05.5** `[M]` `README.md` có mục "Tải asset" trỏ `fetch_assets.ps1` + GitLab; người mới làm theo chạy được.
@@ -512,10 +512,11 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 **AC-06.1** `[G]` Từ Sổ tay mở được tab **Bộ sưu tập**, không cần điều kiện tiến trình.
 **AC-06.2** `[G]` Album có đúng **6 tab dọc**: 5 nhóm sưu tầm (**Cá, Hoa & cây, Côn trùng, Vật phẩm hang, Tem**) + **Nhật ký**; mỗi tab sưu tầm hiện `đã gặp / tổng` và có **≥ 8 mục** (R1: 8 mục/nhóm = 40 mục). Tab **Tem** là **8 tem cột mốc**, không phải 6 tem mùa — tem mùa dời R3 (xem AC-06.4). "Tổng kết mùa" là **nút ở chân rail**, không phải tab. (v2.2: sửa xung đột với AC-10.2 — xem §1.9 U1; v2.6: chốt số mục/nhóm)
 **AC-06.3** `[G]` Mục đã gặp: tên + hình + ngày gặp. Mục chưa gặp: ô mờ, **không lộ tên**, có gợi ý vùng.
-**AC-06.4** `[T]` Luật id tách theo **hai nhóm**, vì tem không phải vật phẩm:
-· **4 tab vật phẩm** (`ca`, `hoa`, `con_trung`, `vat_pham_hang`): mọi `id` phải tồn tại trong `Items.DATA` ∪ `materials.json` ∪ `pages.json` ∪ id mà `loot_tables.json` bơm ra.
+**AC-06.4** `[T]` Luật id tách theo **ba nhóm** (v2.10 — chốt 15/11 theo code W1.11, giữ code sửa chữ):
+· **3 tab sở hữu** (`ca`, `hoa`, `vat_pham_hang`): mọi `id` phải tồn tại trong `Items.DATA` ∪ `materials.json` ∪ `pages.json` ∪ id mà `loot_tables.json` bơm ra.
+· **Tab `con_trung`**: "nhìn thấy là ghi" — id côn trùng **không nằm trong `Items`/loot nên không áp** kiểm sở hữu; đường mở của tab được kiểm bằng hook test (`test_album_hooks.gd`), không đối chiếu id.
 · **Tab `tem`**: `id` phải có tiền tố `tem_` và thuộc **đúng 8 id** khai trong `AlbumRules.STAMPS` (không đối chiếu items/materials — tem là tem dán sổ, không mua bán được).
-`DataStore.problems()` trả rỗng. Test: `test_album_rules.gd::test_ids_exist` + `test_data_store.gd::test_no_data_problems`. (v2.6: tách nhóm tem; câu cũ "mọi id trong items/materials/loot_tables" làm tab Tem **không thể pass**)
+`DataStore.problems()` trả rỗng. Test: `test_album_rules.gd::test_ids_exist_in_the_id_universe` + `test_data_store.gd::test_no_data_problems`. (v2.6: tách nhóm tem; v2.10: "4 tab vật phẩm" → 3 tab sở hữu + `con_trung` thoát kiểm — bản cũ bắt id côn trùng nằm trong Items là vô lý vì repo không có item côn trùng)
 **AC-06.5** `[T]` `test_album_rules.gd`: gặp 2 lần đếm 1; `completion()` đúng ở 0/50/100%; state hỏng không crash.
 **AC-06.6** `[G]` Mở Album khi đang hội thoại/câu đố/súng sơn → panel không mở, game không pause chồng.
 
@@ -524,7 +525,7 @@ Yêu cầu của người dùng là "đầy đủ, ready for production, không 
 
 **AC-07.1** `[G]` Câu cá lần đầu một loài → `profile/album/ca/<id> = {day, place}`; lần 2 không đổi `day`.
 **AC-07.2** `[G]` Hái hoa, **nhìn thấy** côn trùng, mở hòm hang, **dẫn xuất** tem cột mốc — mỗi nguồn ghi đúng nhóm. (v2.6: côn trùng **không bắt** — repo không có cơ chế bắt, "thấy là ghi"; tem do `album_tem_sync` suy ra, không phải "nhận")
-**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)`; grep không có `core.data["profile"]["album"]` ngoài `game/core/actions/AlbumActions.gd` (2 handler `album_see` + `album_tem_sync`).
+**AC-07.3** `[M]` Ghi đi qua `service.request("album_see", ...)` / `album_tem_sync`. Guard cấm 2 thứ (v2.10 — chốt 15/11 theo code W1.13, giữ code sửa chữ): (i) chuỗi `core.data["profile"]["album"]` xuất hiện ở **mọi** file (kể cả `AlbumActions.gd` — handler đi qua service path); (ii) **ghi** path `profile/album/…` bằng `put`/`add`/`set_at`/`add_int`/`erase` **ngoài** `game/core/actions/AlbumActions.gd` (2 handler `album_see` + `album_tem_sync`). Panel **đọc** qua `get_at` để hiển thị khi mở là **hợp lệ** — luật một cửa cấm ghi, không cấm đọc. Canh: `test_album_guards.gd` (3 grep source).
 **AC-07.4** `[G]` Toast nhẹ khi mục mới ("Đã ghi vào bộ sưu tập: Cá rô đồng"); **không** toast khi đã có.
 **AC-07.5** `[T]` `album_see` với `kind`/`id` lạ → `ok: false`, không ghi state, không crash.
 
@@ -890,7 +891,7 @@ stateDiagram-v2
 | A1 | Người chơi muốn bộ sưu tập và căn cứ | **[giả định]** — chưa có dữ liệu người chơi; thử 3–5 người sau R1 |
 | A2 | Asset tách khỏi repo vẫn dựng lại được | clone khô ở AC-01.5 |
 | A3 | Tách `SceneRebuilder` không cần đổi API nội bộ | đọc kỹ trước; nếu phải đổi thì chia nhỏ hơn |
-| A4 | 1.114 test là baseline đúng, không skip ngầm | runner in `1114 run`; xác nhận không có `--only` mặc định |
+| A4 | 1.189 test là baseline đúng, không skip ngầm | runner in `1189 run`; xác nhận không có `--only` mặc định |
 | A5 | APK ≤ 1,0 GB đạt được mà mắt thường không thấy khác | đo A/B ở AC-02.4; nếu không đạt, xem G3 |
 | A6 | Nhịp 200–300 xu/giờ vẫn đúng sau khi thêm C | đo trong R2 (G10) |
 | A7 | Người chơi chấp nhận 1 mùa 35 ngày là "đủ dài" | **[giả định]** — cần thử với người chơi thật |
@@ -983,7 +984,7 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 
 ### 12.3 Trạng thái
 
-**SPEC ĐÃ KHÉP — v2.9.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.5), `UI-UX.md` + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 hạ tầng bước 1–10, 16, 17 đã gộp & push `main`; `main` @ `416e1bd`, CI GitHub chạy thật 8 lần (7 xanh + 1 đỏ chủ đích), test `1.114 run, 0 failed`. **R1 bước 11–15 (Album data+rules, Album UI 6 tab, hook 5 nguồn, Nhật ký, Save v5) chưa có dòng code — đang làm từ 15/11, R1 chưa xong.** **Chưa export, chưa phát hành.**
+**SPEC ĐÃ KHÉP — v2.10.** Đã phủ A→F, đã đối chiếu `TECH-PLAN.md` (v1.6), `UI-UX.md` (v1.2) + `UI-ALBUM.md`, và đối chiếu **code CI thật** theo review R1 của @Architect. **Không còn câu mở** — §11 đã đóng Q-04…Q-06 ngày 14/11/2026. R1 **đủ 17/17 bước có code**, đã gộp & push `main` @ `baff801`: hạ tầng bước 1–10, 16, 17 + **W1.11–15 (Album data+rules, Album UI 6 tab, hook qua một cửa, Nhật ký, Save v5)** — `c832462` / `433cc0e` / `a542aa4` / `effba17` / `6d279ee` / `baff801`. CI GitHub chạy thật 16 lần: `baff801` **xanh** (run [43688092533](https://github.com/1bilstar/mua-he-nam-ay/actions/runs/43688092533), 5/5 job — CI: `1048 run + 141 skipped = 1.189`, 0 failed); test local đủ asset: `1.189 run, 0 failed`. **Chưa export, chưa phát hành.**
 
 **Sửa đổi v2.2 (so với v2.1):** quy ước đếm dòng (D8) · 6 tab Album thay vì 5 + ảnh rời (U1) · thêm W1.8 + US-03B cho HUD chạm (U2, U3) · 3 số đo tài liệu (D9, D10) · §11 gộp còn 3 câu mở và ghi rõ 5 câu của UI do PM tự quyết.
 
@@ -1026,6 +1027,12 @@ Không còn "A + B rồi tính". Toàn bộ khoảng trống gameplay nằm tron
 **Sửa đổi v2.8 (so với v2.7) — hoàn tác AC-03B.3 về 15 đĩa (15/11/2026, yêu cầu trực tiếp của Thuong khi chơi thử `--touch-controls`).** Không phải quyết định của PM: người chơi chốt rằng giấu 9 chiêu sau nút "…" + trang là thao tác vô dụng trong combat, "đưa hub về như cũ". Code hoàn tác về bản 2 vòng cung 15 đĩa của `7fb15be` (commit riêng, xoá `HudMoreButton.gd`); các chỗ nêu "phương án A" ở §1.9 U3, §5 W1.8, AC-03B.3, bảng chốt §11, bàn giao §12.2 đã ghi rõ ghi chú hoàn tác. Đánh đổi được người chơi chấp nhận: cụm 490×490 = 26% canvas, Nhảy/E trong miệng cung.
 
 **Sửa đổi v2.9 (so với v2.8) — đồng bộ trạng thái tài liệu với đĩa thật tại `main` @ `416e1bd` (15/11/2026); không đổi AC nào, không đổi phạm vi.** Header (phiên bản + trạng thái), §1.1 (nhánh/commit, file tracked, `.git`), R7 (số run CI), §12.3 và note trạng thái AC-03B.4 cập nhật theo HEAD thật; thêm §12.4 (nhật ký 3 lỗi 15/11). Lưu ý: các số đo `b873abc` trong mục v2.6 chỉ còn **giá trị lịch sử** — code đã hoàn tác về 15 đĩa; số đo hiện hành lấy từ `tools/MeasureHudDiscs.gd` (bản 15 đĩa). `TECH-PLAN.md` → v1.5, `UI-UX.md` → v1.1 cùng commit.
+
+**Sửa đổi v2.10 (so với v2.9) — W1.11–15 đã có code thật: đồng bộ trạng thái + chốt 2 điểm lệch spec bằng chữ (giữ code, sửa chữ spec), không đổi phạm vi A→F, không đổi lịch release.** Mốc: `main` @ `baff801`, đo 15/11:
+1. **Trạng thái** — header, §1.1, R7, §12.3: `main` @ `baff801`; R1 đủ 17/17 bước có code (W1.11 `c832462` album.json 40 mục + `AlbumRules` 17 event + `STAMPS` 8 + `album_see`/`album_tem_sync`; W1.12 `433cc0e` `AlbumPanel` 6 tab + nút Book HUD; W1.13 `a542aa4` hook 10 điểm chèn + 1 dẫn xuất qua một cửa `AlbumActions.note()` + guard; W1.14 `effba17` `diary.json` 9 mẫu + `diary_note`/`diary_write` + rollover 6:00 giữ đúng 30; W1.15 `6d279ee` `SaveGame` VERSION 5 + ma trận migration test; `baff801` `Enemy.gd` 1.499 dòng, dưới ngưỡng P7). Test `1.114` → **`1.189`** (`min_tests.txt`); cập nhật đồng bộ AC-01.5, AC-03.3, AC-05.2, S9, A4-giả định và câu cấm hồi quy theo số mới. CI 16 run tới `baff801`: 10 xanh, 6 đỏ (1 chủ đích; 5 đỏ 15/11: flake `test_story_soi`, cổng README/min_tests lệch giữa chuỗi W1.12, cổng P7 `Enemy.gd` — **đều đã đóng ở `baff801`**).
+2. **Chốt điểm lệch (a) — AC-06.4:** chỉ **3 tab sở hữu** (`ca`/`hoa`/`vat_pham_hang`) đối chiếu id với `Items.DATA` ∪ materials ∪ pages ∪ loot; tab `con_trung` là "nhìn thấy là ghi" — id không nằm trong `Items`/loot nên **không áp** kiểm sở hữu, đường mở kiểm bằng hook test. Code W1.11 (`AlbumRules.ITEM_TABS`) đã vậy từ đầu; chữ spec cũ "4 tab vật phẩm" sửa theo.
+3. **Chốt điểm lệch (b) — AC-07.3:** guard cấm **ghi** path `profile/album/…` ngoài `AlbumActions` và cấm chuỗi `core.data["profile"]["album"]` ở mọi file; panel **đọc** qua `get_at` để hiển thị là **hợp lệ** (luật một cửa cấm ghi, không cấm đọc). Sửa chữ `R1-ALBUM-DIARY-SPEC.md` §2.4 hàng 2 (cũ: "chỉ `AlbumActions.gd` được chứa chuỗi `profile/album/`" — sai: guard cấm *lời gọi ghi*, không cấm *sự hiện diện của chuỗi đọc*).
+`TECH-PLAN.md` → v1.6, `UI-UX.md` → v1.2 cùng commit.
 
 ### 12.4 Nhật ký sửa lỗi 15/11/2026
 

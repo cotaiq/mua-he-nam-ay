@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Dự án** | Mùa Hè Năm Ấy — Godot 4.7.2 + GDScript, `D:\game` |
-| **Tài liệu** | TECH-PLAN v1.5 (kiến trúc tổng, phủ R1–R3) |
+| **Tài liệu** | TECH-PLAN v1.6 (kiến trúc tổng, phủ R1–R3) |
 | **Ngày** | 2026-11-15 |
 | **Tác giả** | @Architect (Principal Solution Architect) |
-| **Trạng thái** | **Spec đã khép — PRD v2.9.** R1 hạ tầng bước 1–10, 16, 17 đã push `main` (`416e1bd`); bước 11–15 (Album, Nhật ký, Save v5) đang làm từ 15/11, chưa có code; 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng; tài liệu này chỉ chốt kiến trúc, không chứa code |
-| **Nguồn** | `docs/PRD.md` v2.9, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14, cập nhật trạng thái 15/11 tại `416e1bd` |
+| **Trạng thái** | **Spec đã khép — PRD v2.10.** R1 **đủ 17/17 bước có code**, đã push `main` (`baff801`): hạ tầng bước 1–10, 16, 17 + W1.11–15 (Album, Nhật ký, Save v5) — `c832462`…`baff801`; CI `baff801` xanh (run `43688092533`, CI: 1048 run + 141 skipped = 1.189, 0 failed); 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng; tài liệu này chỉ chốt kiến trúc, không chứa code |
+| **Nguồn** | `docs/PRD.md` v2.10, `docs/R1-ALBUM-DIARY-SPEC.md` (644 dòng, @ProductSpec), `docs/TECH-DESIGN.md` (A+B chi tiết), `game/core/CONTRACTS.md`, đo trực tiếp repo ngày 2026-11-14, cập nhật trạng thái 15/11 tại `baff801` |
 | **Phạm vi** | A (đóng gói/ổn định), B (album/nhật ký), C (căn cứ), D (hang 2–3 + 9 mini-game), E (phương tiện), F (lễ hội/tổng kết) |
 
 > **Quan hệ với `TECH-DESIGN.md`:** TECH-DESIGN.md (848 dòng) là bản chi tiết của **A + B** — CI, tách `SceneRebuilder`, `album.json`, save v5, asset pack. Tài liệu này là bản **tổng A→F**: nó **kế thừa** TECH-DESIGN cho A/B và **bổ sung** C/D/E/F, đồng thời **sửa 3 điểm** ở TECH-DESIGN/PRD mà lần đo hôm nay cho thấy chưa đúng (§2). Khi hai tài liệu mâu thuẫn: **TECH-PLAN thắng** cho phần kiến trúc, PRD thắng cho phần phạm vi/AC.
@@ -18,7 +18,7 @@
 
 ## 0. Tóm tắt cho người duyệt
 
-**Kết luận kỹ thuật:** nền hiện tại **đủ tốt để làm C/D/E/F** — `game/core` đã là kiến trúc Rules + Handler + Data đúng chuẩn, save có migration, test 1.114 hàm. Vấn đề không phải kiến trúc sai mà là **ba chỗ nền chưa kín**: phân phối asset, cổng hồi quy, và một file **5.605 dòng** (`SceneRebuilder`). Làm đúng thứ tự A → F thì mỗi phase chỉ **thêm** module, không phải sửa cái cũ.
+**Kết luận kỹ thuật:** nền hiện tại **đủ tốt để làm C/D/E/F** — `game/core` đã là kiến trúc Rules + Handler + Data đúng chuẩn, save có migration, test 1.189 hàm. Vấn đề không phải kiến trúc sai mà là **ba chỗ nền chưa kín**: phân phối asset, cổng hồi quy, và một file **5.605 dòng** (`SceneRebuilder`). Làm đúng thứ tự A → F thì mỗi phase chỉ **thêm** module, không phải sửa cái cũ.
 
 **Bốn quyết định lớn nhất của tài liệu này:**
 
@@ -29,15 +29,15 @@
 
 ---
 
-## 1. Baseline kỹ thuật — đo lại 2026-11-14; cập nhật commit/test 15/11 tại `416e1bd`
+## 1. Baseline kỹ thuật — đo lại 2026-11-14; cập nhật commit/test 15/11 tại `baff801`
 
 ### 1.1 Repo & môi trường
 
 | Hạng mục | Giá trị đo | Ghi chú |
 |---|---|---|
-| Commit hiện tại | `416e1bd` (HEAD `main`, đã push `origin/main`); đo tại `416e1bd` — **35 commit** | baseline `81f76b6` là 3 commit |
-| File tracked | **1.437 file / 36,9 MB** (đo lại 15/11) | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
-| `.git` | **35,6 MB** (đo 15/11) | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 34,4 MB); W1.6 xong |
+| Commit hiện tại | `baff801` (HEAD `main`, đã push `origin/main`); đo tại `baff801` — **45 commit** (42 kể từ baseline `81f76b6`) | baseline `81f76b6` là 3 commit |
+| File tracked | **1.451 file / 37,0 MB** (đo lại 15/11 tại `baff801`) | baseline `81f76b6`: 1.384 file / 35,1 MB (PRD AC-01.1/01.4) |
+| `.git` | **35,0 MB** (đo 15/11 tại `baff801`) | `git gc --aggressive` đã chạy (`538dff6`: 781,9 MB → 34,4 MB); W1.6 xong |
 | Remote source | `github.com/1bilstar/mua-he-nam-ay` | giữ nguyên |
 | GitLab | `git.thuongh.xyz`, API **19.5.3**, `enterprise:false` (CE self-hosted) | đã đăng nhập sẵn bằng `glab` (user `thuong.truong`); **không cần xin token mới** |
 | Godot | 4.7.2 stable, `Godot_v4.7.2-stable_win64_console.exe` | `GODOT_BIN` trong `tools/test_parallel.py` |
@@ -50,10 +50,10 @@
 |---|---|---|
 | File `.gd` (không tính `.superpowers/`) | **532** | `Get-ChildItem -Recurse -Filter *.gd` |
 | Tổng dòng GDScript | **153.484 dòng vật lý / 136.204 LOC** | `(Get-Content).Count` = vật lý; đếm dòng không rỗng = LOC |
-| Hàm `func test_` | **1.114** | grep trong `tests/` |
+| Hàm `func test_` | **1.189** (đo lại 15/11 tại `baff801`) | grep trong `tests/` |
 | File lớn nhất | `SceneRebuilder.gd` **5.605 dòng (4.967 LOC) / 216 KB** | |
 | File > 1.500 LOC khác | `game/world/Transit.gd` **1.643 dòng (1.507 LOC)** | **AC-04.1 hiện đã fail sẵn** — xem §2.4 |
-| Cận ngưỡng (LOC) | `Enemy.gd` 1.496, `Railway.gd` 1.465, `vehicles/Bicycle.gd` 1.459, `WorldTown.gd` 1.437 | |
+| Cận ngưỡng (LOC) | `Enemy.gd` 1.496, `Railway.gd` 1.465, `vehicles/Bicycle.gd` 1.459, `WorldTown.gd` 1.437 | sau `baff801` (W1.13): `Enemy.gd` **1.499 dòng vật lý**, dưới ngưỡng P7 1.500 |
 | File > 1.500 **dòng vật lý** | **9 file**: `SceneRebuilder` 5.605, `tools/CaptureViews.gd` 2.319, `Enemy` 1.670, `Transit` 1.643, `Bicycle` 1.632, `Railway` 1.595, `Cave` 1.588, `WorldTown` 1.567, `Vehicles` 1.530 | đo lại 2026-11-14. Chỉ `SceneRebuilder` + `Transit` thuộc R1; 7 file còn lại là nợ ngoài phạm vi |
 | `game/core` | 35 file, gồm 12 Rules + 11 Actions + 4 puzzle kinds + `CONTRACTS.md` | |
 | Nhánh thư mục `game/` | `world` 45, `life` 71, `core` 35, `story` 16, `quest` 10, `mountain` 9, `vfx` 9, `cave2` 7, `puzzle` 7 | |
@@ -248,7 +248,7 @@ assets/cave2/floor1_mesh.bin     ← BẮT BUỘC: hang đọc .bin lúc chạy
 **Tầng 1 — CI, mỗi push/PR, mục tiêu < 10 phút, không cần GPU:**
 1. `parse-all`: `tools/ParseCheckAll.gd` quét mọi `.gd` (trừ `tests/`, `tools/` — có skip list), fail nếu `failures > 0`.
 2. `data`: chạy `DataStore.problems()` trong một test riêng, fail nếu khác rỗng. **Đây là lưới bắt lỗi dữ liệu cho C/D/E/F.**
-3. `tests`: `tools/test_parallel.py 4`, đọc **stdout**: fail nếu thiếu `TESTS PASSED:`, nếu `failed` ≠ 0, hoặc `run < 1114`.
+3. `tests`: `tools/test_parallel.py 4`, đọc **stdout**: fail nếu thiếu `TESTS PASSED:`, nếu `failed` ≠ 0, hoặc `run + skipped ≠ min_tests.txt` (**1.189** sau W1.11–15; cổng đọc số từ `min_tests.txt`, không hardcode).
 4. `guards`: fail nếu có file tracked > 100 MB, nếu `git ls-files assets` khác rỗng, nếu `android/` lọt vào, nếu file `.gd` trong `game/` > ngưỡng P7.
 5. `docs`: (tuỳ chọn) fail nếu `README.md` nhắc số test khác số thật.
 
@@ -262,7 +262,7 @@ assets/cave2/floor1_mesh.bin     ← BẮT BUỘC: hang đọc .bin lúc chạy
 **Phương án đã loại.**
 - **Đưa `VerifyGame` vào CI**: 25 phút × mỗi push, cần GPU runner (tiền + phức tạp), và PR nhỏ sẽ bị chặn vô ích.
 - **Chỉ tin exit code**: đã có tiền lệ sai. Luôn parse stdout.
-- **Chạy test tuần tự**: 1.114 test + 9 mini-game mới sẽ vượt 10 phút; đã có `test_parallel.py` nên dùng luôn.
+- **Chạy test tuần tự**: 1.189 test + 9 mini-game mới sẽ vượt 10 phút; đã có `test_parallel.py` nên dùng luôn.
 - **Self-hosted runner ngay**: thêm một máy phải bảo trì; chỉ cân nhắc khi CI > 15 phút thường xuyên.
 
 **Hệ quả.** CI xanh **không** có nghĩa là game chạy được — đó là lý do có tầng 2/3. Ngược lại, tầng 2/3 **không** thay được CI: một PR đổi 1 dòng `SeasonRules` sẽ không ai chạy 25 phút, nhưng CI bắt được trong 8 phút.
@@ -294,8 +294,8 @@ assets/cave2/floor1_mesh.bin     ← BẮT BUỘC: hang đọc .bin lúc chạy
 
 **Phương án đã loại.**
 - **Chia đôi file 2.500/2.500**: hai nửa vẫn tham chiếu chéo toàn bộ state → tệ hơn hiện tại (không có ranh giới thật).
-- **Viết lại `SceneRebuilder` từ đầu**: 5.605 dòng (4.967 LOC) hành vi đã ổn định + 1.114 test không phủ hết → rủi ro hồi quy không đo được. Không làm trong R1.
-- **Tách cả 12 module trong một phase**: mỗi lần tách là một cơ hội làm đỏ 1.114 test; làm 4 bước có cổng thì dừng được ở bất kỳ đâu.
+- **Viết lại `SceneRebuilder` từ đầu**: 5.605 dòng (4.967 LOC) hành vi đã ổn định + 1.189 test không phủ hết → rủi ro hồi quy không đo được. Không làm trong R1.
+- **Tách cả 12 module trong một phase**: mỗi lần tách là một cơ hội làm đỏ 1.189 test; làm 4 bước có cổng thì dừng được ở bất kỳ đâu.
 - **Dùng `class_name` + static**: không giải quyết state instance (camera cần `camera`, `player`).
 
 **Hệ quả.** `SceneRebuilder` còn **~2.876 dòng vật lý (~2.550 LOC) sau S5** — **không** đạt 1.500. Vì vậy P7 phải viết theo lộ trình: **≤ 3.000 dòng vật lý ở cuối R1** (đo bằng dòng vật lý, không phải LOC) và **≤ 1.500 LOC ở cuối R2** sau vòng tách S6/S7. Tuyên bố "đạt P7 trong W1.5" là **sai** với dải dòng hiện tại — sửa ở PRD thay vì ép code.
@@ -574,7 +574,15 @@ Nguồn: `docs/R1-ALBUM-DIARY-SPEC.md` §0.1. Mỗi điểm ghi kèm phương á
 
 ### 8.1 R1 — Nền & Sổ tay (6 tuần)
 
-**Trạng thái bước (15/11/2026, tại `main` @ `416e1bd`):** bước 1–10, 16, 17 ✅ **xong, đã push** (CI GitHub 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); bước 11–15 🔄 **đang làm** (giao từ 15/11, chưa có dòng code). 3 tool đo mới là **cổng đứng**: `tools/MeasureHudDiscs.gd` (HUD 15 đĩa), `tools/CheckNpcBikes.gd` (xe NPC trên đường), `tools/CheckFloraOnRoads.gd` (cây trên đường) — chi tiết ở PRD §12.4.
+**Trạng thái bước (15/11/2026, tại `main` @ `baff801`):** **17/17 bước ✅ xong, đã push** (CI GitHub 16 run tới `baff801`: 10 xanh, 6 đỏ — 1 đỏ chủ đích `27ea332` + 5 đỏ 15/11 đã đóng ở `baff801`: flake `test_story_soi`, cổng README/min_tests lệch số giữa chuỗi W1.12, cổng P7 `Enemy.gd` > 1.500 dòng; test `1.189 run, 0 failed`, `min_tests.txt` = 1.189). Chi tiết bước 11–15 (làm xong 15/11):
+- **11** `c832462` — `album.json` **40 mục** (5 tab × 8), `AlbumRules` **17 event**, `STAMPS` 8, handler `album_see`/`album_tem_sync`.
+- **12** `433cc0e` — `AlbumPanel` **6 tab** (5 nhóm + Nhật ký) + nút Book HUD (`GameHUD.gd:154`), 13 test panel.
+- **13** `a542aa4` — hook **10 điểm chèn + 1 dẫn xuất** qua một cửa `AlbumActions.note()`; tem dẫn xuất mỗi `new_day` (`WorldPulse` gọi `album_tem_sync`); guard AC-07.3 (`test_album_guards.gd`, 3 grep).
+- **14** `effba17` — `diary.json` **9 mẫu** sự kiện, `diary_note`/`diary_write`, rollover 6:00 mỗi `new_day`, giữ **đúng 30** dòng (`keep: 30`).
+- **15** `6d279ee` — `SaveGame` **VERSION 5** (album + diary) + ma trận migration test (`test_save_v5.gd`).
+- `baff801` — `Enemy.gd` 1.499 dòng, về dưới ngưỡng P7 (1.500), CI xanh trở lại.
+
+3 tool đo mới là **cổng đứng**: `tools/MeasureHudDiscs.gd` (HUD 15 đĩa), `tools/CheckNpcBikes.gd` (xe NPC trên đường), `tools/CheckFloraOnRoads.gd` (cây trên đường) — chi tiết ở PRD §12.4.
 
 | Thứ tự | Gói việc | File chạm | Phụ thuộc | Cổng ra |
 |---|---|---|---|---|
@@ -684,7 +692,7 @@ Không thêm tuần, nhưng **đổi thứ tự bên trong**: R1 dồn 5 việc 
 
 ### 9.3 Ngân sách thời gian test
 
-Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 mini-game × 2 test/kind + cave + traps) ước **+250–350 test** [ước lượng: 8 kind × ~25 + cave 40 + traps 20]. Với 4 shard, mục tiêu CI vẫn < 10 phút. Nếu vượt: tăng shard lên 6 trước khi cắt test.
+Hiện 1.189 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 mini-game × 2 test/kind + cave + traps) ước **+250–350 test** [ước lượng: 8 kind × ~25 + cave 40 + traps 20]. Với 4 shard, mục tiêu CI vẫn < 10 phút. Nếu vượt: tăng shard lên 6 trước khi cắt test.
 
 ### 9.4 Điều **không** làm
 
@@ -738,7 +746,7 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 - [ ] Theo P1–P9: Rules thuần, handler thuần, không ghi state ngoài service, data-driven, save additive, `SeededRng`, file ≤ ngưỡng.
 - [ ] Có test cho **mọi** nhánh lỗi của handler; Rules có test determinism + biên.
 - [ ] `DataStore.problems() == []`; bảng mới có `_x_problems()`.
-- [ ] CI xanh, đọc stdout `TESTS PASSED: N run, 0 failed` với `N ≥ 1.114`.
+- [ ] CI xanh, đọc stdout `TESTS PASSED: N run, 0 failed` với `N ≥ 1.189`.
 - [ ] Nếu chạm `SceneRebuilder`/`PlayerController`/camera/save: `VerifyGame --only=golden` đạt + ảnh.
 - [ ] Không file mới > 800 dòng; không file cũ tăng quá 50 dòng mà không có lý do.
 - [ ] Không đụng `assets/` nội dung nghệ thuật, `artifacts/`, `video/`.
@@ -759,12 +767,12 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 
 | Bên | Việc tiếp theo | Đầu vào từ tài liệu này |
 |---|---|---|
-| **@SWE-Builder** | Nền R1 (bước 1→6) **đã xanh**; việc còn lại của R1 là **bước 11–15** (Album data+rules, hook 5 nguồn, Nhật ký, Save v5) — đang làm từ 15/11, chưa có code | §8.1, ADR-01/02/03, `R1-ALBUM-DIARY-SPEC.md` |
-| **@UI-Designer** | `UI-UX.md`: Album **6 tab** (5 nhóm sưu tầm + Nhật ký) — bước 12 của R1, đang mở; BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết. **W1.8 đã xong** tại `416e1bd` (hoàn tác A: 15 đĩa, xem §8.1) | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
+| **@SWE-Builder** | R1 **đủ 17/17 bước có code** và đã push (`c832462`…`baff801`) — W1.11–15 (Album data+rules, Album UI, hook, Nhật ký, Save v5) xong 15/11; CI `baff801` xanh. Còn lại: nghiệm thu `[G]` (golden path, ảnh chạm Android thật) theo PRD §12.3 | §8.1, ADR-01/02/03, `R1-ALBUM-DIARY-SPEC.md` |
+| **@UI-Designer** | `UI-UX.md`: Album **6 tab** đã dựng trong code (W1.12 `433cc0e`, `game/ui/AlbumPanel.gd` + nút Book HUD); BasePanel, HUD phương tiện, UI chạm mini-game, màn lễ hội/tổng kết còn lại. **W1.8 đã xong** tại `416e1bd` (hoàn tác A: 15 đĩa, xem §8.1) | §7 (contract), §5 (thư mục), §8.1, AC `[G]` |
 | **@ProductSpec** | Đã xử lý xong 3 điểm (§2.1, §2.4, save v7), **đã đóng P7/AC-04.1** (mốc ≤ 3.000 dòng vật lý cuối R1 / ≤ 1.500 LOC cuối R2) và **đã đồng bộ US-03 AC với CI thật** (PRD v2.4). Còn 1 mục nhỏ đã quyết giữ nguyên: số AC nhảy 16.3 → 16.5, không đánh lại | ADR-04, §3 P7 |
 | **@MausBot** | Q1–Q3 §11 **đã duyệt 14/11/2026**. Push GitHub + chạy Actions thật **đã xong**: 8 run tại `416e1bd` (7 xanh + 1 đỏ chủ đích) — điều kiện "2 lần chạy thật" của AC-03.5 đã đủ | — |
 
-**Trạng thái (15/11/2026):** spec đã khép — PRD **v2.9**, `UI-UX.md` đã đồng bộ **6 tab**; R1 hạ tầng bước 1–10, 16, 17 đã push `main` @ `416e1bd` (CI GitHub 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); **bước 11–15 (Album, Nhật ký, Save v5) đang làm, chưa có code**. 3 lỗi người chơi 15/11 đã sửa (`532dfc5` HUD hoàn tác A, `df05802` xe NPC, `416e1bd` cây trên đường) kèm 3 tool đo đứng — xem PRD §12.4. Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4. **Chưa export.**
+**Trạng thái (15/11/2026):** spec đã khép — PRD **v2.10**, `UI-UX.md` đã đồng bộ **6 tab**; R1 **đủ 17/17 bước có code**, push `main` @ `baff801` — hạ tầng bước 1–10, 16, 17 + W1.11–15 (`c832462`/`433cc0e`/`a542aa4`/`effba17`/`6d279ee`/`baff801`); CI GitHub 16 run tới `baff801` (10 xanh, 6 đỏ — 1 chủ đích + 5 đỏ 15/11 đã đóng ở `baff801`; run `43688092533` xanh); test `1.189 run, 0 failed`. 3 lỗi người chơi 15/11 đã sửa (`532dfc5` HUD hoàn tác A, `df05802` xe NPC, `416e1bd` cây trên đường) kèm 3 tool đo đứng — xem PRD §12.4. Cả 5 gate đã được @Architect chạy lại trên clone sạch ngày 14/11 — số liệu ở PRD AC-03.4. **Chưa export.**
 
 **Nhật ký sửa đổi**
 
@@ -779,3 +787,4 @@ Hiện 1.114 test chạy tuần tự; `test_parallel.py` chia shard. Sau D (+9 m
 | v1.3 | 2026-11-14 | Header + §1.1 + §13: trạng thái thật sau merge — PRD v2.4, `main` @ `f6cd9f6` (merge `1d842ab`), **19 commit**, **1.429 file / 36,8 MB**, `.git` 34,4 MB sau gc; đóng 2 mục bàn giao (P7/AC-04.1, duyệt Q1–Q3) | M6 của review R1: tài liệu còn ghi "chưa commit, HEAD 81f76b6, chờ duyệt" trong khi R1 bước 1–3 đã lên `main` |
 | v1.4 | 2026-11-14 | §6 thêm `profile/diary_day` + đổi "Ghi bởi" của `profile/album` (album_see 4 nhóm · album_tem_sync cho tem) và của `profile/diary` (diary_write rollover); `WRITABLE` thêm `profile/diary_day`. §7 thêm `album_tem_sync`, `diary_note`, đổi chữ ký `diary_write` thành `{}` (rollover), `album_see` từ chối `kind=tem`. Mới §7.1 chốt 3 điểm treo (D-ALB-1/2/3) kèm phương án đã loại. §8.1 cập nhật bước 11/13/14 + bảng **hoãn khỏi R1**. Header/§13 → PRD v2.6 | Đặc tả `R1-ALBUM-DIARY-SPEC.md` (644 dòng): AC-08.1 cần bộ đệm ngày (mảng 30 dòng không giữ được "hôm nay"); tem cột mốc cần action dẫn xuất; `diary_write {key,args}` cũ trái "1 dòng/ngày" |
 | v1.5 | 2026-11-15 | Header + §1.1 + §8.1 + §13: trạng thái thật tại `main` @ `416e1bd` — hạ tầng R1 bước 1–10, 16, 17 xong & push (CI 8 run: 7 xanh + 1 đỏ chủ đích; test `1.114 run, 0 failed`); bước 11–15 đang làm, chưa có code; 3 tool đo mới (`MeasureHudDiscs`, `CheckNpcBikes`, `CheckFloraOnRoads`) là cổng đứng | Đồng bộ docs theo HEAD sau 3 fix người chơi 15/11 (xem PRD §12.4); câu "R1 bước 1–3 đã gộp `1d842ab`" đã cũ |
+| v1.6 | 2026-11-15 | Header + §8.1 + §13: trạng thái thật tại `main` @ `baff801` — R1 **đủ 17/17 bước có code**; W1.11–15 xong 15/11 (`c832462` album 40 mục + rules 17 event, `433cc0e` panel 6 tab + nút Book, `a542aa4` hook một cửa + guard, `effba17` nhật ký 9 mẫu + rollover, `6d279ee` save v5, `baff801` P7); test `1.114` → `1.189` (CI `baff801`: 1048 run + 141 skipped = 1.189, 0 failed; 16 run: 10 xanh, 6 đỏ đã đóng) | W1.11–15 đã push `main` nhưng docs v1.5 vẫn ghi "đang làm, chưa có code" — lệch sự thật (nhiệm vụ docs-only 15/11 của @ProductSpec) |

@@ -7,7 +7,7 @@
 | HEAD khi viết | `d350e0b` |
 | Ngày | 2026-11-14 |
 | Người viết | @ProductSpec |
-| Trạng thái | Đặc tả nội dung (docs-only). Chưa có dòng code nào được sửa. |
+| Trạng thái | Đặc tả nội dung (docs-only) — **đã triển khai trong code W1.11–15** (`main` @ `baff801`; xem `TECH-PLAN.md` §8.1). Ngày 15/11 chốt lại chữ 2 chỗ cho khớp code (giữ code, sửa chữ): §1.9 A4 (chỉ 3 tab sở hữu kiểm id; `con_trung` "thấy là ghi", thoát kiểm) và §2.4 hàng 2 (guard cấm **ghi** ngoài `AlbumActions`; panel **đọc** qua `get_at` hợp lệ) |
 | Phạm vi | Gói W1.11–W1.14 của `TECH-PLAN.md` §8.1: dữ liệu Album, hook 5 nguồn, Nhật ký |
 | Liên quan | `PRD.md` AC-06.x/07.x/08.x/09.x, `TECH-PLAN.md` §6–§8.1, `UI-ALBUM.md` §5–§6 |
 
@@ -30,7 +30,7 @@ Mọi số dòng trong tài liệu này trỏ đúng HEAD `d350e0b`. Nếu file 
 **Ba câu chốt:**
 
 1. Album là **sổ thành tích**, không phải túi đồ: mỗi mục chỉ ghi **lần đầu**, không đếm số lượng, không bán, không mất.
-2. Mọi đường ghi đi qua **một cửa** `album_see` (AC-07.3). Không nơi nào chạm `core.data["profile"]["album"]` ngoài handler.
+2. Mọi đường ghi đi qua **một cửa** `album_see` (AC-07.3). Chuỗi `core.data["profile"]["album"]` không xuất hiện ở **file nào** (kể cả `AlbumActions` — handler đi qua service path); guard cấm **ghi** path `profile/album/…` ngoài `AlbumActions`, còn panel **đọc** qua `get_at` để hiển thị là hợp lệ — cấm ghi, không cấm đọc (chốt 15/11, xem §2.4).
 3. Nhật ký ghi **đúng 1 dòng/ngày**, chọn theo **độ ưu tiên** của sự kiện đáng kể nhất, chốt lúc **6:00 hôm sau** (AC-08.1).
 
 ### 0.1 Delta so với tài liệu đang có
@@ -220,7 +220,7 @@ Tem ở đây là **tem sưu tầm dán sổ**, KHÔNG phải tiền tệ `seaso
 | A1 | `tabs` đúng 5 id, `order` 1..5 không trùng | `album: tabs must be ca/hoa/con_trung/vat_pham_hang/tem` |
 | A2 | Mỗi `items` có đủ 7 trường bắt buộc + `tier` hợp lệ | `album: <id> is missing <field>` |
 | A3 | `tab` của mục tồn tại trong `tabs` | `album: <id> names an unknown tab` |
-| A4 | 4 tab vật phẩm: id ∈ `Items.DATA` ∪ `materials` ∪ `pages` ∪ id mà `loot_tables` bơm ra | `album: <id> is not an item, material or loot id` (AC-06.4) |
+| A4 | **3 tab sở hữu** (`ca`, `hoa`, `vat_pham_hang`): id ∈ `Items.DATA` ∪ `materials` ∪ `pages` ∪ id mà `loot_tables` bơm ra. Tab `con_trung` là "nhìn thấy là ghi" — id côn trùng không nằm trong `Items`/loot nên **không áp** kiểm sở hữu; đường mở của tab kiểm bằng hook test (chốt 15/11, giữ code W1.11) | `album: <id> is not an item, material or loot id` (AC-06.4) |
 | A5 | Tab `tem`: id phải có tiền tố `tem_` và thuộc 8 id ở 1.7 | `album: <id> is not a known milestone stamp` |
 | A6 | `unlock.event` ∈ 17 sự kiện ở 1.2 | `album: <id> names an unknown event` |
 | A7 | Mỗi tab ≥ 8 mục | `album: tab <id> has <n> items, need 8` |
@@ -426,8 +426,8 @@ sequenceDiagram
 
 | Cấm | Vì sao | Cách canh |
 |---|---|---|
-| `core.data["profile"]["album"]` ngoài `AlbumActions` | AC-07.3 | `test_album_guards.gd` đọc text mọi `game/**/*.gd`, fail nếu gặp chuỗi |
-| Ghi album bằng `Events.put` từ nơi khác | hai nguồn sự thật | cùng test trên: chỉ `AlbumActions.gd` được chứa `"profile/album/"` |
+| Chuỗi `core.data["profile"]["album"]` ở **mọi** file (kể cả `AlbumActions` — handler đi qua service path) | AC-07.3 | `test_album_guards.gd` đọc text mọi `game/**/*.gd`, fail nếu gặp chuỗi |
+| **Ghi** album (`put`/`add`/`set_at`/`add_int`/`erase` path `profile/album/…`) từ nơi khác | hai nguồn sự thật | cùng test trên: chỉ `AlbumActions.gd` được **ghi**. Panel **đọc** qua `get_at`/`DataStore` khi mở để hiển thị là **hợp lệ** — luật một cửa cấm ghi, không cấm đọc (chốt 15/11: giữ code W1.13, sửa chữ hàng này; bản cũ nói "chỉ `AlbumActions.gd` được chứa chuỗi `profile/album/`" — sai vì guard cấm *lời gọi ghi*, không cấm đọc) |
 | Gọi `album_see` với id dựng từ chuỗi người chơi nhập | AC-07.5 | `AlbumRules.valid(kind, id)` kiểm id ∈ `album.json` |
 | Toast khi `is_new == false` | AC-07.4 | `test_album_actions.gd::test_second_catch_is_silent` |
 | Ghi khi túi đầy / câu hụt | mục "đã gặp" phải là đã có thật | 3 hook đầu đều đặt sau `added > 0` |
@@ -577,7 +577,7 @@ Test A7 ở 1.9 là chốt cứng: thiếu 1 mục là đỏ, nên không thể 
 | AC-06.6 | [G] | `test_album_panel.gd::test_busy_gate` | Đang hội thoại (`Dialogue.is_playing()`, `game/story/Dialogue.gd:140`), đang câu đố (`PuzzleHost.is_open()`, `game/puzzle/PuzzleHost.gd:48`), đang súng sơn (`paintball_gun.active()`, `SceneRebuilder.gd:505`) → panel không mở, không pause chồng |
 | AC-07.1 | [G] | `test_album_hooks.gd::test_first_catch` | Câu lần đầu → `profile/album/ca/<id> = {day, place}`; câu lần 2 `day` không đổi |
 | AC-07.2 | [G] | `test_album_hooks.gd` (4 case) | Hoa, côn trùng, hòm, tem — mỗi nguồn ghi đúng nhóm |
-| AC-07.3 | [M] | `test_album_guards.gd` | Grep mọi `game/**/*.gd`: `core.data["profile"]["album"]` chỉ xuất hiện trong `AlbumActions.gd` |
+| AC-07.3 | [M] | `test_album_guards.gd` (3 grep) | Chuỗi `core.data["profile"]["album"]` **không xuất hiện ở file nào** (kể cả `AlbumActions.gd`); `put`/`add`/`set_at`/`add_int`/`erase` path `profile/album/…` và lời gọi `album_see` chỉ nằm trong `AlbumActions.gd`; panel đọc qua `get_at` để hiển thị là hợp lệ (cấm ghi, không cấm đọc) |
 | AC-07.4 | [G] | `test_album_actions.gd::test_toast_once` | Mục mới → 1 toast đúng tên; đã có → 0 toast |
 | AC-07.5 | [T] | `test_album_actions.gd::test_bad_kind_and_id` | `kind`/`id` lạ → `{ok:false}`, state không đổi, không crash |
 | AC-08.1 | [G] | `test_diary.gd::test_one_line_next_morning` | Ngày có 3 sự kiện → sau rollover đúng **1** dòng cho ngày đó |
