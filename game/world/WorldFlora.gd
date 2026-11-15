@@ -273,6 +273,23 @@ func in_clear_zone(x: float, z: float) -> bool:
 	return false
 
 
+# W4 fix (15/11/2026): no world tree, shrub or rock stands on the outer
+# roads either. The transit roads cross the streamed cells and nothing here
+# knew about them, so trees grew out of the asphalt between the village and
+# the city. Same margin as the village flora: 1 m past the road's own width.
+func _without_roads(scatter: PackedFloat32Array) -> PackedFloat32Array:
+	var tr = game.get("transit") if game != null else null
+	if tr == null or not tr.ok:
+		return scatter
+	var out := PackedFloat32Array()
+	var i := 0
+	while i + 7 < scatter.size():
+		if not tr.on_road(scatter[i + 1], scatter[i + 3], 1.0):
+			out.append_array(scatter.slice(i, i + 8))
+		i += 8
+	return out
+
+
 # The scatter records (8 floats: kind, x, y, z, yaw, scale, tint, id) outside the clear zones.
 func _without_cleared(scatter: PackedFloat32Array) -> PackedFloat32Array:
 	if clear_zones.is_empty():
@@ -301,6 +318,7 @@ func build(key: Vector2i, ring: int, node: Node3D, data: Dictionary, state_delta
 	job.mask_origin = terrain.cell_origin(key)
 	job.mask_n = terrain.n
 	job.scatter = data.get("scatter", PackedFloat32Array())
+	job.scatter = _without_roads(job.scatter) # the outer roads stay clear of flora
 	if city_plan != null and city_plan.trees_by_cell.has(key):
 		# the city's street trees (CityPlan), standing on the drawn sidewalk
 		var extra := PackedFloat32Array()

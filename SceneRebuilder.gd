@@ -1107,7 +1107,19 @@ func _add_instance_groups() -> void:
 		var tiles := {}
 		for t in transforms:
 			var tx: Transform3D = t if t is Transform3D else _transform_from_matrix(t.get("localMatrix", []))
-			if _is_on_road(tx.origin.x, tx.origin.z, 0.6):
+			# W4 fix (15/11/2026): the corridor is tested against every mesh
+			# part's real position - the parts sit at their own offset inside
+			# the packed asset (entry[1]), and the holder under scene_root
+			# carries the export's ~1 mm root offset while the roads are laid
+			# out in world space. Testing the bare group origin let plants
+			# stand in the roads (mesh_852 at -108,-85.7).
+			var in_corridor := false
+			for entry in mesh_entries:
+				var part: Transform3D = scene_root.global_transform * (tx * (entry[1] as Transform3D))
+				if _flora_on_corridor(part.origin.x, part.origin.z):
+					in_corridor = true
+					break
+			if in_corridor:
 				continue
 			var tk := Vector2i(floori(tx.origin.x / INSTANCE_TILE), floori(tx.origin.z / INSTANCE_TILE))
 			if not tiles.has(tk):
@@ -1141,8 +1153,12 @@ var _trail_trees: Array = []
 
 
 func _is_on_road(x: float, z: float, pad := 0.6) -> bool:
-	if transit != null and transit.has_method("on_road"):
-		return transit.on_road(x, z, pad)
+	# W4 fix (15/11/2026): this used to return transit.on_road alone whenever
+	# the transit existed, so nothing ever tested the VILLAGE roads and the
+	# exported village flora grew straight into the lanes (Thuong: trees and
+	# bamboo standing in the middle of the roads). Both are tested now.
+	if transit != null and transit.has_method("on_road") and transit.on_road(x, z, pad):
+		return true
 	if x >= -48.0 - pad and x <= 2.0 + pad and z >= 18.5 - pad and z <= 26.5 + pad:
 		return true
 	var vnav = preload("res://game/life/npc/VillageNav.gd")
@@ -1156,6 +1172,31 @@ func _is_on_road(x: float, z: float, pad := 0.6) -> bool:
 			var t := clampf((Vector2(x, z) - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
 			if (a + ab * t).distance_to(Vector2(x, z)) < hw:
 				return true
+	return false
+
+
+# The corridor every piece of scatter flora must keep out of (W4 fix,
+# 15/11/2026): the drawn roads - village lanes at their Nav half width, the
+# transit roads at their own width - plus FLORA_MARGIN, and the mountain
+# footpath's village stretch at TRAIL_PATH_HALF + FLORA_MARGIN. Not just the
+# road centre line: half width + 1 m, or the trunks still stripe the surface.
+const FLORA_MARGIN := 1.0
+const TRAIL_PATH_HALF := 1.1 # the drawn footpath's half width
+
+
+func _flora_on_corridor(x: float, z: float) -> bool:
+	if _is_on_road(x, z, FLORA_MARGIN):
+		return true
+	if mountains == null or not mountains.ok:
+		return false
+	var tr: Array = mountains.trail
+	for i in mini(tr.size() - 1, 40):
+		var a := Vector2(tr[i].x, tr[i].z)
+		var b := Vector2(tr[i + 1].x, tr[i + 1].z)
+		var ab := b - a
+		var t := clampf((Vector2(x, z) - a).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+		if (a + ab * t).distance_to(Vector2(x, z)) < TRAIL_PATH_HALF + FLORA_MARGIN:
+			return true
 	return false
 
 
@@ -1189,7 +1230,10 @@ func _add_colliders() -> void:
 		if kind == "trunk":
 			var cx := float(data.get("x", 0.0))
 			var cz := float(data.get("z", 0.0))
-			if _on_trail(cx, cz) or _is_on_road(cx, cz, 0.2):
+			# world point for the corridor test: the collider sits under
+			# scene_root with the export's ~1 mm root offset (W4 fix)
+			var wpos: Vector3 = scene_root.global_transform * Vector3(cx, 0.0, cz)
+			if _flora_on_corridor(wpos.x, wpos.z):
 				_trail_trees.append(Vector2(cx, cz))
 				continue # a village tree standing in the trail or road: taken out (_clear_trail_trees)
 			trunk_spots.append([cx, cz])
@@ -1424,7 +1468,7 @@ func _enhance_trees() -> void:
 			if t == null:
 				continue
 			var tr: Transform3D = t if t is Transform3D else _transform_from_matrix(t.get("localMatrix", []))
-			if _is_on_road(tr.origin.x, tr.origin.z, 0.2):
+			if _flora_on_corridor((scene_root.global_transform * tr).origin.x, (scene_root.global_transform * tr).origin.z):
 				continue
 			bands[0 if Vector2(tr.origin.x + 8.0, tr.origin.z + 25.0).length() < 145.0 else 1].append(tr)
 			for part in parts:
@@ -1472,7 +1516,7 @@ func _enhance_trees() -> void:
 	var tiles := {}
 	var bi := 0
 	for arr in foliage_data.get("boxes", []):
-		if _is_on_road(arr[0], arr[2], 0.2):
+		if _flora_on_corridor(arr[0], arr[2]):
 			continue
 		crown_boxes.append({"center": Vector3(arr[0], arr[1], arr[2]), "half": Vector3(arr[3], arr[4], arr[5])})
 		var key := Vector2i(int(floor(arr[0] / 24.0)), int(floor(arr[2] / 24.0)))
