@@ -1,6 +1,6 @@
 # ASSET-OPT — Tối ưu asset mobile (W1.3)
 
-**Trạng thái: GIAI ĐOẠN 0 — baseline đo ngày 15/11/2026, chưa tối ưu.**
+**Trạng thái: BƯỚC 0 XONG 15/11 tối — cache mồ côi đã dọn (xem mục 5), bước 1→5 đang chạy.**
 **Baseline AAB: get-size total 1.762.580.018 bytes (~1,76 GB) theo Redmi Note 11 — xem mục 1.3.**
 Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 `bundletool get-size total` theo cấu hình Redmi Note 11 (arm64-v8a, xxhdpi, 409 ppi),
@@ -91,3 +91,24 @@ Sau mỗi bước: ParseCheckAll + test 1.243 + boot smoke; bước chốt: buil
   `gradle_build/export_format=1` (int enum AAB) và `export_path` đuôi `.aab`.
 - ⏭️ Việc tiếp theo: chạy bước 0 → 5 theo mục 3, mỗi bước cổng ParseCheckAll +
   test 1.243 + boot smoke + đo lại `get-size total`.
+
+## 5. Kết quả từng bước (đo thật, cập nhật liên tục)
+
+Cách dọn cache bước 0: xoá sạch `.godot/imported/` rồi
+`godot --headless --import` lại toàn project — cache sinh ra đúng những gì
+được tham chiếu, không heuristic. Cổng mỗi bước: `tools/asset_opt/run_gate.ps1`
+(ParseCheckAll + 1.243 test + boot smoke `tools/asset_opt/boot_smoke.gd`).
+
+| Bước | Thay đổi | Số đo thật | Cổng |
+|---|---|---|---|
+| 0 | Xoá `.godot/imported` + re-import sạch | Cache **4.275 file / 4,18 GB → 3.849 / 2,96 GB** (mồ côi −506 file, −1,22 GB). Trong pck thật sự: **plain ctex chỉ 67 file / 57 MB** (đa số icon UI), scn 1.100 / 309 MB, ASTC 197 / 979 MB, ETC2 174 / 235 MB. **get-size không đổi: 1.762.580.018** (pck không đổi — cache không vào pck) | ✅ parse 291/0 · test 1.243/0 · smoke OK |
+| 1 | — | — | — |
+| 2 | — | — | — |
+| 3 | — | — | — |
+| 4 | — | — | — |
+| 5 | — | — | — |
+
+**Đính chính quan trọng từ số đo bước 0:** khối "643 plain ctex 1,45 GB" ở mục
+1.2 đa số là **cache mồ côi, không vào pck** — nên kỳ vọng giảm ở bước 1 (mục 3)
+phải điều chỉnh: bước 1 có tác dụng chính về VRAM runtime, place cắt size thật
+là bước 2 (ASTC 8bpp → 6x6 trên 979 MB) + bước 3 + bước 4.
