@@ -75,7 +75,11 @@ static func merge(day: int, key: String, args: Dictionary, buffer) -> Dictionary
 static func line_of(buffer) -> Dictionary:
 	if not (buffer is Dictionary) or int(buffer.get("day", -1)) < 0 or not (buffer.get("key") is String) or str(buffer.key) == "":
 		return {}
-	return {"day": int(buffer.day), "key": str(buffer.key), "args": buffer.get("args", {}).duplicate(true)}
+	# A corrupt save can leave junk in args: close the line anyway with safe
+	# args ({}), the same defensive read as merge() above. Dictionary args
+	# keep their exact duplicate(true).
+	var args: Dictionary = buffer.get("args", {}) if buffer.get("args") is Dictionary else {}
+	return {"day": int(buffer.day), "key": str(buffer.key), "args": args.duplicate(true)}
 
 
 # Append one line and keep only the newest `keep` of them (AC-08.3).
