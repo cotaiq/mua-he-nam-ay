@@ -189,7 +189,7 @@ jobs:
           retention-days: 14
 
   # 4. Nothing generated or oversized slipped into the repo, and no script grew
-  #    past P7's 1500 lines. Transit.gd is exempt until W1.5 splits it.
+  #    past P7's 1500 lines. Transit.gd's exemption ended with W1.5.
   guards:
     name: guards
     runs-on: ubuntu-latest
@@ -227,12 +227,13 @@ jobs:
             exit 1
           fi
 
-      - name: No script in game/ over 1500 lines (P7, Transit.gd exempt)
-        # Counts non-blank lines - the same measure that puts Transit.gd at
-        # 1.507, so the threshold means what the plan means by LOC.
+      - name: No script in game/ over 1500 lines (P7)
+        # Counts non-blank lines - the same measure that puts Enemy.gd at
+        # 1.499, so the threshold means what the plan means by LOC.
+        # Transit.gd's exemption ended with W1.5 (2026-11-15): it is 1.499 now.
         run: |
           set -euo pipefail
-          find game -name '*.gd' ! -name 'Transit.gd' -print0 \
+          find game -name '*.gd' -print0 \
             | while IFS= read -r -d '' f; do
                 printf '%s %s\n' "$(grep -c -v '^[[:space:]]*$' "$f" || true)" "$f"
               done | sort -nr > /tmp/loc.txt

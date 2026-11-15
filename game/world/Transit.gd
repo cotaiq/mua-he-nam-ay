@@ -128,7 +128,6 @@ func _ready() -> void:
 	_spawn_agents()
 
 
-# ------------------------------------------------------------ geometry helpers
 
 # [centreline point, unit tangent] of route ri at arc length s (wraps round).
 func _at(ri: int, s: float) -> Array:
@@ -194,7 +193,6 @@ func wheel_y(x: float, z: float) -> float:
 	return maxf(surface_y(x, z), drawn_y(x, z))
 
 
-# ------------------------------------------------------------ roads
 
 const SEG_GRID := 8.0
 var _segs := {} # Vector2i -> Array of [a, b, side normal at a, at b] (Vector2s)
@@ -499,7 +497,6 @@ func _add_mesh(st: SurfaceTool, mat: Material, nm: String) -> void:
 	add_child(mi)
 
 
-# ------------------------------------------------------------ junctions
 
 # Each junction (a road leaving a village lane; two roads leaving the same
 # corner) is paved as one outline: the roads' first JR m, joined to the
@@ -997,7 +994,6 @@ static func _clip_emit(nv: PackedVector3Array, nn: PackedVector3Array, nu: Packe
 		nc.append(ca[ids[0]] * bc.x + ca[ids[1]] * bc.y + ca[ids[2]] * bc.z)
 
 
-# ------------------------------------------------------------ stops
 
 # Every route stop sits on the right of the way the route passes it; routes
 # stopping at the same place on the same side share one shelter.
@@ -1138,7 +1134,6 @@ func _shelter(pos: Vector3, yaw: float, nm: String) -> void:
 		add_child(lab)
 
 
-# ------------------------------------------------------------ traffic
 
 func _spawn_agents() -> void:
 	for ri in routes.size():
@@ -1322,7 +1317,6 @@ func _step(a: Dictionary, i: int, delta: float, pp: Vector3) -> void:
 		game.city_life._bake_rider(a)
 
 
-# ------------------------------------------------------------ the player's trip
 
 func _stop_near() -> int:
 	var pp: Vector3 = game.player.global_position
@@ -1334,10 +1328,6 @@ func _stop_near() -> int:
 			bd = d
 			best = i
 	return best
-
-
-func _dest_stop() -> int:
-	return trip_to
 
 
 func prompt() -> String:
