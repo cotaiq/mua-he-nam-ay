@@ -805,9 +805,7 @@ func _drop_loot() -> void:
 	for id in loot:
 		if game.has_method("give_item"):
 			var n: int = game.give_item(str(id), int(loot[id]))
-			# W1.13: the one album item an enemy can drop (spec §2.2-5). Only
-			# canh_hoa is in the 40; everything else is not noted.
-			if str(id) == "canh_hoa" and n > 0:
+			if str(id) == "canh_hoa" and n > 0: # W1.13: the one album item a beast drops (§2.2-5)
 				AlbumActions.note(game, "hoa", "canh_hoa", "rừng sâu")
 
 
