@@ -85,6 +85,7 @@ var chest
 var shop_panel: Node = null
 var home_id := "nha_em"
 var home = null
+var base = null # game/life/base/TreeHouse.gd: the player's camp by the football ground (R2-G3)
 var fishing = null # game/life/Fishing.gd (3b Task 3)
 var archery = null # game/life/Archery.gd (3b Task 5)
 var archery_range = null # game/life/activities/ArcheryRange.gd (Bãi tập cung)
@@ -362,6 +363,7 @@ func _ready() -> void:
 		transit._clear_verges() # again: the mountain vegetation is planted after the roads
 	_setup_combat()
 	_setup_home()
+	_setup_base()
 	_setup_fishing()
 	_setup_archery()
 	rat_hunt = preload("res://game/life/activities/RatHunt.gd").new() # the rats + "Cầm rổ bắt chuột" (rat hunt fix)
@@ -468,6 +470,19 @@ func _setup_home() -> void:
 	home.name = "Home"
 	add_child(home)
 	home.setup(self)
+
+
+# R2-G3: the player's base camp — a tree house by the football ground that
+# builds its silhouette from profile/base and opens the Sổ căn cứ at the
+# ladder. Kept in its own hook (TECH-PLAN-R2 §3-G3): this file's physical
+# layout belongs to G14's split, and the camp must not tangle with it.
+# setup() runs before add_child: _ready() reads the ground and the saved
+# level through `game`, so the camp must know its scene first.
+func _setup_base() -> void:
+	base = preload("res://game/life/base/TreeHouse.gd").new()
+	base.name = "TreeHouse"
+	base.setup(self)
+	add_child(base)
 
 
 func _setup_fishing() -> void:
