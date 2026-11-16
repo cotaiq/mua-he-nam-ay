@@ -3,8 +3,10 @@
 # has, because binaries live in the asset repo (AC-01.5).
 # tests/run_tests.gd skips exactly these when res://assets/world/overview.bin
 # is absent and prints "SKIP <path> (assets absent)"; with assets present it
-# runs them like any other suite. Measured 2026-11-14: these 17 files hold 141
-# tests, 48 of which fail without assets/ (the rest only test rules).
+# runs them like any other suite. Measured 2026-11-14: the 17 files then
+# listed held 141 tests, 48 of which fail without assets/ (the rest only
+# test rules). 2026-11-16 (G4): test_treasure_map.gd joins (18 files, 142
+# tests) - it loads assets/map's baked jpg + json.
 #
 # One path per line, res:// optional. Adding a suite that touches assets/?
 # Add it here, or a clean clone will fail it instead of skipping it.
@@ -21,6 +23,7 @@ res://tests/test_house.gd
 res://tests/test_mountains.gd
 res://tests/test_summits.gd
 res://tests/test_treasure.gd
+res://tests/test_treasure_map.gd
 res://tests/test_treasure_visual.gd
 res://tests/test_wolves.gd
 res://tests/test_world_ocean.gd

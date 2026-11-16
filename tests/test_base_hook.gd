@@ -26,7 +26,6 @@ class FakeGame:
 	var movement_locked := false
 	var audio = null
 
-
 # A SceneRebuilder that skips the world build so the probe drives the real
 # hook and the real menu check without booting the game.
 class MenuScene:
@@ -112,3 +111,123 @@ func test_base_registered_through_router() -> void:
 	hud.free()
 	g.free()
 	scene.free()
+
+
+# --- R2-G4 (US-14): the base bed ---------------------------------------------
+
+const Clock = preload("res://game/life/GameClock.gd")
+const PlayerStats = preload("res://game/PlayerStats.gd")
+const TreeHouseScript = preload("res://game/life/base/TreeHouse.gd")
+
+
+class SleepyGame:
+	extends Node
+	var audio = null
+	var core = preload("res://game/core/CoreState.gd").new()
+	var clock
+	var stats
+	var player: Node3D = null
+	var player_skills = null
+	var movement_locked := false
+	var toasts: Array = []
+	var saved := false
+	func _toast(msg: String, _priority: bool = false) -> void:
+		toasts.append(msg)
+	func save_now() -> void:
+		saved = true
+
+
+class FakeHud:
+	extends Control
+	var root: Control
+	func _init() -> void:
+		name = "HUD"
+		root = Control.new()
+		add_child(root)
+
+
+# AR6 / AC-14.1: the base bed runs the SAME sleep chain as the bed at home
+# (the one raised into game/life/Sleep.gd) — same vitals, same 06:00 clock
+# jump, same save, the one toast verbatim. No HUD here, so the chain takes
+# its no-fade path and mutates at once, like Home's own tests.
+func test_base_bed_prompt_and_sleep_chain() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var g := SleepyGame.new()
+	g.core.set_at("profile/base", {"level": 3, "built_day": 1})
+	g.stats = PlayerStats.new()
+	g.stats.hp = 1.0
+	g.stats.stamina = 1.0
+	g.stats.chi = 1.0
+	g.clock = Clock.new()
+	g.clock.set_mode("free")
+	g.clock.free_day = 3
+	g.clock.free_minute = 1380.0 # 23:00: the night must roll the day over
+	var player := Node3D.new()
+	g.player = player
+	tree.root.add_child(g)
+	var th := TreeHouseScript.new()
+	th.name = "TreeHouse"
+	th.setup(g)
+	tree.root.add_child(th)
+	await tree.process_frame # _ready plants the camp and reads level 3
+	player.position = th.bed
+	check(th.prompt() == "E · Ngủ", "the bed prompts word for word like the bed at home (got '%s')" % th.prompt())
+	check(th.interact(), "E at the bed answers")
+	check(g.stats.hp == g.stats.max_hp(), "the shared chain restored hp")
+	check(g.stats.stamina == g.stats.max_stamina(), "stamina restored")
+	check(g.clock.free_minute == 360.0, "the clock jumped to 06:00 like at home")
+	check(g.clock.free_day == 4, "the night rolled the day over")
+	check(g.saved, "the night saved")
+	check(g.toasts.back() == "Ngủ một giấc ngon lành. Đã lưu.", "the toast is Home's own line verbatim (AR6)")
+	check(not g.movement_locked, "movement unlocked after the night")
+	# below level 3 the camp has no bed yet: nothing hinted at the bed spot
+	g.core.set_at("profile/base", {"level": 0, "built_day": 1})
+	th.refresh()
+	player.position = th.bed
+	check(th.prompt() == "", "a level-0 camp hints no bed")
+	th.free()
+	player.free()
+	g.free()
+
+
+# UI-UX-R2 §4: with a HUD, E at the bed asks FIRST (ConfirmSheet); "Để sau"
+# leaves the night unstarted, "Ngủ" runs it.
+func test_base_bed_asks_first_then_sleeps() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var g := SleepyGame.new()
+	g.core.set_at("profile/base", {"level": 3, "built_day": 1})
+	g.stats = PlayerStats.new()
+	g.stats.hp = 1.0
+	var hud := FakeHud.new()
+	g.add_child(hud)
+	var player := Node3D.new()
+	g.player = player
+	tree.root.add_child(g)
+	var th := TreeHouseScript.new()
+	th.name = "TreeHouse"
+	th.setup(g)
+	tree.root.add_child(th)
+	await tree.process_frame
+	player.position = th.bed
+	th.interact()
+	var sheet := hud.root.get_node_or_null("ConfirmSheet")
+	check(sheet != null, "E at the bed asks through the ConfirmSheet first")
+	var later: Button = null
+	for b in sheet.find_children("*", "Button", true, false):
+		if str((b as Button).text) == "Để sau":
+			later = b
+	later.pressed.emit()
+	await tree.process_frame
+	check(hud.root.get_node_or_null("ConfirmSheet") == null, "Để sau closes the sheet")
+	check(g.stats.hp == 1.0, "Để sau starts no night")
+	th.interact()
+	sheet = hud.root.get_node_or_null("ConfirmSheet")
+	var ok: Button = null
+	for b in sheet.find_children("*", "Button", true, false):
+		if str((b as Button).text) == "Ngủ":
+			ok = b
+	ok.pressed.emit()
+	check(g.stats.hp == g.stats.max_hp(), "Ngủ runs the shared chain")
+	th.free()
+	player.free()
+	g.free()

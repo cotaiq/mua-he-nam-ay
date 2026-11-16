@@ -6,5 +6,10 @@
 		"3": {"name": "Nhà sàn", "xu": 1500, "materials": {"go": 20, "day_thung": 10, "sat_vun": 8}},
 		"4": {"name": "Nhà gác lửng", "xu": 3500, "materials": {"go": 30, "sat_vun": 15, "da_mau": 10}},
 		"5": {"name": "Biệt thự ven sông", "xu": 8000, "materials": {"sat_vun": 25, "da_mau": 20, "ngoc_hang": 5}}
-	}
+	},
+	"treasure_spots": [
+		{"id": "tan_cung_hang_doi", "chest": 0, "x": 60.0, "z": -360.0, "area": "tận cùng Hang Dơi"},
+		{"id": "chan_thac", "chest": 1, "x": 41.75, "z": -210.3, "area": "gờ đá dưới chân thác"},
+		{"id": "song_nui", "chest": 2, "x": 80.0, "z": -326.5, "area": "sống núi phía đông đỉnh"}
+	]
 }

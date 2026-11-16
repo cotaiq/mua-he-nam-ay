@@ -5,10 +5,10 @@ extends Node3D
 # (AC-11.2: every level changes the shape a player can see from the ground,
 # AC-11.5: a reload shows the saved level). The blocks come from the pure
 # blocks_for(level) table below — the unit test compares levels through it
-# without rendering. The door point under the ladder is the interaction the
-# scene registers with the router (the G3 rework): E opens BasePanel
-# (UI-UX-R2 §2 rule 1); the bed is G4's business (AR6) and is not hinted
-# here yet.
+# without rendering. Two E points, both registered through the router: the
+# ladder's foot opens BasePanel (UI-UX-R2 §2 rule 1) and, from level 3, the
+# bed under the deck sleeps the child through the same chain as the bed at
+# home (G4, AR6 — game/life/Sleep.gd).
 #
 # State is read-only here: the level is BaseRules.level_of(profile/base) and
 # the shape follows it — never the other way round. A slow poll notices an
@@ -21,6 +21,12 @@ const BaseRules = preload("res://game/core/BaseRules.gd")
 const SPOT := Vector2(-25.0, -136.0) # just west of the football ground's brick goal, clear of the pitch
 const DOOR_OFFSET := Vector3(2.35, 0.0, 0.55) # the ladder's foot, toward the field
 const RANGE := 2.6 # metres the child stands in to reach the ladder
+# R2-G4 (AR6): the bed stands on the deck from level 3 (blocks_for); its E
+# point is the ground spot right under the bed side — the child looks up at
+# the plank they sleep on, the prompt says "E · Ngủ" word for word like the
+# bed at home (UI-UX-R2 §4).
+const BED_OFFSET := Vector3(-0.6, 0.0, 0.85)
+const BED_RANGE := 1.6
 const POLL := 0.5 # seconds between level reads
 
 const TRUNK_H := 7.4
@@ -41,6 +47,7 @@ const C_TANK := Color(0.45, 0.55, 0.6)
 var game
 var level := -1 # what is built right now; -1 = nothing yet
 var door := Vector3.INF # world position of the ladder's foot
+var bed := Vector3.INF # world position under the bed side (G4, level 3+)
 var _t := 0.0
 
 
@@ -126,6 +133,7 @@ func _ready() -> void:
 	var y := _ground(SPOT.x, SPOT.y)
 	position = Vector3(SPOT.x, y, SPOT.y)
 	door = position + DOOR_OFFSET
+	bed = position + BED_OFFSET
 	_build_tree()
 	refresh()
 	set_process(true)
@@ -239,12 +247,16 @@ func priority() -> int:
 
 # The router calls prompt() with no arguments (InteractionRouter._prompt's
 # duck type, like every registered interactable): the camp measures its own
-# distance to game.player.
+# distance to game.player. The ladder first, then the bed (from level 3).
 func prompt() -> String:
 	var p := _player_at()
-	if not p.is_finite() or not _near(p):
+	if not p.is_finite():
 		return ""
-	return "E · Căn cứ"
+	if _near(p):
+		return "E · Căn cứ"
+	if _near_bed(p):
+		return "E · Ngủ"
+	return ""
 
 
 # The player's feet, INF when the scene has no player yet (a bare test rig).
@@ -261,14 +273,43 @@ func _near(player_pos: Vector3) -> bool:
 	return Vector2(player_pos.x - door.x, player_pos.z - door.z).length() <= RANGE
 
 
+func _near_bed(player_pos: Vector3) -> bool:
+	# below level 3 there is no bed on the deck (blocks_for), so no prompt
+	if level < 3 or not bed.is_finite():
+		return false
+	return Vector2(player_pos.x - bed.x, player_pos.z - bed.z).length() <= BED_RANGE
+
+
 func interact() -> bool:
 	var p := _player_at()
-	if not p.is_finite() or not _near(p):
+	if not p.is_finite():
 		return false
-	var hud = game.get_node_or_null("HUD") if game.has_method("get_node_or_null") else null
-	if hud != null and hud.has_method("open_base"):
-		hud.open_base()
+	if _near(p):
+		var hud = game.get_node_or_null("HUD") if game.has_method("get_node_or_null") else null
+		if hud != null and hud.has_method("open_base"):
+			hud.open_base()
+			return true
+		if game.has_method("_toast"):
+			game._toast("Sổ căn cứ chưa mở được ở đây.")
 		return true
-	if game.has_method("_toast"):
-		game._toast("Sổ căn cứ chưa mở được ở đây.")
-	return true
+	if _near_bed(p):
+		_sleep_ask()
+		return true
+	return false
+
+
+# AR6 / AC-14.1: the bed asks once (UI-UX-R2 §4's ConfirmSheet), then runs
+# the SAME sleep chain Home runs — game/life/Sleep.gd, raised there for
+# exactly this call. Without a HUD to ask on (a headless rig), it sleeps at
+# once: the chain's own no-fade path, the one Home's tests already use.
+func _sleep_ask() -> void:
+	var hud = game.get_node_or_null("HUD") if game.has_method("get_node_or_null") else null
+	var root = hud.get("root") if hud != null else null
+	if root == null:
+		preload("res://game/life/Sleep.gd").go(game, self)
+		return
+	var sheet := preload("res://game/ui/ConfirmSheet.gd").new()
+	sheet.answered.connect(func(ok: bool):
+		if ok:
+			preload("res://game/life/Sleep.gd").go(game, self))
+	sheet.ask(root, "Ngủ đến sáng mai? Tiến trình sẽ được lưu.", "Ngủ")

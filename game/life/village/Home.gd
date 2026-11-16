@@ -234,51 +234,18 @@ func _dist(player_pos: Vector3, point: Vector3) -> float:
 # pattern as Combat's faint/respawn. When there's no fade to wait on (no
 # HUD, or Home isn't in a live tree — e.g. a headless test), the mutation
 # happens immediately instead, so the result doesn't depend on waiting.
+# R2-G4 (AR6): the chain itself now lives in game/life/Sleep.gd — raised
+# here so the base camp's bed runs the same code, not a copy. Home keeps
+# this door (and its "slept" signal: the bedtime story listens to it).
 
 func sleep() -> void:
-	if game == null:
-		return
-	if "movement_locked" in game:
-		game.movement_locked = true
-	if "player_skills" in game and game.player_skills != null:
-		game.player_skills.play_clip("LayToIdle", 1.2)
-	var hud = game.get_node_or_null("HUD") if game.has_method("get_node_or_null") else null
-	var combat_hud = hud.combat_hud if hud != null and "combat_hud" in hud else null
-	if combat_hud != null and is_inside_tree():
-		combat_hud._fade_target = 1.0
-		get_tree().create_timer(0.9).timeout.connect(func():
-			_sleep_wake(combat_hud))
-	else:
-		_sleep_wake(combat_hud)
+	preload("res://game/life/Sleep.gd").go(game, self)
 
 
+# The wake half, kept as a one-line forwarder: test_home drives it directly
+# to check the fainted-mid-fade rule below.
 func _sleep_wake(combat_hud) -> void:
-	if "movement_locked" in game:
-		game.movement_locked = false
-	if game.has_method("notify_teleport"):
-		game.notify_teleport() # the clock jumps to morning: relight from scratch
-	# The player can faint mid-fade (e.g. a stray hit while the screen is
-	# dark): don't restore vitals/save/toast over Combat's own faint-and-
-	# respawn flow, and leave combat_hud._fade_target alone — Combat owns the
-	# fade from here and lifts it after its respawn (3b Task 0).
-	if "stats" in game and game.stats != null and game.stats.dead:
-		return
-	if "stats" in game and game.stats != null:
-		game.stats.hp = game.stats.max_hp()
-		game.stats.stamina = game.stats.max_stamina()
-		game.stats.chi = game.stats.max_chi()
-		game.stats.changed.emit()
-	if "clock" in game and game.clock != null and game.clock.mode == "free":
-		if game.clock.free_minute > 360.0:
-			game.clock.free_day += 1
-		game.clock.free_minute = 360.0
-	if game.has_method("save_now"):
-		game.save_now()
-	if game.has_method("_toast"):
-		game._toast("Ngủ một giấc ngon lành. Đã lưu.")
-	if combat_hud != null and is_instance_valid(combat_hud):
-		combat_hud._fade_target = 0.0
-	slept.emit()
+	preload("res://game/life/Sleep.gd")._wake(game, self, combat_hud)
 
 
 # --- Chest (Rương): a 40-slot transfer panel between bag and chest. ---
