@@ -26,6 +26,15 @@ extends Node3D
 # player is inside it they wait outside the gate. Fences and walls are not tested (the
 # breadcrumb path is what the player walked).
 #
+# The visit (R2-G5, US-15): from camp level 2 (VISIT_LEVEL) exactly one of
+# the three — visitor_of(core day), deterministic — spends the afternoon at
+# the player's camp, standing outside its blocks (VISIT_OFF), talking with
+# his own lines_visit words and greeting like a villager (+Affinity, once a
+# day, greet()'s cap). The visit is marked once per friend per day in the
+# daily counter visit_<id> (DailyRules.try_consume, the non-service door);
+# at 19:00 he walks home. He never stands on the player (E19), plays no
+# sound and never moves him.
+#
 # Bodies are RealismCharacters children (child = true), Cu Tí with `build: "chubby"`.
 # tick() is one simulation step (tests call it); the bodies are only built when the game
 # has a scene and a realism (a headless test has neither and still runs the simulation).
@@ -33,6 +42,9 @@ extends Node3D
 const Cast = preload("res://game/story/Cast.gd")
 const Dialogue = preload("res://game/story/Dialogue.gd")
 const HouseBuilder = preload("res://game/life/village/HouseBuilder.gd")
+const BaseRules = preload("res://game/core/BaseRules.gd")
+const DailyRules = preload("res://game/core/DailyRules.gd")
+const TreeHouse = preload("res://game/life/base/TreeHouse.gd")
 
 const IDS := ["ti", "hoa", "teo"]
 const MODELS := {"ti": "00014_Person_025", "hoa": "00015_Person_026", "teo": "00019_Person_030"}
@@ -52,6 +64,21 @@ const SNAP_FAR := 60.0 # a change of place happens without a walk when nobody is
 const WANDER := {"village": 2.5, "school": 3.0, "field": 3.5, "house": 0.0}
 const SLOT_ANGLE := {"ti": -0.75, "hoa": 0.0, "teo": 0.75}
 const SLOT_RADIUS := {"ti": 2.9, "hoa": 2.7, "teo": 3.1}
+
+# R2-G5 — the visit (US-15): from camp level 2 one of the three comes over
+# for the afternoon (AC-15.1), once per friend per day, marked in the daily
+# counter visit_<id> (lịch ghé). The visitor stands on the ground by the
+# tree, clear of every level's blocks (E1), goes home at night (AC-15.4),
+# greets like a villager with greet()'s own once-a-day cap (AC-15.2/15.3)
+# and is never placed on the sleeping player (E19). The visit plays no
+# sound and never touches the player (a mid-visit upgrade cannot fling him).
+const VISIT_LEVEL := 2 # the workshop level: cấp >= 2 (AC-15.1)
+const VISIT_FROM := 840.0 # 14:00, the after-school rows — chiều
+const VISIT_TO := 1140.0 # 19:00, night falls — he walks home, tối ends
+const VISIT_WANDER := 1.6 # m he strolls around the camp's clearing
+const VISIT_CLEAR := 1.5 # m never placed closer to the player (E19)
+const VISIT_PATH := 1.2 # m a walk to a stand point never passes closer than this
+const VISIT_OFF := Vector2(3.4, 2.2) # from the camp's tree: outside the blocks
 
 var game = null
 var kids: Array = [] # [{id, node, rig, pos, yaw, speed, target, wait, place, indoors, chase, talk, last_line, rng}]
@@ -193,6 +220,112 @@ func follow(on: bool) -> void:
 			_show(k)
 
 
+# ------------------------------------------------------------ the visit (R2-G5)
+
+# The friend whose turn it is on core day `day`: one of the three, picked
+# deterministically, so exactly one of them visits each day (AC-15.1).
+static func visitor_of(day: int) -> String:
+	return IDS[posmod(day, IDS.size())]
+
+
+# Where a visitor stands: on the ground by the camp's tree (TreeHouse.SPOT),
+# away from the trunk and under no block of any level (E1, AC-15.4).
+static func visit_spot() -> Vector2:
+	return TreeHouse.SPOT + VISIT_OFF
+
+
+# The state the visit reads: the scene's core, else the service's (the
+# headless tests inject either).
+func _visit_state():
+	if game == null:
+		return null
+	var core = game.get("core")
+	if core != null and core.get("data") is Dictionary:
+		return core
+	var svc = game.get("service")
+	if svc != null and svc.get("state") != null and svc.state.get("data") is Dictionary:
+		return svc.state
+	return null
+
+
+# The camp's saved level (0 = no camp yet), read defensively like TreeHouse.
+func base_level() -> int:
+	var st = _visit_state()
+	if st == null or not st.has_method("get_at"):
+		return 0
+	return BaseRules.level_of(st.get_at(BaseRules.PATH, null))
+
+
+# The core day the visit counter rolls on (the 6:00 boundary, like the
+# service's own handlers).
+func _visit_day() -> int:
+	var c = game.get("clock") if game != null else null
+	if c != null and c.has_method("core_day_index"):
+		return int(c.core_day_index())
+	return _day()
+
+
+# The visit schedule (lịch ghé) = daily/counters/visit_<id>: consumed once
+# per core day through DailyRules.try_consume, the non-service caller's
+# door. The first tick of the window marks the visit and the marker keeps
+# it alive through the whole afternoon.
+func _visit_marked(id: String) -> bool:
+	var st = _visit_state()
+	if st == null:
+		return false
+	var daily: Dictionary = st.data.get("daily", {})
+	var key := "visit_" + id
+	if DailyRules.used(daily, key) > 0:
+		return true
+	return DailyRules.try_consume(daily, _visit_day(), key, 1)
+
+
+# The window and the gate: the camp has the workshop (cấp >= 2, AC-15.1)
+# and the clock is in the afternoon/evening (chiều/tối).
+func _visit_open() -> bool:
+	return base_level() >= VISIT_LEVEL and _minute() >= VISIT_FROM and _minute() < VISIT_TO
+
+
+# True while friend `id` is the day's visitor at the camp.
+func is_visiting(id: String) -> bool:
+	var k := kid(id)
+	return not k.is_empty() and str(k.place) == "visit"
+
+
+# The place of the day with the visit on top: exactly one friend, and a
+# party step still wins over it (the follower code owns him then).
+func _day_place(k: Dictionary) -> String:
+	if _visit_open() and str(k.id) == visitor_of(_visit_day()) and _visit_marked(str(k.id)):
+		return "visit"
+	return place_now()
+
+
+# The smallest flat distance from point `p` to the segment a-b.
+func _segment_dist(a: Vector2, b: Vector2, p: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+	return (a + ab * t).distance_to(p)
+
+
+# A stand point in the camp's clearing, never on top of the player (E19: he
+# may be asleep at the camp when the friend shows up) and never reached by a
+# straight walk straight through where he lies: a pushed-out point goes to
+# the friend's own side of him, and a wander that would cross him is
+# re-rolled (or the friend just stays put until the next pick).
+func _visit_point(k: Dictionary, radius: float) -> Vector3:
+	var rng: RandomNumberGenerator = k.rng
+	var here := _flat(k.pos)
+	var pp := _flat(_player_pos())
+	for i in 8:
+		var v := visit_spot() + Vector2(rng.randf_range(-radius, radius), rng.randf_range(-radius, radius))
+		if v.distance_to(pp) < VISIT_CLEAR:
+			var d := here - pp # the friend's own side: he stops short, he does not sweep round
+			v = pp + (d.normalized() * VISIT_CLEAR if d.length() > 0.01 else Vector2(VISIT_CLEAR, 0.0))
+		if here.distance_to(v) < 0.3 or _segment_dist(here, v, pp) >= VISIT_PATH:
+			return _at(v)
+	return k.pos
+
+
 # ------------------------------------------------------------ the day
 
 func _door(k: Dictionary) -> Vector3:
@@ -200,6 +333,8 @@ func _door(k: Dictionary) -> Vector3:
 
 
 func _wander_point(k: Dictionary, place: String) -> Vector3:
+	if place == "visit":
+		return _visit_point(k, VISIT_WANDER)
 	var c := Cast.spot(k.id, place)
 	var r: float = WANDER.get(place, 2.0)
 	var rng: RandomNumberGenerator = k.rng
@@ -210,6 +345,14 @@ func _wander_point(k: Dictionary, place: String) -> Vector3:
 func _go_to_place(k: Dictionary, place: String, snap: bool) -> void:
 	k.place = place
 	k.chase = false
+	if place == "visit":
+		k.indoors = false
+		if snap:
+			k.pos = _visit_point(k, 0.0) # arrives unseen like any change of the day
+			_show(k)
+		k.target = _visit_point(k, 0.0)
+		k.wait = 0.0
+		return
 	if place == "house":
 		if snap:
 			k.pos = _door(k)
@@ -235,7 +378,7 @@ func _show(k: Dictionary) -> void:
 
 
 func _step_day(k: Dictionary, delta: float) -> void:
-	var place := place_now()
+	var place := _day_place(k)
 	if k.place != place:
 		var far: bool = _flat(k.pos).distance_to(_flat(_player_pos())) > SNAP_FAR and not _seen(k.pos)
 		_go_to_place(k, place, far)
@@ -771,7 +914,13 @@ func lines_for(id: String) -> Array:
 				out.append(str(t))
 		if not out.is_empty():
 			return out
-	var pool := Cast.lines(id, "lines_party" if following else "lines_idle")
+	var pool: Array = []
+	if following:
+		pool = Cast.lines(id, "lines_party")
+	elif is_visiting(id):
+		pool = Cast.lines(id, "lines_visit") # the visit's own words (AC-15.1)
+	else:
+		pool = Cast.lines(id, "lines_idle")
 	if pool.is_empty():
 		pool = Cast.lines(id, "lines_idle")
 	var k := kid(id)
@@ -801,6 +950,14 @@ func talk(id: String) -> void:
 	var tr = game.get("quest_tracker") if game != null else null
 	if tr != null:
 		tr.notify({"type": "talk", "target": id})
+	# R2-G5: the visitor at the camp greets like a villager — +Affinity, with
+	# greet()'s own once-a-day cap (AC-15.2/15.3). The visit plays no sound
+	# and never touches the player.
+	if is_visiting(id):
+		var aff = game.get("affinity") if game != null else null
+		if aff != null and aff.has_method("greet"):
+			var d: int = game._aff_day() if game.has_method("_aff_day") else _visit_day()
+			aff.greet(id, d)
 	var say: Array = []
 	for t in lines_for(id):
 		say.append({"who": id, "text": t})
