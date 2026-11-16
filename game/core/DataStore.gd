@@ -193,7 +193,8 @@ static func _diary_problems() -> Array[String]:
 # 1..5 with no gap from 1, each level a whole xu price > 0 and at least one
 # material that exists in materials.json with a whole amount > 0 — no dangling
 # id, no doubled id (an object's keys are unique; the check stays so a schema
-# change to a list cannot lose it).
+# change to a list cannot lose it). R2-G4 adds the treasure_spots check
+# below (exactly one spot per mountain chest).
 static func base_problems_in(t: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var levels = t.get("levels")
@@ -225,6 +226,48 @@ static func base_problems_in(t: Dictionary) -> Array[String]:
 	for n in range(1, top + 1):
 		if not levels.has(str(n)) and not levels.has(n):
 			out.append("base: level %d is missing - no gaps from level 1" % n)
+	out.append_array(_treasure_spot_problems_in(t))
+	return out
+
+
+# Problems in base.json's treasure_spots (R2-G4, AC-14.2/14.3): exactly one
+# spot per mountain treasure chest (the count TreasureRules owns), each a
+# plain unique id with an area name and finite map coordinates - the map can
+# never carry more than 3 pins and never two pins on one chest.
+static func _treasure_spot_problems_in(t: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var spots = t.get("treasure_spots")
+	var n := 3
+	var rules = load("res://game/life/shops/TreasureRules.gd")
+	if rules != null:
+		n = int(rules.count())
+	if not (spots is Array) or (spots as Array).size() != n:
+		out.append("base: treasure_spots must be an array of exactly %d spots" % n)
+		return out
+	var ids := {}
+	var chests := {}
+	for s in spots:
+		if not (s is Dictionary):
+			out.append("base: a treasure spot must be an object")
+			continue
+		var id := str(s.get("id", ""))
+		if not _plain_id(id):
+			out.append("base: treasure spot id '%s' is not a plain id" % id)
+		if ids.has(id):
+			out.append("base: treasure spot id '%s' is doubled" % id)
+		ids[id] = true
+		if str(s.get("area", "")) == "":
+			out.append("base: treasure spot '%s' needs an area name" % id)
+		for k in ["x", "z"]:
+			var v = s.get(k)
+			if not ((v is int or v is float) and is_finite(float(v))):
+				out.append("base: treasure spot '%s' needs a finite %s" % [id, k])
+		var ch = s.get("chest")
+		if not _is_whole(ch) or int(ch) < 0 or int(ch) >= n:
+			out.append("base: treasure spot '%s' chest must be a whole number 0..%d" % [id, n - 1])
+		elif chests.has(int(ch)):
+			out.append("base: treasure spot '%s' reuses chest %d" % [id, int(ch)])
+		chests[int(ch)] = true
 	return out
 
 

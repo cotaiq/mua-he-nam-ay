@@ -96,6 +96,40 @@ static func made_of(state, id: String) -> int:
 	var v = made.get(id, 0)
 	return int(v) if (v is int or v is float) else 0
 
+
+# --- the shelf's display pointers (R2-G4, US-13) ------------------------------
+# profile/crafts.display = {slot id ("1".."3"): album id} - pointers only,
+# never a copy of the album's data (ADR-06/C, AR1); the names and the
+# pictures are always read fresh through AlbumRules.
+
+const DISPLAY_SLOTS := 3 # AR2's base_display slots
+
+
+# The album id shown in slot n ("" when the spot is empty or the state broken).
+static func display_of(state, slot: int) -> String:
+	var crafts = state.get_at(PATH, null)
+	if not (crafts is Dictionary):
+		return ""
+	var display = crafts.get("display")
+	if not (display is Dictionary):
+		return ""
+	var v = display.get(str(slot), "")
+	return str(v) if v is String else ""
+
+
+# The next whole profile/crafts value after pointing slot n at an album id:
+# read, merge, preserve "made" and every other key (after_craft's own law) -
+# so a craft and a shelf pick never overwrite each other (AC-13.3's atomic
+# refusal keeps the old item by simply not writing).
+static func after_display(state, slot: int, album_id: String) -> Dictionary:
+	var crafts = state.get_at(PATH, null)
+	var out: Dictionary = (crafts as Dictionary).duplicate() if crafts is Dictionary else {}
+	var display = out.get("display")
+	display = (display as Dictionary).duplicate() if display is Dictionary else {}
+	display[str(slot)] = album_id
+	out["display"] = display
+	return out
+
 # The next whole profile/crafts value after one craft: read, increment,
 # preserve every other key (G4's display pointer rides along untouched) -
 # the handler only Events.put()s what this returns, so the ledger update

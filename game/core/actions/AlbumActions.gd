@@ -64,6 +64,16 @@ static func _album(svc):
 	return svc.state.get_at("profile/album", {})
 
 
+# R2-G4: whether the album item (any tab, its own) has been met — base_display
+# asks before a shelf pick (AC-13.3: an unmet id is bad_album). The state path
+# stays in this file (AC-07.3).
+static func item_seen(svc, id: String) -> bool:
+	var d := AlbumRules.item(id)
+	if d.is_empty():
+		return false
+	return _seen(svc, str(d.get("tab", "")), id)
+
+
 static func _seen(svc, kind: String, id: String) -> bool:
 	return svc.state.get_at("profile/album/%s/%s" % [kind, id], null) is Dictionary
 
