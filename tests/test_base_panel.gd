@@ -257,3 +257,113 @@ func test_silhouettes_differ_per_level() -> void:
 	for i in counts.size():
 		for j in range(i + 1, counts.size()):
 			check(int(counts[i]) != int(counts[j]), "levels %d and %d have different silhouettes" % [i, j])
+
+
+# --- R2-G4 (US-13): the display tab ------------------------------------------
+
+func test_display_tab_sends_slot_and_met_id() -> void:
+	var t := _make({"profile": {"base": {"level": 3}, "album": {"ca": {"ca_ro": {"day": 1, "place": "x"}, "ca_diec": {"day": 2, "place": "y"}}}}})
+	var g: FakeGame = t[1]
+	var p: BasePanel = t[0]
+	p.show_tab(2)
+	var pick: Button = null
+	for b in _buttons(p._page):
+		if str((b as Button).text) == "Cá rô đồng":
+			pick = b
+	check(pick != null, "a met album item is offered (page: %s)" % str(_texts(p._page)))
+	var unmet := false
+	for x in _texts(p._page):
+		if str(x).contains("Cá chép"): # ca_chep is in album.json but never met
+			unmet = true
+	check(not unmet, "an unmet album item is never offered (AC-06.3's rule)")
+	pick.pressed.emit()
+	check(g.service.requests.size() == 1 and str(g.service.requests[0][0]) == "base_display", "the pick sends base_display")
+	check(int((g.service.requests[0][1] as Dictionary).get("slot", 0)) == 1, "the default-aimed slot 1 is sent")
+	check(str((g.service.requests[0][1] as Dictionary).get("album_id", "")) == "ca_ro", "the item's own id is sent")
+	check(str(p._caption.text).contains("Đang trưng bày"), "the caption confirms the shelf (got %s)" % p._caption.text)
+	# aiming another slot moves the pick
+	var slot2: Button = null
+	for b in _buttons(p._page):
+		if str((b as Button).text).begins_with("Ô 2"):
+			slot2 = b
+	slot2.pressed.emit()
+	pick = null
+	for b in _buttons(p._page):
+		if str((b as Button).text) == "Cá diếc":
+			pick = b
+	pick.pressed.emit()
+	check(g.service.requests.size() == 2, "the second pick sends its own request")
+	check(int((g.service.requests[1][1] as Dictionary).get("slot", 0)) == 2, "the re-aimed slot 2 is sent")
+	_free(p, g)
+
+
+# AC-13.4: an empty album keeps the three shelf slots and the hint — no crash.
+func test_display_tab_empty_album() -> void:
+	var t := _make({"profile": {"base": {"level": 3}}})
+	var p: BasePanel = t[0]
+	p.show_tab(2)
+	var texts: Array = _texts(p._page)
+	check(texts.any(func(s): return str(s).contains("Chưa có gì để trưng bày")), "an empty album keeps the hint (AC-13.4)")
+	var slots := 0
+	for b in _buttons(p._page):
+		if str((b as Button).text).begins_with("Ô "):
+			slots += 1
+	check(slots == 3, "the three shelf slots always draw (got %d)" % slots)
+	_free(p, t[1])
+
+
+# E4 / AC-13.3's panel half: a bad_album refusal says the shelf keeps the old item.
+func test_display_refusal_keeps_the_old_item() -> void:
+	var t := _make({"profile": {"base": {"level": 3}, "album": {"ca": {"ca_ro": {"day": 1, "place": "x"}}}}},
+			[{"ok": false, "error": "bad_album"}])
+	var p: BasePanel = t[0]
+	p.show_tab(2)
+	var pick: Button = null
+	for b in _buttons(p._page):
+		if str((b as Button).text) == "Cá rô đồng":
+			pick = b
+	pick.pressed.emit()
+	check(str(p._caption.text).contains("Mục này không còn trong Album"), "E4: the refusal says the shelf keeps the old item (got %s)" % p._caption.text)
+	_free(p, t[1])
+
+
+# --- R2-G4: the two foot buttons (UI-UX-R2 §2's table) ------------------------
+
+func test_foot_buttons_follow_the_level() -> void:
+	var t0 := _make({"profile": {"base": {"level": 0}}})
+	var p0: BasePanel = t0[0]
+	var texts0: Array = _texts(p0)
+	check(not texts0.any(func(s): return str(s).contains("Ngủ một đêm")), "level 0: no sleep button")
+	check(not texts0.any(func(s): return str(s).contains("Bản đồ kho báu")), "level 0: no map button")
+	_free(p0, t0[1])
+	var t1 := _make({"profile": {"base": {"level": 1}}})
+	var p1: BasePanel = t1[0]
+	var texts1: Array = _texts(p1)
+	check(texts1.any(func(s): return str(s) == "Ngủ một đêm"), "level 1: the sleep button")
+	check(texts1.any(func(s): return str(s).contains("Bản đồ kho báu mở ở cấp 4")), "below 4: the map's reason line, not a mute gap")
+	_free(p1, t1[1])
+	var t4 := _make({"profile": {"base": {"level": 4}}})
+	var p4: BasePanel = t4[0]
+	var texts4: Array = _texts(p4)
+	check(texts4.any(func(s): return str(s) == "Bản đồ kho báu"), "level 4: the map button")
+	_free(p4, t4[1])
+
+
+# AC-14.1's panel door: Ngủ asks once, then the book closes so the fade owns
+# the screen (the chain itself is locked by test_base_hook's bed tests).
+func test_sleep_sheet_closes_the_book() -> void:
+	var t := _make({"profile": {"base": {"level": 1}}})
+	var p: BasePanel = t[0]
+	var sleep_b: Button = null
+	for b in _buttons(p):
+		if str((b as Button).text) == "Ngủ một đêm":
+			sleep_b = b
+	sleep_b.pressed.emit()
+	var ok_b: Button = null
+	for b in _buttons(p._confirm_layer):
+		if str((b as Button).text) == "Ngủ":
+			ok_b = b
+	check(ok_b != null, "the sleep sheet asks with its own action word")
+	ok_b.pressed.emit()
+	check(not p.is_open(), "confirming the night closes the Sổ căn cứ")
+	_free(p, t[1])

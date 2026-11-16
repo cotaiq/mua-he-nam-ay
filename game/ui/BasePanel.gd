@@ -1,8 +1,10 @@
 extends Control
 # game/ui/BasePanel.gd — R2-G3: the Sổ căn cứ (BasePanel), one paper panel
 # with a vertical rail of 3 tabs (UI-UX-R2 §3): Nâng cấp (AC-11.1/11.2),
-# Xưởng chế (G2's recipes, AC-12.1..12.5) and Trưng bày (locked until G4
-# installs the Album-reading shelf). Design: docs/UI-UX-R2.md — frame
+# Xưởng chế (G2's recipes, AC-12.1..12.5) and Trưng bày (R2-G4's shelf,
+# AC-13.1..13.4) — plus the two foot buttons G4 adds: Ngủ một đêm (level 1,
+# the same sleep chain Home runs) and Bản đồ kho báu (level 4, the paper
+# map with the unopened treasure pins). Design: docs/UI-UX-R2.md — frame
 # 1080×624, two inks on paper, no colour-only signal, Tab/←→/Enter/Esc only.
 #
 # The panel never writes state and never decides affordability: it reads
@@ -20,6 +22,7 @@ const MenuFrame = preload("res://game/menu/RpgMenuFrame.gd")
 const DataStore = preload("res://game/core/DataStore.gd")
 const BaseRules = preload("res://game/core/BaseRules.gd")
 const CraftRules = preload("res://game/core/CraftRules.gd")
+const AlbumRules = preload("res://game/core/AlbumRules.gd")
 const TreeHouse = preload("res://game/life/base/TreeHouse.gd")
 
 const INK := Color("2b2016")
@@ -32,7 +35,8 @@ const OK_GREEN := Color("4d7c2f") # the ✓ mark on paper (always with text, UI-
 const BAD_RED := Color("a63b30") # the ✗ mark on paper
 const FRAME_SIZE := Vector2(1080, 624)
 const RAIL_W := 176.0
-const DISPLAY_MIN_LEVEL := 3 # AC-13.1: the shelf opens at level 3 (its content is G4's)
+# AC-13.1: the shelf opens at level 3 — BaseRules' own gate, the service
+# checks the same one (R2-G4); AC-14.2: the map at level 4.
 const SIL_SIZE := Vector2(320, 200)
 # Where a short material says it can be found (UI-UX-R2 §3.2's hint line —
 # provisional wording until hints.json carries it; the row never hides it).
@@ -62,7 +66,7 @@ static func tab_defs() -> Array:
 	return [
 		{"id": "nang_cap", "name": "Nâng cấp", "min": 0},
 		{"id": "xuong", "name": "Xưởng chế", "min": CraftRules.workshop_level()},
-		{"id": "trung_bay", "name": "Trưng bày", "min": DISPLAY_MIN_LEVEL},
+		{"id": "trung_bay", "name": "Trưng bày", "min": BaseRules.DISPLAY_MIN_LEVEL},
 	]
 
 
@@ -245,6 +249,32 @@ func _build() -> void:
 	footer.custom_minimum_size = Vector2(0, 36)
 	footer.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	col.add_child(footer)
+	# G4's two foot buttons sit between the page and the key line
+	# (UI-UX-R2 §3.1): Ngủ one night from level 1, the treasure map from
+	# level 4 — below their level a button is hidden with its reason spelled
+	# out, never a mute one (UI-UX §8).
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 12)
+	col.add_child(foot)
+	if level >= 1:
+		var sleep_b := Button.new()
+		sleep_b.text = "Ngủ một đêm"
+		sleep_b.custom_minimum_size = Vector2(0, 48)
+		MenuTheme.skin(sleep_b)
+		sleep_b.pressed.connect(func(): _confirm("Ngủ đến sáng mai? Tiến trình sẽ được lưu.", "Ngủ", func(): _do_sleep()))
+		foot.add_child(sleep_b)
+	var foot_spacer := Control.new()
+	foot_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(foot_spacer)
+	if level >= BaseRules.MAP_MIN_LEVEL:
+		var map_b := Button.new()
+		map_b.text = "Bản đồ kho báu"
+		map_b.custom_minimum_size = Vector2(0, 48)
+		MenuTheme.skin(map_b)
+		map_b.pressed.connect(func(): _open_treasure_map())
+		foot.add_child(map_b)
+	elif level >= 1:
+		foot.add_child(_ink_label("Bản đồ kho báu mở ở cấp %d" % BaseRules.MAP_MIN_LEVEL, 13, Color(MenuTheme.CREAM, 0.6)))
 	_build_rail()
 
 
@@ -487,12 +517,137 @@ func _do_craft(id: String, short: Array[String]) -> void:
 		_caption.text = _error_text(r, "Không chế được")
 
 
-# --- tab Trưng bày (the shelf itself is G4; the tab holds its place) -------
+# --- tab Trưng bày (R2-G4, US-13) --------------------------------------------
+# The shelf is the Album's mirror: it reads met ids fresh from the album
+# state (AC-06.3: an unmet item never appears) and stores pointers only, so
+# an emptied album keeps the old picks by doing nothing (E4, AC-13.4).
+
+var _display_slot := 1 # the shelf slot the next pick lands in (1..3)
 
 func _display_page() -> void:
 	_page.add_child(_ink_label("TỦ TRƯNG BÀY", 20, INK, 700))
-	_page.add_child(_ink_label("Chưa có gì để trưng bày — ra ngoài sưu tầm rồi quay lại nhé", 15, INK_SOFT))
-	_caption.text = "Tủ đọc thẳng từ Album; phần trưng bày sẽ mở ở gói sau."
+	var slots := HBoxContainer.new()
+	slots.add_theme_constant_override("separation", 12)
+	_page.add_child(slots)
+	for slot in range(1, CraftRules.DISPLAY_SLOTS + 1):
+		slots.add_child(_shelf_slot(slot))
+	var ids := _met_album_ids()
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_page.add_child(scroll)
+	if ids.is_empty():
+		scroll.add_child(_ink_label("Chưa có gì để trưng bày — ra ngoài sưu tầm rồi quay lại nhé", 15, INK_SOFT))
+		_caption.text = "Tủ đọc thẳng từ Album; sưu tầm thêm để trưng bày."
+		return
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	for id in ids:
+		list.add_child(_pick_row(str(id)))
+	_caption.text = "Chọn ô trên tủ, rồi chọn một món đã gặp để trưng bày."
+
+
+# One shelf slot: shows the album item it points at (the name read fresh
+# through AlbumRules — never stored), or its empty state; pressing it aims
+# the next pick there.
+func _shelf_slot(slot: int) -> Button:
+	var b := Button.new()
+	var st = _state()
+	var shown := CraftRules.display_of(st, slot) if st != null and st.has_method("get_at") else ""
+	if shown == "":
+		b.text = "Ô %d — trống" % slot
+	else:
+		var d := AlbumRules.item(shown)
+		b.text = "Ô %d — %s" % [slot, str(d.get("name", shown))]
+	b.custom_minimum_size = Vector2(0, 48) # the rail item's own height (UI-UX §3.1)
+	MenuTheme.skin(b)
+	if slot == _display_slot:
+		b.modulate = Color(1, 1, 1) # aimed: full ink on paper
+	else:
+		b.modulate = Color(1, 1, 1, 0.62)
+	b.pressed.connect(func():
+		_display_slot = slot
+		show_tab(tab)) # repaint so the aimed slot reads clearly
+	return b
+
+
+# One met album item: a button whose press asks the service to point the
+# aimed slot at the item's id (AR2: the only param pair the panel sends).
+func _pick_row(id: String) -> Button:
+	var b := Button.new()
+	b.text = str(AlbumRules.item(id).get("name", id))
+	b.custom_minimum_size = Vector2(0, 44)
+	MenuTheme.skin(b)
+	var picked := id
+	b.pressed.connect(func(): _do_display(picked))
+	return b
+
+
+func _do_display(id: String) -> void:
+	var r: Dictionary = await _request("base_display", {"slot": _display_slot, "album_id": id})
+	show_tab(tab) # repaint from the state the service left (AC-13.2: đổi ngay)
+	if r.get("ok", false):
+		_caption.text = "Đang trưng bày: %s" % AlbumRules.name_of(id)
+	else:
+		match str(r.get("error", "")):
+			"bad_album":
+				_caption.text = "Mục này không còn trong Album — tủ giữ món cũ." # E4
+			"same":
+				_caption.text = "Ô này đang trưng bày món đó rồi."
+			"locked":
+				_caption.text = "Cần căn cứ cấp 3 để mở tủ."
+			"bad_slot":
+				_caption.text = "Ô tủ không hợp lệ."
+			_:
+				_caption.text = "Không trưng bày được."
+
+
+# The album ids the player has met, every tab, the album's own print order —
+# read fresh from the state each time the tab opens (the shelf caches
+# nothing; a wiped record simply stops being offered, E4).
+func _met_album_ids() -> Array[String]:
+	var out: Array[String] = []
+	var st = _state()
+	if st == null or not st.has_method("get_at"):
+		return out
+	var album = st.get_at("profile/album", {})
+	if not (album is Dictionary):
+		return out
+	for kind in AlbumRules.TABS:
+		var tab_state = album.get(kind)
+		if not (tab_state is Dictionary):
+			continue
+		for id in AlbumRules.ids(kind):
+			if tab_state.get(id) is Dictionary:
+				out.append(str(id))
+	return out
+
+
+# --- the two foot doors (R2-G4) ----------------------------------------------
+
+# AC-14.1 / AR6: the panel's Ngủ asks once (ConfirmSheet above), closes so
+# the screen belongs to the night, then runs the same sleep chain Home runs
+# (game/life/Sleep.gd) — no second sleep logic, the one toast verbatim.
+func _do_sleep() -> void:
+	close() # unpause and free the book: the fade owns the screen from here
+	preload("res://game/life/Sleep.gd").go(game, game)
+
+
+# UI-UX-R2 §2 rule 2: the treasure map is a layer over the still-open Sổ
+# căn cứ — Esc closes it back to the book (MapPanel marks the key handled),
+# a second Esc closes the book. The pins come from base.json through
+# BaseRules, filtered live by the state's own opened chests (AC-14.2/14.3).
+func _open_treasure_map() -> void:
+	if hud == null or hud.get("root") == null:
+		return
+	var map := preload("res://game/ui/MapPanel.gd").new()
+	hud.root.add_child(map)
+	if "map_panel" in hud:
+		hud.map_panel = map # the HUD's own map door now sees this map too
+	map.treasure = true
+	map.open(game, hud)
 
 
 # ------------------------------------------------------------ service door
@@ -588,57 +743,11 @@ func _group(n: int) -> String:
 func _confirm(text: String, ok_label: String, on_ok: Callable) -> void:
 	if _confirm_layer != null:
 		_confirm_layer.queue_free()
-	var layer := Control.new()
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(layer)
-	_confirm_layer = layer
-	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.07, 0.06, 0.45)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
-	var sheet := PanelContainer.new()
-	sheet.custom_minimum_size = Vector2(480, 200)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = PAPER
-	sb.set_corner_radius_all(6)
-	sb.set_border_width_all(2)
-	sb.border_color = Color("caa254")
-	sb.content_margin_left = 24
-	sb.content_margin_right = 24
-	sb.content_margin_top = 20
-	sb.content_margin_bottom = 20
-	sheet.add_theme_stylebox_override("panel", sb)
-	center.add_child(sheet)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	sheet.add_child(col)
-	col.add_child(_ink_label(text, 17, INK, 600))
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 12)
-	buttons.alignment = BoxContainer.ALIGNMENT_END
-	col.add_child(buttons)
-	var later := Button.new()
-	later.text = "Để sau"
-	MenuTheme.skin(later)
-	later.pressed.connect(func():
-		remove_child(layer)
-		layer.queue_free()
-		if _confirm_layer == layer:
-			_confirm_layer = null)
-	buttons.add_child(later)
-	var ok := Button.new()
-	ok.text = ok_label
-	MenuTheme.skin(ok)
-	ok.pressed.connect(func():
-		remove_child(layer)
-		layer.queue_free()
-		if _confirm_layer == layer:
+	var sheet := preload("res://game/ui/ConfirmSheet.gd").new()
+	_confirm_layer = sheet
+	sheet.answered.connect(func(ok: bool):
+		if _confirm_layer == sheet:
 			_confirm_layer = null
-		on_ok.call())
-	buttons.add_child(ok)
-	if is_inside_tree():
-		ok.grab_focus()
+		if ok:
+			on_ok.call())
+	sheet.ask(self, text, ok_label)
