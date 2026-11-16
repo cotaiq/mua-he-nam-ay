@@ -7,10 +7,22 @@ const PATH := "user://save.json"
 # which older saves simply do not have — the handlers and the readers treat
 # a missing key as "nothing collected yet", so the migration is only the
 # version gate itself.
-const VERSION := 5
+# v6 (R2-G6, AC-16.1→16.3): the base camp and the workshop (profile/base,
+# profile/crafts, AR1). Same story as v5 — the readers already treat a
+# missing key as "no base yet" — but this time the migration also ENSURES
+# the two keys exist (AC-16.2): every v6 save in the wild carries the
+# camp's shape, and a damaged one is visible in one log line.
+const VERSION := 6
 
 
+# K7 (R2-G6): a real player's previous save is kept as <path>.bak before
+# every overwrite (ADR-05 rule 4), so a bug in a newer build can never be
+# the thing that destroyed the last good save. Best-effort: a backup that
+# cannot be written must not block the save itself. Same name and meaning
+# as the .bak the unreadable-read path keeps - what was there before.
 static func write(data: Dictionary, path: String = PATH) -> bool:
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + ".bak"))
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -49,6 +61,41 @@ static func _migrate_v3(parsed: Dictionary) -> void:
 # gate: a v4 save keeps every xu, level, item, quest and story (AC-09.1).
 static func _migrate_v4(parsed: Dictionary) -> void:
 	parsed["v"] = 5
+
+
+# v6 (the base camp + the workshop, R2-G6): the bump itself is the gate, and
+# the two AR1 keys are ensured to exist afterwards — the one thing this
+# migration changes about the data (AC-16.2).
+static func _migrate_v5(parsed: Dictionary) -> void:
+	parsed["v"] = 6
+	_migrate_v6(parsed)
+
+
+# The v6 shape itself (PRD-R2 §6, ADR-05 rule 3): a missing or wrongly-typed
+# profile/base / profile/crafts is filled with its default, nothing else is
+# touched. Also run on saves that already say v6 (M5: a hand-edited or
+# half-written file can lack the keys), which keeps it idempotent — healing
+# twice changes nothing. Pure dict work (ADR-05 rule 1); one log line, so a
+# damaged save is never silently papered over.
+static func _migrate_v6(parsed: Dictionary) -> void:
+	var core = parsed.get("core")
+	if not (core is Dictionary):
+		return # a coreless save is healed by _apply_core's own defaults
+	var profile = core.get("profile")
+	if not (profile is Dictionary):
+		return # ditto: apply heals a junk profile; the fill needs a real one
+	var filled: Array[String] = []
+	if not (profile.get("base") is Dictionary):
+		profile["base"] = {"level": 0, "built_day": 0}
+		filled.append("profile/base")
+	if not (profile.get("crafts") is Dictionary):
+		profile["crafts"] = {"made": {}}
+		filled.append("profile/crafts")
+	elif not ((profile.crafts as Dictionary).get("made") is Dictionary):
+		profile.crafts["made"] = {}
+		filled.append("profile/crafts.made")
+	if not filled.is_empty():
+		print("save v6: bù mặc định %s" % ", ".join(filled))
 
 
 # The player's body: "girl" only when the profile says so; old saves (no gender)
@@ -106,6 +153,10 @@ static func read(path: String = PATH) -> Dictionary:
 		_migrate_v3(parsed)
 	if v <= 4:
 		_migrate_v4(parsed)
+	if v <= 5:
+		_migrate_v5(parsed)
+	elif v == 6:
+		_migrate_v6(parsed)
 	return parsed
 
 

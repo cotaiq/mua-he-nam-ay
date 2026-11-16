@@ -46,7 +46,7 @@ func test_v4_migrates_and_loses_nothing() -> void:
 	var before := _full_v4()
 	_write(before)
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5, "v4 -> v5 (AC-09.1)")
+	check(int(d.get("v", 0)) == 6, "v4 -> v6 (AC-09.1 kept, AC-16.1)")
 	check(int(d.stats.level) == 6, "levels kept")
 	check(int(d.inventory.coins) == 99 and str(d.inventory.slots[0].id) == "ca_ro", "the bag kept")
 	check(int(d.core.profile.xu) == 250, "xu kept")
@@ -80,7 +80,7 @@ func test_v5_round_trip() -> void:
 	core.set_at("profile/diary_day", {"day": 812, "key": "harvested", "args": {"n": 3, "crop": "cai"}})
 	_write({"v": 5, "core": core.to_dict(), "stats": {"level": 2}})
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5, "stays v5 (no double migration)")
+	check(int(d.get("v", 0)) == 6, "v5 -> v6 (no double migration)")
 	var game := _StubGame.new()
 	SaveGame._apply_core(game, d)
 	var rec: Dictionary = game.core.get_at("profile/album/ca/ca_ro", {})
@@ -93,11 +93,11 @@ func test_v5_round_trip() -> void:
 	check(int(buf.get("day", -1)) == 812 and str(buf.get("key", "")) == "harvested" and int(buf.get("args", {}).get("n", 0)) == 3, "day buffer round trip")
 
 
-func test_v5_save_written_by_collect_is_v5() -> void:
-	check(SaveGame.VERSION == 5, "SaveGame.VERSION is 5")
+func test_v5_save_written_by_collect_is_v6() -> void:
+	check(SaveGame.VERSION == 6, "SaveGame.VERSION is 6")
 	var data := {"v": SaveGame.VERSION, "core": CoreState.new().to_dict()}
 	_write(data)
-	check(int(SaveGame.read(PATH).get("v", 0)) == 5, "the file reads back at v5")
+	check(int(SaveGame.read(PATH).get("v", 0)) == 6, "the file reads back at v6")
 
 
 func test_corrupt_save_is_rejected_and_kept() -> void:
