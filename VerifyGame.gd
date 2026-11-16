@@ -15,6 +15,7 @@ const CheckGround = preload("res://tools/verify/CheckGround.gd")
 const CheckCave = preload("res://tools/verify/CheckCave.gd")
 const CheckWolves = preload("res://tools/verify/CheckWolves.gd")
 const CheckRats = preload("res://tools/verify/CheckRats.gd")
+const CheckBase = preload("res://tools/verify/CheckBase.gd")
 
 
 const RaceRules = preload("res://game/life/activities/RaceRules.gd")
@@ -673,6 +674,8 @@ func _run() -> void:
 		await CheckQuests.run_quests(self, scene)
 	if _want("hud"):
 		await CheckHud.run(self, scene, hud)
+	if _want("base"):
+		await CheckBase.run(self, scene) # R2-G3: the tree house camp, its levels and the ladder's E
 	if _want("bike"):
 		await CheckBike.run_bike(self, scene)
 	if _want("bike_recovery"):
