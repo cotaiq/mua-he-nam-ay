@@ -39,10 +39,15 @@ func test_pins_follow_state_and_a_tap_names_the_area() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var g := FakeGame.new()
 	g.player = Node3D.new()
+	g.add_child(g.player) # in the tree: _player_xz reads the global transform
 	g.service.state.data = {"profile": {"flags": {"treasure_opened": [false, false, false]}}}
 	tree.root.add_child(g)
 	var map := MapPanel.new()
 	tree.root.add_child(map)
+	# the runner drives everything inside SceneTree._initialize: a node added
+	# before the first frame is "inside" but get_tree() is still null until
+	# the loop has ticked once — so let the frame wire the tree first.
+	await tree.process_frame
 	map.treasure = true
 	map.open(g, null) # a coroutine: it settles within the frames below
 	await tree.process_frame
@@ -61,8 +66,7 @@ func test_pins_follow_state_and_a_tap_names_the_area() -> void:
 	for s2 in map._treasure_pins():
 		check(int(s2.get("chest", -1)) != 0, "the opened chest's spot never leaks (AC-14.3)")
 	map.close()
-	await tree.process_frame
+	await tree.process_frame # close() queue_frees the map: it is gone by the end of this frame
 	tree.paused = false
-	map.free()
 	g.player.free()
 	g.free()
