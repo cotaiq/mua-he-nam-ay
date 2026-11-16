@@ -64,6 +64,11 @@
 				"Kìa! …À, là cái lá. Tớ biết thừa mà. Tớ đùa thôi.",
 				"Nếu có ma thật thì cậu cứ chạy trước nhé, vì tớ chạy chậm, phải chạy sau mới kịp thấy đường.",
 				"Tớ đâu có run. Đấy là cái chân tớ đang nhảy múa thôi!"
+			],
+			"lines_visit": [
+				"Căn cứ của cậu cao ghê! Tớ đứng dưới này ngửa hết cả cổ. Mà trên đó… có ma ở không nhỉ?",
+				"Cái xưởng của cậu khéo ghê. Tớ chỉ khéo mỗi chuyện ăn thôi, để tớ ngồi canh đồ cho, khỏi mất!",
+				"Cậu xem cái thang này chắc không? Tớ mới leo được tới bậc ba đã chõi chói chân rồi, cao thật!"
 			]
 		},
 		"hoa": {
@@ -90,6 +95,11 @@
 				"Tớ có mang sổ tay đây. Cậu thấy gì lạ thì kể tớ ghi lại nhé.",
 				"Theo sách thì cái khóa nào cũng có quy luật. Mình thử tìm quy luật của nó xem.",
 				"Nếu bí thì mình quay lại chỗ đầu tiên. Nhiều khi mình bỏ sót một chi tiết nhỏ."
+			],
+			"lines_visit": [
+				"Tớ đọc sách thấy người ta dựng nhà trên cây để tránh lũ nước. Căn cứ của cậu cũng vậy, khéo léo ghê.",
+				"Cậu đoán xem vì sao cái sàn không bị nghiêng? Vì chân chống xuống đất thành hình tam giác đó, tớ vừa học hôm qua!",
+				"Tớ ghi sổ tay rồi: hôm nay thăm căn cứ của cậu. Mai tớ vẽ lại cái xưởng cho giống, cậu đừng dọn gì nhé!"
 			]
 		},
 		"teo": {
@@ -114,6 +124,11 @@
 				"Cái mương này tớ nhảy qua dễ như ăn kẹo. Nhìn nhé!",
 				"Cứ đi, có gì thì Tèo này lo hết. Tí ơi, đứng gần tớ nào!",
 				"Tớ từng đứng một mình ở đầu làng lúc trời tối đấy. À, chắc là… lúc trời sắp tối."
+			],
+			"lines_visit": [
+				"Cậu đấy! Thằng Tèo này leo cây nhanh nhất làng, cái thang của cậu đối với tớ chỉ là chuyện nhỏ!",
+				"Từ trên cái chòi nhìn xuống sân bóng chắc đã lắm. Hôm nào có trận, tớ lên đây hô to nhất, đúng không?",
+				"Căn cứ gì mà dữ! Có cả xưởng nữa. Tớ trổ tài cho cậu xem nhé, cậu cứ lo nắm giữ xu!"
 			]
 		}
 	}

@@ -185,7 +185,7 @@ static func problems() -> Array[String]:
 				for k in ["shirt", "pants", "shoe", "hair"]:
 					if o.has(k) and not _valid_color(o[k]):
 						out.append("cast: %s outfit %s is not a colour" % [str(id), k])
-		for k in ["lines_idle", "lines_party", "lines_day", "lines_night", "lines_invite"]:
+		for k in ["lines_idle", "lines_party", "lines_visit", "lines_day", "lines_night", "lines_invite"]:
 			if e.has(k):
 				var l = e[k]
 				if not (l is Array) or (l as Array).is_empty():
@@ -197,7 +197,7 @@ static func problems() -> Array[String]:
 		if str(id) in FRIENDS:
 			if not bool(e.get("child", false)):
 				out.append("cast: friend %s must be a child" % str(id))
-			for k in ["lines_idle", "lines_party", "full_name"]:
+			for k in ["lines_idle", "lines_party", "lines_visit", "full_name"]:
 				if not e.has(k):
 					out.append("cast: friend %s needs %s" % [str(id), k])
 			var sp = e.get("spots")
