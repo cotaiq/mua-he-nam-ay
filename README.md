@@ -8,7 +8,7 @@
 
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7.2-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
 [![GDScript](https://img.shields.io/badge/code-GDScript-355570)](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/)
-[![Tests](https://img.shields.io/badge/unit%20tests-1%2C297%20passing-3fb950)](#kiểm-thử)
+[![Tests](https://img.shields.io/badge/unit%20tests-1%2C305%20passing-3fb950)](#kiểm-thử)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 
 ![Sân bóng làng](docs/screenshots/san-bong.jpg)
