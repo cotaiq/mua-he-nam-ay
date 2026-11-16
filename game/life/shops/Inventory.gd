@@ -36,6 +36,21 @@ func add(id: String, n: int) -> int:
 	return n - left
 
 
+# How many of the item the bag could take right now: the room in this item's
+# unfilled stacks plus one full stack per free slot, capped at n. base_craft
+# refuses with bag_full before spending anything when this comes up short
+# (R2-G2, AR2), so a craft never half-lands in the mailbox.
+func space_for(id: String, n: int) -> int:
+	if not Items.has(id) or n <= 0:
+		return 0
+	var room := 0
+	for s in slots_data:
+		if s.id == id and int(s.n) < _stack(id):
+			room += _stack(id) - int(s.n)
+	room += maxi(0, max_slots - slots_data.size()) * _stack(id)
+	return mini(room, n)
+
+
 func count(id: String) -> int:
 	var total := 0
 	for s in slots_data:

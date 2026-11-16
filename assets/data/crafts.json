@@ -1,0 +1,12 @@
+{
+	"version": 1,
+	"workshop_level": 2,
+	"recipes": {
+		"can_cau": {"name": "Cần câu tre", "result": "can_cau", "n": 1, "min_base": 2, "materials": {"tre": 4, "day_thung": 2}},
+		"na_cao_su": {"name": "Ná cao su", "result": "na_cao_su", "n": 1, "min_base": 2, "materials": {"tre": 3, "day_thung": 2}},
+		"cuoc": {"name": "Cái cuốc", "result": "cuoc", "n": 1, "min_base": 2, "materials": {"go": 5, "sat_vun": 3}},
+		"binh_tuoi": {"name": "Bình tưới", "result": "binh_tuoi", "n": 1, "min_base": 3, "materials": {"go": 4, "day_thung": 1, "sat_vun": 2}},
+		"den_pin": {"name": "Đèn pin", "result": "den_pin", "n": 1, "min_base": 3, "materials": {"sat_vun": 4, "ngoc_hang": 1}},
+		"kiem_go": {"name": "Kiếm gỗ", "result": "kiem_go", "n": 1, "min_base": 4, "materials": {"go": 6, "sat_vun": 2, "da_mau": 2}}
+	}
+}

@@ -89,6 +89,7 @@ static func problems() -> Array[String]:
 	out.append_array(_album_problems())
 	out.append_array(_diary_problems())
 	out.append_array(_base_problems())
+	out.append_array(_crafts_problems())
 	return out
 
 
@@ -229,6 +230,54 @@ static func base_problems_in(t: Dictionary) -> Array[String]:
 
 static func _base_problems() -> Array[String]:
 	return base_problems_in(table("base"))
+
+
+# Problems in a crafts table (see crafts.json - R2-G2): workshop_level a
+# whole number in 1..5, every recipe a plain id with a name, a result item
+# Items knows, a whole yield >= 1, a min_base the workshop's own door can
+# actually open (>= workshop_level) and a non-empty material list of real
+# materials.json ids with whole amounts > 0 — no dangling reference survives
+# to runtime (AC-12.5: the panel skips a broken recipe instead of crashing).
+static func crafts_problems_in(t: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var wl = t.get("workshop_level")
+	if not _is_whole(wl) or int(wl) < 1 or int(wl) > 5:
+		out.append("crafts: workshop_level must be a whole number in 1..5")
+	var wl_int := clampi(int(wl), 1, 5) if _is_whole(wl) else 1
+	var rows = t.get("recipes")
+	if not (rows is Dictionary) or (rows as Dictionary).is_empty():
+		out.append("crafts: recipes must be a non-empty object")
+		return out
+	for id in rows:
+		if not _plain_id(str(id)):
+			out.append("crafts: recipe id %s is not a plain id" % str(id))
+			continue
+		var d = rows[id]
+		if not (d is Dictionary):
+			out.append("crafts: recipe %s must be an object" % str(id))
+			continue
+		if str(d.get("name", "")) == "":
+			out.append("crafts: recipe %s needs a name" % str(id))
+		if not Items.has(str(d.get("result", ""))):
+			out.append("crafts: recipe %s result %s is not a known item" % [str(id), str(d.get("result", ""))])
+		if d.has("n") and (not _is_whole(d.get("n")) or int(d.get("n", 0)) < 1):
+			out.append("crafts: recipe %s needs a whole yield >= 1" % str(id))
+		if not _is_whole(d.get("min_base")) or int(d.get("min_base", 0)) < wl_int or int(d.get("min_base", 0)) > 5:
+			out.append("crafts: recipe %s min_base must be a whole number in %d..5 (the workshop's own door included)" % [str(id), wl_int])
+		var mats = d.get("materials")
+		if not (mats is Dictionary) or (mats as Dictionary).is_empty():
+			out.append("crafts: recipe %s needs at least one material" % str(id))
+		else:
+			for mid in mats:
+				if not (str(mid) in table("materials").get("items", {})):
+					out.append("crafts: recipe %s material %s is not in materials.json" % [str(id), str(mid)])
+				if not _is_whole(mats[mid]) or int(mats[mid]) <= 0:
+					out.append("crafts: recipe %s material %s needs a whole amount > 0" % [str(id), str(mid)])
+	return out
+
+
+static func _crafts_problems() -> Array[String]:
+	return crafts_problems_in(table("crafts"))
 
 
 static func _chest_problems() -> Array[String]:
