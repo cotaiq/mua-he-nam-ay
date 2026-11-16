@@ -146,10 +146,10 @@ func _validate_nav() -> void:
 	nav_validated = true
 	if _space == null:
 		return
-	var blocked: Array = nav.validate(_space, RAY_MASK, func(x: float, z: float) -> float: return _ray_ground(x, z), _exclude)
+	var blocked: Array = nav.validate(_space, RAY_MASK, func(x: float, z: float) -> float: return _map_ground(x, z), _exclude)
 	nav_blocked = blocked.size()
 	for e in blocked:
-		var hit: Dictionary = Nav.edge_hit(_space, RAY_MASK, func(x: float, z: float) -> float: return _ray_ground(x, z), nav.pos[e[0]], nav.pos[e[1]], _exclude)
+		var hit: Dictionary = Nav.edge_hit(_space, RAY_MASK, func(x: float, z: float) -> float: return _map_ground(x, z), nav.pos[e[0]], nav.pos[e[1]], _exclude)
 		var what = hit.get("collider")
 		print("NPC nav: edge %s -> %s is blocked by %s at %s" % [nav.pos[e[0]], nav.pos[e[1]], what.get_path() if what is Node else what, hit.get("position")])
 	print("NPC nav: edges checked, %d blocked" % nav_blocked)
@@ -465,17 +465,17 @@ func _resolve(n: Dictionary, dest: String, salt: int) -> Dictionary:
 			out.id = _stroll_node(n, salt)
 		"school_yard":
 			out.id = nav.places.get("school_yard", -1)
-			out.end = _area_spot(nav.place_area["school_yard"], nav.place_pos("school_yard"), r1, r2)
+			out.end = _area_spot(nav.place_area["school_yard"], nav.place_pos("school_yard"), n.node.position.y, r1, r2)
 		_:
 			if dest.begins_with("market:"):
 				out.id = nav.places.get(dest, -1)
 				var i := int(dest.get_slice(":", 1))
 				var front: Vector2 = nav.place_pos(dest)
-				out.end = _checked(front, Vector2(Nav.SHOP_X[i] - 2.2 + r1 * 4.4, lerpf(Nav.SHOP_STAND_Z[0], Nav.SHOP_STAND_Z[1], r2)))
+				out.end = _checked(front, Vector2(Nav.SHOP_X[i] - 2.2 + r1 * 4.4, lerpf(Nav.SHOP_STAND_Z[0], Nav.SHOP_STAND_Z[1], r2)), n.node.position.y)
 				out.face = atan2(Nav.SHOP_X[i] - out.end.x, 18.8 - out.end.y)
 			elif dest.begins_with("field:"):
 				out.id = nav.places.get(dest, -1)
-				out.end = _field_spot(dest, r1, r2, nav.place_pos(dest))
+				out.end = _field_spot(dest, r1, r2, nav.place_pos(dest), n.node.position.y)
 			elif dest.begins_with("class:") or dest.begins_with("loop:") or dest == "school_gate_in":
 				out.id = nav.places.get(dest, -1)
 			elif nav.has_place(dest): # a house: stand before its door
@@ -483,7 +483,7 @@ func _resolve(n: Dictionary, dest: String, salt: int) -> Dictionary:
 				var door: Vector2 = nav.place_pos(dest)
 				var road: Vector2 = nav.pos[_road_of(out.id)]
 				var away := (road - door).normalized()
-				out.end = _checked(door, Nav.off_traffic(door + away * 1.3 + Nav.right_of(away) * (r1 - 0.5)))
+				out.end = _checked(door, Nav.off_traffic(door + away * 1.3 + Nav.right_of(away) * (r1 - 0.5)), n.node.position.y)
 				out.face = atan2(door.x - out.end.x, door.y - out.end.y)
 	# a cyclist riding about passes by on the road (only wheels the bike in
 	# to the place itself when the errand is due)
@@ -511,20 +511,20 @@ func _yard_spot(n: Dictionary, r1: float, r2: float) -> Vector2:
 	# along the front of the house, a step or so out from the door (not out
 	# on the road)
 	var out := minf(0.5 + r1 * 1.0, maxf(0.3, door.distance_to(road) - 3.8))
-	return _checked(door, Nav.off_traffic(door + away * out + Nav.right_of(away) * (r2 - 0.5) * 5.0))
+	return _checked(door, Nav.off_traffic(door + away * out + Nav.right_of(away) * (r2 - 0.5) * 5.0), n.node.position.y)
 
 
-func _area_spot(area: Rect2, from: Vector2, r1: float, r2: float) -> Vector2:
-	return _checked(from, Vector2(area.position.x + r1 * area.size.x, area.position.y + r2 * area.size.y))
+func _area_spot(area: Rect2, from: Vector2, y: float, r1: float, r2: float) -> Vector2:
+	return _checked(from, Vector2(area.position.x + r1 * area.size.x, area.position.y + r2 * area.size.y), y)
 
 
-func _field_spot(key: String, r1: float, r2: float, from: Vector2) -> Vector2:
+func _field_spot(key: String, r1: float, r2: float, from: Vector2, y: float) -> Vector2:
 	var area: Rect2 = nav.place_area.get(key, Rect2(from, Vector2.ONE))
 	for k in 4:
 		var p := Vector2(area.position.x + fposmod(r1 + k * 0.37, 1.0) * area.size.x, area.position.y + fposmod(r2 + k * 0.61, 1.0) * area.size.y)
 		if _in_pen(p) or _wet(p):
 			continue
-		var q := _checked(from, p)
+		var q := _checked(from, p, y)
 		if q.distance_to(from) > 1.0 or k == 3:
 			return q
 	return from
@@ -575,16 +575,18 @@ func _stroll_node(n: Dictionary, salt: int) -> int:
 
 
 # `to` if the straight way from `from` is clear of walls, else a point short
-# of the obstacle (or `from`).
-func _checked(from: Vector2, to: Vector2) -> Vector2:
+# of the obstacle (or `from`). `y` is the actor's own standing height (R3
+# pha 2): the ground probes hang off where the actor really stands, not off
+# the height function's claim.
+func _checked(from: Vector2, to: Vector2, y: float) -> Vector2:
 	if _space == null or from == Vector2.INF:
 		return to
 	var d := to - from
 	if d.length() < 0.05:
 		return to
 	for h in [0.5, 1.2]:
-		var a := Vector3(from.x, _ray_ground(from.x, from.y) + h, from.y)
-		var b := Vector3(to.x, _ray_ground(to.x, to.y) + h, to.y)
+		var a := Vector3(from.x, _ray_ground(from.x, from.y, y) + h, from.y)
+		var b := Vector3(to.x, _ray_ground(to.x, to.y, y) + h, to.y)
 		var q := PhysicsRayQueryParameters3D.create(a, b + (b - a).normalized() * 0.45, RAY_MASK)
 		q.exclude = _exclude
 		var hit := _space.intersect_ray(q)
@@ -608,7 +610,7 @@ func _go(n: Dictionary, seg: Dictionary) -> void:
 	var here := Vector2(n.node.position.x, n.node.position.z)
 	var line: PackedVector2Array
 	if bool(t.direct):
-		line = PackedVector2Array([here, _checked(here, t.end)])
+		line = PackedVector2Array([here, _checked(here, t.end, n.node.position.y)])
 	elif int(t.id) < 0:
 		line = PackedVector2Array([here])
 	else:
@@ -1060,13 +1062,13 @@ func _next_idle(n: Dictionary) -> void:
 					to = here - step
 			else:
 				to = _mother_spot("garden", r, r2)
-			n.spot = _checked(here, to)
+			n.spot = _checked(here, to, n.node.position.y)
 			n.wait = 20.0 + r3 * 40.0
 		"school":
 			if r < 0.35 and _try_chat(n):
 				pass
 			else:
-				n.spot = _area_spot(nav.place_area["school_yard"], here, r2, r3)
+				n.spot = _area_spot(nav.place_area["school_yard"], here, n.node.position.y, r2, r3)
 				n["spot_run"] = r < 0.65
 			n.wait = 4.0 + r3 * 14.0
 		"market", "yard", "visit", "rest", "door":
@@ -1078,7 +1080,7 @@ func _next_idle(n: Dictionary) -> void:
 			else:
 				var t := _resolve(n, str(n.seg.dest), 100 + k)
 				if t.end != Vector2.INF:
-					n.spot = _checked(here, t.end)
+					n.spot = _checked(here, t.end, n.node.position.y)
 					n.face = t.face
 			n.wait = 15.0 + r3 * 35.0
 		_:
@@ -1106,7 +1108,7 @@ func _try_chat(n: Dictionary) -> bool:
 		var stand := there + (here - there).normalized() * 1.1
 		if Nav.in_traffic(stand):
 			continue # not a chat in the road
-		n.spot = _checked(here, stand)
+		n.spot = _checked(here, stand, n.node.position.y)
 		n["spot_run"] = false
 		m.wait = 25.0 + Schedule.rand(str(m.id), day, "chat%d" % int(n.spot_n)) * 35.0
 		n.wait = float(m.wait)
@@ -1218,9 +1220,10 @@ func _pose_cyclist(n: Dictionary, dt: float) -> void:
 	# terrain — village roads are a ray-only layer 10 cm above the terrain
 	# (GroundCover), so _flat_ground sank both wheels into the road. _ray_ground
 	# is the same probe the player's Bicycle uses (a physics ray down, else the
-	# terrain height).
-	var rear: float = _ray_ground(p.x - fwd.x * 0.5, p.y - fwd.y * 0.5)
-	var front: float = _ray_ground(p.x + fwd.x * 0.5, p.y + fwd.y * 0.5)
+	# terrain height). R3 pha 2: anchored at the bike's own ride height.
+	var bike_y: float = b.global_position.y
+	var rear: float = _ray_ground(p.x - fwd.x * 0.5, p.y - fwd.y * 0.5, bike_y)
+	var front: float = _ray_ground(p.x + fwd.x * 0.5, p.y + fwd.y * 0.5, bike_y)
 	b.speed = v
 	b.heading = heading
 	b.steer = lerpf(float(b.steer), atan(kappa * BikeRules.WHEELBASE) * 1.2, minf(1.0, dt * 6.0))
@@ -1253,13 +1256,36 @@ func _flat_ground(x: float, z: float) -> float:
 	return maxf(float(game._ground_height(x, z)), -0.2)
 
 
-# The walked-on surface (a bridge deck, a verandah, a drawn road) by a ray
-# down, else the terrain.
-func _ray_ground(x: float, z: float) -> float:
+# The walked-on surface (a bridge deck, a verandah, a drawn road, a baked
+# floor box) by a ray down, else the terrain. Pha 2 (R3, 15/11): the ray is
+# no longer a window hung off the height function's claim — its origin is
+# the ACTOR's own position (`y`, the node's / the bike's real standing
+# height), lifted only over the step-up band a floor may sit in, and it
+# reaches 3 m below the actor's feet, so it finds the real floor wherever
+# physics put one, whether or not any function knows about it. The height
+# function is only the fallback when physics has nothing to say.
+func _ray_ground(x: float, z: float, y: float) -> float:
 	var base := _flat_ground(x, z)
 	if _space == null:
 		return base
-	var q := PhysicsRayQueryParameters3D.create(Vector3(x, base + 1.2, z), Vector3(x, base - 1.0, z), 0xFFFFFFFF & ~VEHICLE_LAYER)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, y + 0.6, z), Vector3(x, y - 3.0, z), 0xFFFFFFFF & ~VEHICLE_LAYER)
+	q.exclude = _exclude
+	var hit := _space.intersect_ray(q)
+	if hit.is_empty() or (hit.normal as Vector3).y < 0.6:
+		return base
+	return float(hit.position.y)
+
+
+# The walked-on surface for the nav graph's own map queries (validate(): the
+# knee/chest rays along the edges) — a pure (x, z) point with no actor
+# standing on it, so the window hangs off the height function's estimate
+# (2.5 m above it down to 3 m below). The live actors never come through
+# here: they probe from their own position (_ray_ground).
+func _map_ground(x: float, z: float) -> float:
+	var base := _flat_ground(x, z)
+	if _space == null:
+		return base
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, base + 2.5, z), Vector3(x, base - 3.0, z), 0xFFFFFFFF & ~VEHICLE_LAYER)
 	q.exclude = _exclude
 	var hit := _space.intersect_ray(q)
 	if hit.is_empty() or (hit.normal as Vector3).y < 0.6:

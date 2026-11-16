@@ -398,13 +398,29 @@ def export_release(zip_name: str = "", preset: str = "Windows Desktop") -> str:
     """Export the Windows release (export_presets.cfg preset) to
     artifacts/release/MuaHeNamAy.exe + .pck, optionally zipped as
     artifacts/release/<zip_name>.zip with HuongDan.txt. Needs the 4.7.2
-    export templates installed."""
+    export templates installed.
+
+    R3: the floor colliders are re-baked headless from the meshes FIRST -
+    assets/floor_colliders.json is a committed bake artifact the runtime
+    loads, and the shipped build must always carry the boxes the current
+    world draws. A failed bake aborts the export: shipping without the
+    boxes silently reinstates the fall-through-the-floor bug."""
     out_dir = PROJECT / "artifacts" / "release"
     out_dir.mkdir(parents=True, exist_ok=True)
+    brc, bout = _godot(["--script", "res://tools/BakeFloorColliders.gd"], False, 900)
+    baked = [ln for ln in bout.splitlines() if ln.startswith("FLOOR BAKE:")]
+    # Judge the log, never the exit code (TECH-DESIGN §2.3 C2: a Godot run can
+    # pass and still exit non-zero - a RID leak at shutdown). The baker's own
+    # "wrote assets/floor_colliders.json" summary line is the success marker.
+    if not any("wrote assets/floor_colliders.json" in ln for ln in baked):
+        errs = [ln for ln in bout.splitlines()
+                if ERROR_LINE.search(ln) or ln.startswith("FLOOR BAKE WARNING")]
+        return ("floor-collider bake FAILED (exit %d) - export aborted:\n%s"
+                % (brc, "\n".join((errs or baked or [bout[-500:]])[:20])))
     rc, out = _godot(["--export-release", preset, "artifacts/release/MuaHeNamAy.exe"], False, 1800)
     errs = [ln for ln in out.splitlines() if "ERROR" in ln and not NOISE.search(ln)]
     files = {p.name: p.stat().st_size for p in out_dir.glob("MuaHeNamAy.*")}
-    res = f"exit {rc}, files: {json.dumps(files)}"
+    res = "bake: %s\nexit %s, files: %s" % (baked[-1].strip(), rc, json.dumps(files))
     if zip_name:
         z = out_dir / f"{zip_name}.zip"
         z.unlink(missing_ok=True)

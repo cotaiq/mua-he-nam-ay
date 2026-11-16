@@ -53,6 +53,10 @@ AuditMaterials.gd.uid
 !/assets/data/
 !/assets/places.json
 !/assets/village_life.json
+# R3: baked from the meshes by tools/BakeFloorColliders.gd, but COMMITTED on
+# purpose — FloorColliders.gd needs it at runtime, so a clone, the CI and the
+# exported build must all carry it (re-bake + commit again when meshes change).
+!/assets/floor_colliders.json
 !/assets/world/
 /assets/world/*
 !/assets/world/*.json

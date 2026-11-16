@@ -374,6 +374,7 @@ func _ready() -> void:
 	add_child(anim_lod) # animals, fish, pupils...: animated only where they can be seen
 	preload("res://game/life/village/VillageFlags.gd").build(self) # the two flags as cloth
 	add_child(preload("res://game/life/village/PropColliders.gd").new().setup(self)) # benches, counters, cupboards ...: what had no collider
+	add_child(preload("res://game/life/village/FloorColliders.gd").new().setup(self)) # raised floors the meshes draw (R3): boxes baked from those very meshes
 	loose_props = preload("res://game/world/LooseProps.gd").new()
 	add_child(loose_props)
 	loose_props.setup(self) # jars, baskets, stools ... cut out of the merged meshes: the techniques knock them over
