@@ -2,9 +2,9 @@
 	"version": 1,
 	"levels": {
 		"1": {"name": "Chòi lá", "xu": 200, "materials": {"tre": 10, "go": 4}},
-		"2": {"name": "Chòi cá sàn", "xu": 600, "materials": {"tre": 20, "go": 10, "day_thung": 6}},
-		"3": {"name": "Nhà cá sàn", "xu": 1500, "materials": {"go": 20, "day_thung": 10, "sat_vun": 8}},
+		"2": {"name": "Chòi câu cá", "xu": 600, "materials": {"tre": 20, "go": 10, "day_thung": 6}},
+		"3": {"name": "Nhà sàn", "xu": 1500, "materials": {"go": 20, "day_thung": 10, "sat_vun": 8}},
 		"4": {"name": "Nhà gác lửng", "xu": 3500, "materials": {"go": 30, "sat_vun": 15, "da_mau": 10}},
-		"5": {"name": "Biệt thự cá sàn", "xu": 8000, "materials": {"sat_vun": 25, "da_mau": 20, "ngoc_hang": 5}}
+		"5": {"name": "Biệt thự ven sông", "xu": 8000, "materials": {"sat_vun": 25, "da_mau": 20, "ngoc_hang": 5}}
 	}
 }

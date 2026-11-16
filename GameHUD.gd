@@ -79,6 +79,7 @@ var map_button: Button
 var map_panel # game/ui/MapPanel.gd while the map is open, else null
 var album # game/ui/AlbumPanel.gd while the Sổ lưu niệm is open, else null
 var album_button: Button
+var base # game/ui/BasePanel.gd while the Sổ căn cứ is open, else null (R2-G3)
 var _night_icon := -1
 var hud_text := false # _label(): the reference HUD's text style (set while the HUD is built)
 
@@ -916,6 +917,50 @@ func _album_free() -> bool:
 	return not (gun != null and is_instance_valid(gun) and gun.has_method("active") and gun.active())
 
 
+# R2-G3: the Sổ căn cứ (game/ui/BasePanel.gd), opened with E at the tree
+# house's ladder (TreeHouse.interact). Same gate as the album's: no panel
+# stacks on another, and the movement lock (dialogue / cutscene) refuses it
+# silently.
+func open_base() -> void:
+	if base != null and is_instance_valid(base):
+		return
+	if overlay.visible:
+		close_menu()
+	if not _base_free():
+		return
+	if game != null and game.audio != null:
+		game.audio.play_sfx("ui_open")
+	if game != null and game.has_method("_release_mouse"):
+		game._release_mouse()
+	base = preload("res://game/ui/BasePanel.gd").new()
+	root.add_child(base)
+	base.closed.connect(func():
+		base = null
+		if game != null and game.has_method("_capture_mouse"):
+			game._capture_mouse()
+	)
+	base.open(game, self)
+
+
+func base_open() -> bool:
+	return base != null and is_instance_valid(base)
+
+
+# True when the screen is free for the Sổ căn cứ: the album's own gate plus
+# the album itself (the two panels never stack).
+func _base_free() -> bool:
+	if game == null:
+		return false
+	if get_tree() == null or get_tree().paused or overlay.visible:
+		return false
+	if journal_open() or album_open() or _shop_open() or _puzzle_open() or map_open():
+		return false
+	if bool(game.get("movement_locked")):
+		return false
+	var gun = game.get("paintball_gun")
+	return not (gun != null and is_instance_valid(gun) and gun.has_method("active") and gun.active())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_F11:
 		var fit := preload("res://game/WindowFit.gd")
@@ -940,8 +985,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
-		if _shop_open() or journal_open() or album_open() or _puzzle_open() or map_open():
-			return # ShopPanel / the Sổ tay / the Album / a chest's mini-game handle their own Esc while open
+		if _shop_open() or journal_open() or album_open() or base_open() or _puzzle_open() or map_open():
+			return # ShopPanel / the Sổ tay / the Album / the Sổ căn cứ / a chest's mini-game handle their own Esc while open
 		if overlay.visible:
 			close_menu()
 		else:

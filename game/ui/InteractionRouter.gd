@@ -292,4 +292,6 @@ func _ui_menu_active() -> bool:
 			return true
 		if hud.has_method("map_open") and hud.map_open():
 			return true
+		if hud.has_method("base_open") and hud.base_open():
+			return true # the Sổ căn cứ (R2-G3) is a UI menu too
 	return false
