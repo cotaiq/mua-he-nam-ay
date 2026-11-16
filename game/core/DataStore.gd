@@ -88,6 +88,7 @@ static func problems() -> Array[String]:
 	out.append_array(_chest_problems())
 	out.append_array(_album_problems())
 	out.append_array(_diary_problems())
+	out.append_array(_base_problems())
 	return out
 
 
@@ -185,6 +186,49 @@ static func _album_problems() -> Array[String]:
 static func _diary_problems() -> Array[String]:
 	var rules = load("res://game/core/DiaryRules.gd")
 	return rules.diary_problems_in(table("diary"))
+
+
+# Problems in base.json (US-11, ADR-07, R2-G1): the levels are whole numbers
+# 1..5 with no gap from 1, each level a whole xu price > 0 and at least one
+# material that exists in materials.json with a whole amount > 0 — no dangling
+# id, no doubled id (an object's keys are unique; the check stays so a schema
+# change to a list cannot lose it).
+static func base_problems_in(t: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var levels = t.get("levels")
+	if not (levels is Dictionary) or (levels as Dictionary).is_empty():
+		out.append("base: levels must be a non-empty object")
+		return out
+	var top := 0
+	for k in levels:
+		var ks := str(k) # JSON keys arrive as strings
+		if not ks.is_valid_int() or int(ks) < 1 or int(ks) > 5:
+			out.append("base: level %s must be a whole number in 1..5" % ks)
+			continue
+		top = maxi(top, int(ks))
+		var d = levels[k]
+		if not (d is Dictionary):
+			out.append("base: level %s must be an object" % ks)
+			continue
+		if not _is_whole(d.get("xu")) or int(d.get("xu", 0)) <= 0:
+			out.append("base: level %s needs a whole xu price > 0" % ks)
+		var mats = d.get("materials")
+		if not (mats is Dictionary) or (mats as Dictionary).is_empty():
+			out.append("base: level %s needs at least one material" % ks)
+		else:
+			for id in mats:
+				if not (str(id) in table("materials").get("items", {})):
+					out.append("base: level %s material %s is not in materials.json" % [ks, str(id)])
+				if not _is_whole(mats[id]) or int(mats[id]) <= 0:
+					out.append("base: level %s material %s needs a whole amount > 0" % [ks, str(id)])
+	for n in range(1, top + 1):
+		if not levels.has(str(n)) and not levels.has(n):
+			out.append("base: level %d is missing - no gaps from level 1" % n)
+	return out
+
+
+static func _base_problems() -> Array[String]:
+	return base_problems_in(table("base"))
 
 
 static func _chest_problems() -> Array[String]:
