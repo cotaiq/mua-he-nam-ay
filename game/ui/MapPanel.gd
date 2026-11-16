@@ -17,10 +17,13 @@ signal closed
 
 const HudIcons = preload("res://game/HudIcons.gd")
 const Glass = preload("res://game/ui/Glass.gd")
+const BaseRules = preload("res://game/core/BaseRules.gd")
+const TreasureActions = preload("res://game/core/actions/TreasureActions.gd")
 const DATA := "res://assets/map/map.json"
 const INK := Color(0.16, 0.13, 0.1)
 const PAPER := Color(0.98, 0.96, 0.9)
 const GOLD := Color(0.93, 0.76, 0.36)
+const WAX := Color("7d2620") # R2-G4's treasure pin: son trên giấy (UI-UX-R2 §5)
 const MAX_SCALE := 9.0
 const KIND_COLOUR := { # muted map palette
 	"region": Color("3a3c40"), "rail": Color("4d5a70"), "bus": Color("2f6cba"),
@@ -67,6 +70,7 @@ var _press_moved := 0.0 # px the pointer travelled since the press (tap vs drag)
 var _press_ms := 0 # Time.get_ticks_msec() at the press
 var _press_idx := -1 # touch index the press began on (-1 = mouse)
 var _press_multi := false # a second finger joined: never a tap
+var treasure := false # R2-G4: opened from the Sổ căn cứ — draws the unopened treasure pins
 
 
 func open(g, h) -> void:
@@ -421,6 +425,13 @@ func _pinch_distance() -> float:
 # name; anywhere else is just "Điểm đến". The compass (QuestHud.waypoint)
 # points there, coral, until the child arrives.
 func _tap(sp: Vector2) -> void:
+	# R2-G4: a treasure pin answers with its area's name and nothing else —
+	# no waypoint, no reward hint (UI-UX-R2 §5: "Kho báu · <vùng>").
+	if treasure:
+		for s in _treasure_pins():
+			if _treasure_spot_screen(s).distance_to(sp) <= 44.0: # the 88 px touch ring round a 14 px pin
+				_note("Kho báu · " + str(s.get("area", "")))
+				return
 	var qh = hud.get("quest_hud") if hud != null else null
 	if qh == null or not qh.has_method("set_waypoint"):
 		return
@@ -494,6 +505,7 @@ func _draw_world() -> void:
 func _draw_marks() -> void:
 	_draw_labels()
 	_draw_quests()
+	_draw_treasure()
 	_draw_waypoint()
 	_draw_player()
 	_place_scale_box()
@@ -618,6 +630,34 @@ func _draw_quests() -> void:
 		if t != "" and scale_px >= 0.8:
 			marks.draw_string_outline(font, p + Vector2(12, -10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 6, Color(0.1, 0.07, 0.02, 0.85))
 			marks.draw_string(font, p + Vector2(12, -10), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GOLD)
+
+
+# --- R2-G4: the treasure pins (US-14) ---------------------------------------
+# The pins ARE base.json's treasure_spots (no second map, no pin factory in
+# the UI); only the chests the state has NOT opened stay on the paper
+# (AC-14.2), re-read every frame so a chest opened behind the map drops its
+# pin at once. An opened pin disappears entirely — never muted.
+
+func _treasure_pins() -> Array:
+	var svc = game.get("service") if game != null else null
+	if svc == null:
+		return []
+	var opened: Array = TreasureActions.opened_from_state(svc)
+	return BaseRules.unopened_spots(BaseRules.treasure_spots(), opened)
+
+
+func _treasure_spot_screen(s: Dictionary) -> Vector2:
+	return world_to_screen(Vector2(float(s.get("x", 0.0)), float(s.get("z", 0.0))))
+
+
+func _draw_treasure() -> void:
+	if not treasure:
+		return
+	for s in _treasure_pins():
+		var p := _treasure_spot_screen(s)
+		var bob := sin(Time.get_ticks_msec() * 0.004) * 1.5
+		marks.draw_circle(p, 10.0, Color(WAX, 0.28), true, -1.0, true) # vòng mực 20 px
+		marks.draw_circle(p + Vector2(0.0, bob), 7.0, WAX, true, -1.0, true) # chấm son 14 px
 
 
 # The chosen destination: a coral badge, a soft pulse and its name, so it reads
