@@ -14,9 +14,10 @@ const DailyRules = preload("res://game/core/DailyRules.gd")
 # (profile_set: the character creation).
 const WRITABLE := ["quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/", "profile/flags/", "profile/mailbox/", "world/", "profile/album/"]
 # Exact paths a handler may write besides the prefixes: the character fields
-# (profile_set) and the diary's two whole-state paths (W1.14: they are exactly
-# as long as a prefix would be, so they cannot ride the prefix rule).
-const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender", "profile/diary", "profile/diary_day"]
+# (profile_set), the diary's two whole-state paths (W1.14: they are exactly
+# as long as a prefix would be, so they cannot ride the prefix rule) and the
+# base camp's whole state (R2-G1: base_upgrade puts {level, built_day}).
+const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender", "profile/diary", "profile/diary_day", "profile/base"]
 
 var _handlers: Dictionary = {} # action -> Callable(service, params) -> Dictionary
 var history: Array = [] # the last 50 requests: [action, ok, error]
@@ -25,6 +26,10 @@ var history: Array = [] # the last 50 requests: [action, ok, error]
 func setup(core_state, inv = null):
 	state = core_state
 	inventory = inv
+	# R2-G1: the base camp ships with every LocalService (TECH-PLAN-R2 §3-G1
+	# registers it here, not in the scene wiring) — it needs no scene, so the
+	# game and every test reach base_upgrade without extra wiring.
+	preload("res://game/core/actions/BaseActions.gd").register(self)
 	return self
 
 
