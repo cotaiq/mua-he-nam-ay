@@ -40,7 +40,10 @@ func test_puzzles_table() -> void:
 
 
 func test_puzzle_problems_catch_bad_tables() -> void:
-	var good := {"kinds": {"khoa_so": {"name": "x", "tiers": {"thuong": {"digits": 3, "false_clues": 0}}}}}
+	var good := {"kinds": {"khoa_so": {"name": "x", "tiers": {
+		"thuong": {"digits": 3, "false_clues": 0}, "tot": {"digits": 3, "false_clues": 0},
+		"hiem": {"digits": 3, "false_clues": 0}, "quy": {"digits": 3, "false_clues": 0},
+		"huyen_thoai": {"digits": 3, "false_clues": 0}}}}}
 	check(DataStore.puzzle_problems_in(good).is_empty(), "good table: %s" % str(DataStore.puzzle_problems_in(good)))
 	var missing := {"kinds": {"khoa_so": {"name": "x", "tiers": {"thuong": {"digits": 3}}}}}
 	check(not DataStore.puzzle_problems_in(missing).is_empty(), "missing false_clues")

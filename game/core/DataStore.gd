@@ -123,6 +123,11 @@ static func puzzle_problems_in(t: Dictionary) -> Array[String]:
 		if not (tiers is Dictionary) or not (tiers.get("thuong") is Dictionary):
 			out.append("puzzles: %s needs a tier thuong" % k)
 			continue
+		# AR3 (G7): every kind declares all five tiers, so a chest tier can
+		# never be missing silently (AC-17.4)
+		for tier in TIERS:
+			if tier != "thuong" and not (tiers.get(tier) is Dictionary):
+				out.append("puzzles: %s needs a tier %s" % [k, tier])
 		for tier in tiers:
 			if not (tier in TIERS) or not (tiers[tier] is Dictionary):
 				out.append("puzzles: %s has a bad tier %s" % [k, str(tier)])
@@ -149,8 +154,30 @@ static func puzzle_problems_in(t: Dictionary) -> Array[String]:
 	return out
 
 
+# AR3 (G7): every kind a chest row references must have Rules
+# (PuzzleRules.KINDS). The kinds declared ahead for G8/G9 have none yet and
+# are harmless: no chest references them, and chest_puzzle never reaches them.
+static func puzzle_rules_problems_in(t: Dictionary, chests: Dictionary, rules_kinds: Array) -> Array[String]:
+	var out: Array[String] = []
+	var kinds = t.get("kinds", {})
+	var rows = chests.get("chests", {})
+	if not (rows is Dictionary):
+		return out
+	for id in rows:
+		var d = rows[id]
+		if not (d is Dictionary):
+			continue
+		var k := str(d.get("puzzle", ""))
+		if k != "" and kinds.has(k) and not (k in rules_kinds):
+			out.append("puzzles: chest %s references kind '%s' without rules" % [str(id), k])
+	return out
+
+
 static func _puzzle_problems() -> Array[String]:
-	return puzzle_problems_in(table("puzzles"))
+	var out := puzzle_problems_in(table("puzzles"))
+	var rules = load("res://game/core/PuzzleRules.gd")
+	out.append_array(puzzle_rules_problems_in(table("puzzles"), table("chests"), rules.kinds()))
+	return out
 
 
 const CAVE_META := "res://assets/cave2/floor1_meta.json"
