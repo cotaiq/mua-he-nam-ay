@@ -379,7 +379,7 @@ func _run() -> void:
 		scene._fire_kame()
 		_check(not scene.npc_knocked.has(victim) and scene.affinity.value(str(victim.name)) == aff0, "A stick swing and a Kamehameha never knock a villager down or cost affinity")
 		var line: Node = victim.get_node_or_null("DodgeLine")
-		_check(line != null and (line as Label3D).text in scene.DODGE_LINES, "...the villager only says a line (%s)" % ("none" if line == null else (line as Label3D).text))
+		_check(line != null and (line as Label3D).text in preload("res://game/player/PlayerRig.gd").DODGE_LINES, "...the villager only says a line (%s)" % ("none" if line == null else (line as Label3D).text))
 		victim.position = home_pos
 		if line != null:
 			line.queue_free()
