@@ -49,7 +49,7 @@ func _full_v4_with_album_and_diary() -> Dictionary:
 func test_v4_carrying_album_and_diary_migrates_without_loss() -> void:
 	_write_json(_full_v4_with_album_and_diary())
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5, "v4 -> v5 (AC-09.1)")
+	check(int(d.get("v", 0)) == 6, "v4 -> v6 (AC-09.1 + AC-16.1)")
 	check(int(d.core.profile.xu) == 250, "xu kept")
 	check(int(d.core.profile.album.ca.ca_ro.day) == 800, "an album record that predates v5 is kept")
 	check((d.core.profile.diary as Array).size() == 1, "the diary history is kept")
@@ -63,7 +63,7 @@ func test_v4_carrying_album_and_diary_migrates_without_loss() -> void:
 	# reading the migrated save again changes nothing (no double migration)
 	_write_json(d)
 	var d2 := SaveGame.read(PATH)
-	check(int(d2.get("v", 0)) == 5 and int(d2.core.profile.xu) == 250, "the migration is idempotent")
+	check(int(d2.get("v", 0)) == 6 and int(d2.core.profile.xu) == 250, "the migration is idempotent")
 	_cleanup()
 
 
@@ -78,7 +78,7 @@ func test_v5_missing_or_junk_blocks_load_without_crash() -> void:
 	for data in cases:
 		_write_json(data)
 		var d := SaveGame.read(PATH)
-		check(int(d.get("v", 0)) == 5, "a v5 save with odd blocks still reads (%s)" % str(data))
+		check(int(d.get("v", 0)) == 6, "a v5 save with odd blocks still reads (%s)" % str(data))
 		var game := _StubGame.new()
 		SaveGame._apply_core(game, d)
 		check(int(game.core.get_at("profile/seed", 0)) != 0, "a seed is ensured even from junk (%s)" % str(data))
@@ -110,23 +110,23 @@ func test_corrupt_saves_refused_kept_and_never_wiped() -> void:
 func test_odd_version_types_do_not_crash() -> void:
 	_write_json({"v": "5", "stats": {"level": 3}})
 	var d := SaveGame.read(PATH)
-	check(not d.is_empty() and int(d.get("v", 0)) == 5, "a string version is tolerated, not a crash")
+	check(not d.is_empty() and int(d.get("v", 0)) == 6, "a string version is tolerated, not a crash")
 	_write_json({"v": 5.9, "stats": {"level": 3}})
 	d = SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5, "a float version floors to 5")
+	check(int(d.get("v", 0)) == 6, "a float version floors to 5, then migrates to v6")
 	_cleanup()
 
 
 func test_v2_and_v3_chain_reaches_v5_safely() -> void:
 	_write_json({"v": 2, "inventory": {"coins": 42, "slots": []}, "clock": {"mode": "free"}, "home_id": "nha_em", "world_state": "junk"})
 	var d := SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5, "v2 -> v5 through the whole chain (AC-09.1→09.4)")
+	check(int(d.get("v", 0)) == 6, "v2 -> v6 through the whole chain (AC-09.1→09.4, AC-16.1)")
 	check(int(d.inventory.coins) == 42, "coins kept through the whole chain")
 	check(d.get("world_state") is Dictionary, "a junk world_state is replaced by {}")
 	check(d.get("core") is Dictionary, "core added by the chain")
 	_write_json({"v": 3, "stats": {"level": 4}, "core": {"profile": {"xu": 7}}})
 	d = SaveGame.read(PATH)
-	check(int(d.get("v", 0)) == 5 and int(d.core.profile.xu) == 7, "a v3 save keeps its own core")
+	check(int(d.get("v", 0)) == 6 and int(d.core.profile.xu) == 7, "a v3 save keeps its own core")
 	_cleanup()
 
 
