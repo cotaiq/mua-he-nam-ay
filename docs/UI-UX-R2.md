@@ -83,7 +83,7 @@ graph TD
 
 ```
 ┌ SỔ CĂN CỨ ──────────────────────────────── cấp 3/5 ─┐ 1080×624, MenuFrame giấy
-│ [Nâng cấp]  │  CĂN CỨ CẤP 3 — "Chòi có sàn"         │ dải đầu 66 + dải cuối 70
+│ [Nâng cấp]  │  CĂN CỨ CẤP 3 — "Nhà sàn"             │ dải đầu 66 + dải cuối 70
 │ [Xưởng chế] │  ┌─────────────────────────────────┐   │ TabRail dọc C3: mục 48 px
 │ [Trưng bày] │  │  vùng nội dung tab ~820×430     │   │ (touch 88), lề 24/18
 │             │  └─────────────────────────────────┘   │
@@ -294,12 +294,28 @@ Mọi trạng thái "không làm được" phải nói **thiếu gì + lấy ở
 
 - **Chưa xem render thật** — đây là thiết kế trên giấy; BasePanel/overlay ghim chưa từng dựng node. Lần capture đầu (`tools/CaptureBase.gd`) phải đối chiếu lại bố cục 1080×624 + 3 cột trước khi nói "đúng thiết kế" (ràng buộc SOUL: không nói "đã chạy đúng" khi chưa thấy render).
 - **Số dp là tính** theo scale 0.5 (UI-UX §14 đã nói), chưa đo trên máy 20:9 thật.
-- **Tên 5 mức "Chòi có sàn"… và silhouette từng cấp** là đề xuất của tôi —文案 chốt cùng @ProductSpec khi viết `base.json` (G1); UI không hardcode tên cấp, đọc từ data.
+- **Tên 5 mức và silhouette từng cấp** — tên đã chốt bởi @ProductSpec, xem **§10.1**; UI không hardcode tên cấp, đọc từ data.
 - **Vùng dữ liệu chưa tồn tại** (`base.json`, `crafts.json`, `treasure_spots`, 8 kind): mọi id/trường nêu ở đây khớp AR1/AR2 — nếu SWE đặt tên khác khi implement thì đổi **bên này theo code thật**, không ngược.
 - **Gợi ý "nơi lấy vật liệu"** (bờ suối/bãi phế liệu…) là phỏng theo lore hiện có; chốt lại từ `hints.json` khi có.
+
+### 10.1 Erratum v1.1 — Chốt tên 5 cấp căn cứ (16/11/2026, @ProductSpec)
+
+> `base.json` ở G1 đang dùng "Chòi cá sàn / Nhà cá sàn / Biệt thự cá sàn". "Cá sàn" **không phải cá nào trong game** (album cá: rô đồng, diếc, trê, chép, lóc, bống, thia, linh) và không phải từ chuẩn cho công trình — đọc như lỗi trộn "nhà sàn" với "cá". Chốt lại:
+
+| Cấp | Tên chốt | So với `base.json` G1 |
+|---|---|---|
+| 1 | Chòi lá | giữ |
+| 2 | Chòi câu cá | đổi (cũ: "Chòi cá sàn") |
+| 3 | Nhà sàn | đổi (cũ: "Nhà cá sàn") |
+| 4 | Nhà gác lửng | giữ |
+| 5 | Biệt thự ven sông | đổi (cũ: "Biệt thự cá sàn") |
+
+- Tên khớp silhouette §3 (cấp 2 = có sàn + xưởng; cấp 3 = tủ + giường; cấp 5 = chòi 2 mái + bồn nước) và giọng văn game ("một tấm ván và ước mơ").
+- SWE áp vào `assets/data/base.json` ở gói sau — data-only, `AC-11.7` vẫn phải xanh (name không rỗng); UI đọc tên từ data nên không file UI nào phải đổi theo.
 
 ---
 
 ## 11. Changelog
 
+- **v1.1 — 16/11/2026 (@ProductSpec):** erratum §10.1 — chốt tên 5 cấp căn cứ: giữ cấp 1 "Chòi lá" + cấp 4 "Nhà gác lửng", đổi cấp 2 → "Chòi câu cá", cấp 3 → "Nhà sàn", cấp 5 → "Biệt thự ven sông" (lý do: "cá sàn" không phải cá trong game, không phải từ chuẩn công trình). Mock §3.1 cập nhật theo tên chốt. Docs-only, không đụng code/test.
 - **v1.0 — 16/11/2026 (@UI-Designer):** bản đầu — luồng BasePanel 3 tab + 2 nút chân, đặc tả Nâng cấp/Xưởng/Trưng bày, giường tái dùng `Home.sleep()` (AR6), bản đồ kho báu 3 ghim overlay `MapPanel`, bảng touch 8 kind + số đo tối thiểu, bảng trạng thái, bàn giao SWE. Docs-only, không đụng code/scene/schema.
