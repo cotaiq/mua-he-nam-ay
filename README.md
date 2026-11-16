@@ -140,7 +140,7 @@ Nếu cả ba đều không có, script dừng với `FAIL` và in URL để ki�
 # kiểm tra cú pháp toàn bộ script (nhanh)
 godot --headless --path . --script res://tools/ParseCheck.gd
 
-# 1.334 bài kiểm thử đơn vị (giao thông, kinh tế, trường học, kỹ năng, ...)
+# 1.338 bài kiểm thử đơn vị (giao thông, kinh tế, trường học, kỹ năng, ...)
 godot --headless --path . --script res://tests/run_tests.gd
 
 # bài kiểm thử tích hợp: chơi game thật, ~25 phút, cần cửa sổ đồ họa
