@@ -483,6 +483,9 @@ func _setup_base() -> void:
 	base.name = "TreeHouse"
 	base.setup(self)
 	add_child(base)
+	# G3 rework: without this line the ladder's E never reached the router, so
+	# bấm E ở chân thang không mở được Sổ căn cứ — the router test locks it.
+	register_interactable(base)
 
 
 func _setup_fishing() -> void:

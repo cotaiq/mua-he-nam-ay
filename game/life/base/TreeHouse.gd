@@ -5,9 +5,10 @@ extends Node3D
 # (AC-11.2: every level changes the shape a player can see from the ground,
 # AC-11.5: a reload shows the saved level). The blocks come from the pure
 # blocks_for(level) table below — the unit test compares levels through it
-# without rendering. The door point under the ladder is the one interaction:
-# E opens BasePanel (UI-UX-R2 §2 rule 1); the bed is G4's business (AR6) and
-# is not hinted here yet.
+# without rendering. The door point under the ladder is the interaction the
+# scene registers with the router (the G3 rework): E opens BasePanel
+# (UI-UX-R2 §2 rule 1); the bed is G4's business (AR6) and is not hinted
+# here yet.
 #
 # State is read-only here: the level is BaseRules.level_of(profile/base) and
 # the shape follows it — never the other way round. A slow poll notices an
@@ -236,10 +237,24 @@ func priority() -> int:
 	return 10 # the ladder beats the generic world when standing right at it
 
 
-func prompt(player_pos: Vector3) -> String:
-	if door.is_finite() and _near(player_pos):
-		return "E · Căn cứ"
-	return ""
+# The router calls prompt() with no arguments (InteractionRouter._prompt's
+# duck type, like every registered interactable): the camp measures its own
+# distance to game.player.
+func prompt() -> String:
+	var p := _player_at()
+	if not p.is_finite() or not _near(p):
+		return ""
+	return "E · Căn cứ"
+
+
+# The player's feet, INF when the scene has no player yet (a bare test rig).
+func _player_at() -> Vector3:
+	if game == null:
+		return Vector3.INF
+	var pl = game.get("player")
+	if pl == null or not (pl is Node3D):
+		return Vector3.INF
+	return (pl as Node3D).position
 
 
 func _near(player_pos: Vector3) -> bool:
@@ -247,7 +262,8 @@ func _near(player_pos: Vector3) -> bool:
 
 
 func interact() -> bool:
-	if game == null or not _near(game.player.position):
+	var p := _player_at()
+	if not p.is_finite() or not _near(p):
 		return false
 	var hud = game.get_node_or_null("HUD") if game.has_method("get_node_or_null") else null
 	if hud != null and hud.has_method("open_base"):
