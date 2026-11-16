@@ -39,16 +39,32 @@ func setup(owner: Node) -> void:
 	if tex == null or meta == null:
 		push_warning("Grass mask missing: run tools/BakeGrassMask.gd")
 		return
-	mask = tex.get_image()
-	if mask.is_compressed():
-		mask.decompress()
-	mask_min = Vector2(meta.min[0], meta.min[1])
-	mask_size = float(meta.size)
-	mask_res = int(meta.res)
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	_adopt_mask(meta, img)
 	clump_mesh = _build_clump()
 	material = ShaderMaterial.new()
 	material.shader = load("res://shaders/realism_grass.gdshader")
 	material.set_shader_parameter("noise_tex", load("res://assets/textures/noise_rgba.png"))
+
+
+# Takes the covered rect (min, size) from the JSON and the pixel grid from
+# the image that actually loaded. grass_mask.json's `res` describes the png
+# on disk, but a stale .import remap can hand the game an older, smaller
+# .ctex of the same texture: a re-bake at 2048 while the remap still pointed
+# at the old 1024 .ctex made every pixel test pass the meta's bounds check
+# and then read get_pixel() out of the image — one engine error per clump
+# until the VerifyGame run died (2026-11-16). The rect is the meta's, the
+# grid is the image's own, whatever the meta says; a disagreement means the
+# bake/import pair is stale and gets said out loud instead of crashing.
+func _adopt_mask(meta: Dictionary, img: Image) -> void:
+	mask = img
+	mask_min = Vector2(meta.min[0], meta.min[1])
+	mask_size = float(meta.size)
+	mask_res = img.get_height()
+	if int(meta.res) != mask_res or img.get_width() != img.get_height():
+		push_warning("Grass mask image is %dx%d but grass_mask.json says res=%d — re-run tools/BakeGrassMask.gd and re-import the texture" % [img.get_width(), img.get_height(), int(meta.res)])
 
 
 func _build_clump() -> ArrayMesh:
