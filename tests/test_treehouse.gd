@@ -92,8 +92,10 @@ func test_door_prompt_and_interact() -> void:
 	var hud := FakeHud.new()
 	hud.name = "HUD"
 	g.add_child(hud)
-	check(th.prompt(th.door) == "E · Căn cứ", "the prompt shows at the ladder's foot")
-	check(th.prompt(th.door + Vector3(12.0, 0.0, 0.0)) == "", "no prompt away from the ladder")
+	g.player.position = th.door
+	check(th.prompt() == "E · Căn cứ", "the prompt shows at the ladder's foot")
+	g.player.position = th.door + Vector3(12.0, 0.0, 0.0)
+	check(th.prompt() == "", "no prompt away from the ladder")
 	g.player.position = th.door
 	check(th.interact() == true, "E at the ladder is handled")
 	check(hud.opened == 1, "it opened the Sổ căn cứ through the HUD")
