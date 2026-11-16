@@ -74,3 +74,41 @@ func test_scene_spawn_hook_and_menu_flag() -> void:
 	hud.free()
 	g.free()
 	scene.free()
+
+
+# The G3 rework this branch fixes: _setup_base must REGISTER the camp with
+# the interaction router, or the ladder's E never opens the Sổ căn cứ. The
+# test drives the real router walk (_prompt() / _interact()), not the camp
+# object directly — the old test called _setup_base and the panel and missed
+# the missing hook entirely.
+func test_base_registered_through_router() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var scene := MenuScene.new()
+	tree.root.add_child(scene)
+	var hud := GameHUD.new()
+	hud.name = "HUD"
+	scene.add_child(hud)
+	await tree.process_frame
+	hud.set_process(false)
+	var g := FakeGame.new()
+	g.core.data = {"profile": {"base": {"level": 1, "built_day": 1}}}
+	hud.game = g
+	scene.core = g.core
+	var player := Node3D.new()
+	scene.player = player
+	tree.paused = false
+	scene._setup_base()
+	check(scene.base != null and scene.base in scene.interactables, "_setup_base registers the camp with the router")
+	player.position = scene.base.door
+	check(scene._interaction_rig()._prompt() == "E · Căn cứ", "the router's prompt finds the ladder (got '%s')" % scene._interaction_rig()._prompt())
+	await scene._interaction_rig()._interact()
+	check(hud.base_open(), "E through the router opens the Sổ căn cứ")
+	player.position = Vector3(300.0, 0.0, 300.0)
+	check(scene._interaction_rig()._prompt() != "E · Căn cứ", "away from the ladder the camp's prompt is gone")
+	if hud.base_open():
+		hud.base.close()
+	tree.paused = false
+	player.free()
+	hud.free()
+	g.free()
+	scene.free()
