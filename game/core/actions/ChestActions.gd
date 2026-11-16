@@ -65,6 +65,14 @@ static func _full_puzzle(svc, id: String, def: Dictionary, attempt: int) -> Dict
 	return PuzzleRules.generate(str(def.get("puzzle", "")), str(def.get("tier", "")), [svc.state.get_at("profile/seed", 0), id, attempt])
 
 
+# ADR-08/E8: a chest whose tier puzzles.json does not give its kind is a
+# visible "no_tier" refusal - never a silently easier puzzle.
+static func _no_tier(def: Dictionary) -> bool:
+	var kind := str(def.get("puzzle", ""))
+	var tiers = DataStore.table("puzzles").get("kinds", {}).get(kind, {}).get("tiers")
+	return tiers is Dictionary and not (tiers.get(str(def.get("tier", ""))) is Dictionary)
+
+
 static func public_puzzle(full: Dictionary) -> Dictionary:
 	var out := {}
 	for k in full:
@@ -101,6 +109,8 @@ static func _puzzle(svc, p: Dictionary) -> Dictionary:
 	var why := _blocked(svc, st, wait)
 	if why != "":
 		return _refusal(why, wait)
+	if _no_tier(def):
+		return {"ok": false, "error": "no_tier"}
 	var full := _full_puzzle(svc, id, def, int(st.attempt))
 	if full.is_empty():
 		return {"ok": false, "error": "bad_puzzle"}
@@ -117,6 +127,8 @@ static func _try(svc, p: Dictionary) -> Dictionary:
 	var why := _blocked(svc, st, wait)
 	if why != "":
 		return _refusal(why, wait)
+	if _no_tier(def):
+		return {"ok": false, "error": "no_tier"}
 	var full := _full_puzzle(svc, id, def, int(st.attempt))
 	if full.is_empty():
 		return {"ok": false, "error": "bad_puzzle"}

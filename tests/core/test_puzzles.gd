@@ -145,7 +145,7 @@ func test_canh_nhip_verify_edges() -> void:
 
 
 func test_params_and_registry() -> void:
-	check(PuzzleRules.params("khoa_so", "khong_co_tier") == PuzzleRules.params("khoa_so", "thuong"), "missing tier falls back to lowest")
+	check(PuzzleRules.params("khoa_so", "khong_co_tier").is_empty(), "missing tier has no params (ADR-08)")
 	check(PuzzleRules.params("khong_co", "thuong").is_empty(), "unknown kind has no params")
 	check("khoa_so" in PuzzleRules.kinds() and "canh_nhip" in PuzzleRules.kinds(), "kinds listed")
 	var p := PuzzleRules.generate("khoa_so", "hiem", [1])
@@ -153,8 +153,8 @@ func test_params_and_registry() -> void:
 	check(p.has("_solution"), "private keys kept by generate")
 	check(PuzzleRules.generate("khong_co", "thuong", [1]).is_empty(), "unknown kind generates nothing")
 	check(not PuzzleRules.verify(PuzzleRules.generate("canh_nhip", "tot", [1]), "abc"), "canh_nhip wrong type")
-	# the resolved tier is what the puzzle reports
-	check(PuzzleRules.generate("khoa_so", "khong_co_tier", [1]).tier == "thuong", "unknown tier resolves to thuong")
+	# ADR-08: a missing tier generates nothing - never thuong in its place
+	check(PuzzleRules.generate("khoa_so", "khong_co_tier", [1]).is_empty(), "unknown tier generates nothing")
 	check(PuzzleRules.resolved_tier("khoa_so", "tot") == "tot" and PuzzleRules.resolved_tier("khong_co", "tot") == "", "resolved_tier")
 
 

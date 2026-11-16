@@ -13,24 +13,23 @@ const KINDS := {
 	"chuong_da": preload("res://game/core/puzzles/ChuongDa.gd"),
 	"noi_ong": preload("res://game/core/puzzles/NoiOng.gd"),
 }
-const TIER_ORDER := ["thuong", "tot", "hiem", "quy", "huyen_thoai"]
 
 
 static func kinds() -> Array:
 	return KINDS.keys()
 
 
-# The tier a request resolves to: the tier itself, else the lowest tier the
-# kind has. "" for an unknown kind.
+# The tier a request resolves to: the tier itself when the kind declares it,
+# "" otherwise - never a lower tier (ADR-08: a silent fallback would hand out
+# an easier puzzle than the chest promises). "" for an unknown kind too; the
+# callers turn "" into a visible error.
 static func resolved_tier(kind: String, tier: String) -> String:
 	var tiers = DataStore.table("puzzles").get("kinds", {}).get(kind, {}).get("tiers")
 	if not (tiers is Dictionary):
 		return ""
 	if tiers.get(tier) is Dictionary:
 		return tier
-	for t in TIER_ORDER:
-		if tiers.get(t) is Dictionary:
-			return t
+	push_error("PuzzleRules: puzzles.json %s lacks tier '%s'" % [kind, tier])
 	return ""
 
 
