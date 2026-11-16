@@ -1,6 +1,6 @@
 # ASSET-OPT — Tối ưu asset mobile (W1.3)
 
-**Trạng thái: BƯỚC 0 XONG 15/11 tối — cache mồ côi đã dọn (xem mục 5), bước 1→5 đang chạy.**
+**Trạng thái: XONG 16/11 — 0 bước chạy xong (bước 4 no-op, bước 5 bỏ theo điều kiện), get-size 985.149.030 (~0,985 GB) ≤ 1,0 GB — xem mục 5.**
 **Baseline AAB: get-size total 1.762.580.018 bytes (~1,76 GB) theo Redmi Note 11 — xem mục 1.3.**
 Mục tiêu W1.3: **dung lượng tải về ≤ 1,0 GB**, đo bằng
 `bundletool get-size total` theo cấu hình Redmi Note 11 (arm64-v8a, xxhdpi, 409 ppi),
@@ -105,8 +105,10 @@ Cách dọn cache bước 0: xoá sạch `.godot/imported/` rồi
 | 1 | 9 file texture 3D → `compress/mode=2` (grass_mask hoàn tác: texture dữ liệu đọc pixel ở `RealismGrass.gd`, nén lossy rủi ro đổi hành vi, file ~0 MB không lời) | **AAB 1.795,3 → 1.679,1 MB** (−116,2 MB, gồm scn làm mới ở bước 0); **get-size 1.727.899.956** (baseline 1.762.580.018 → **−34,7 MB**) | ✅ parse 291/0 · test 1.243/0 · smoke OK |
 | 2 | 197 file `compress/high_quality` true → false. **ERRATUM (source Godot 4.7 `resource_importer_texture.cpp`): hq=false không ra "ASTC 6x6" như kế hoạch mục 3 — nó đổi định dạng: mobile ASTC 4x4 → ETC2 (RGB 4bpp/RGBA 8bpp), desktop BPTC → S3TC. Block ASTC luôn 4x4** | Mobile variants trong mirror: astc 978,8 + etc2 235,3 → **etc2 722,5 MB**. **AAB 1.679,1 → 1.227,0 MB; get-size 1.253.850.297 (~1,25 GB, −474,0 MB)**. Cấu trúc đo được xác nhận: AAB = base APK + asset-pack mirror pck (15.151 file, 2,05 → 1,60 GB sau bước); dọn tiếp 978,8 MB astc mồ côi sau export | ✅ parse 291/0 · test 1.243/0 · smoke OK |
 | 3 | 153 ảnh nguồn hạ độ phân giải theo texel density (nhân vật 4K→2K, phụ kiện 2K→1K, backup gốc `artifacts/asset_opt/backup_step3/` — 8 cặp hair quaternius trùng tên nhưng đã verify cùng hash byte nên 1 bản backup là đủ) | ETC2 in-cache **722,5 → 334,5 MB (−388,0)** (Godot ghi đè tại chỗ, không phát sinh mồ côi). **AAB 1.227,0 → 970,7 MB; get-size 985.149.030 (~0,985 GB, −268,7 MB) — ĐẠT mục tiêu ≤1,0 GB** | ✅ parse 291/0 · test 1.243/0 · smoke OK |
-| 4 | — | — | — |
-| 5 | — | — | — |
+| 4 | **KHÔNG áp (khảo sát xong)** — đo thật: terrain_*.res đã là Texture2DArray 11 layer × **2048²**, realism_*.res 16 layer × **1024²** — đúng ngưỡng texel density kế hoạch đã chốt. Hạ thêm (1024/512) vi phạm ngưỡng chất lượng; re-save cùng độ phân giải phình to hơn (lưu lossless thay WebP). Ghi chú kỹ thuật: `.res` chỉ đọc được bằng renderer thật — headless dummy trả layer null, script chạy windowed (`step4_downsample_res.gd` giữ làm tooling) | **Không đổi size** (0,985 GB giữ nguyên — mục tiêu đã đạt ở bước 3, không cần đền bù rủi ro thị giác) | ✅ không đổi asset → cổng bước 3 vẫn đứng |
+| 5 | **BỎ QUA theo đúng điều kiện mục 3** ("nếu sau bước 1–4 chưa đạt ≤1,0 GB") — đã đạt 0,985 GB từ bước 3. LOD .glb cần Architect duyệt (đụng code load model), không chạy | — | — |
+
+**KẾT QUẢ W1.3 (16/11 00:1x): baseline 1.762.580.018 → 985.149.030 bytes = −777,4 MB (−44,1%) — ĐẠT mục tiêu ≤1,0 GB** sau bước 0–3; bước 4 no-op có chủ đích, bước 5 bỏ qua theo điều kiện, audio bỏ qua theo §2.5 (chỉ 11,8 MB).
 
 **Đính chính quan trọng từ số đo bước 0:** khối "643 plain ctex 1,45 GB" ở mục
 1.2 đa số là **cache mồ côi, không vào pck** — nên kỳ vọng giảm ở bước 1 (mục 3)
