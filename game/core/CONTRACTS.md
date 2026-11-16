@@ -28,6 +28,7 @@ Handler rules (actions registered on LocalService):
 - Known limits for a NetService: xu and items live in Inventory, XP in PlayerStats (not CoreState); without an inventory every item grant goes to the mailbox.
 - Day boundaries: GameClock.core_day_index() (6:00 local).
 - Daily counters are flat keys (daily/counters/<key>, no further '/'), e.g. board, pocket, bounty, sold_<item id>.
+- R2-G5: the friends' visits are daily/counters/visit_<friend id> (ti|hoa|teo), consumed once per core day by game/story/Friends.gd through DailyRules.try_consume — the sanctioned non-service caller's door (no handler, no events); the day's visitor is visitor_of(core day), deterministic, and the marker doubles as "already visiting today".
 - A refusal that must still write state (a wrong chest answer locks the chest): return {"ok": false, "error": ..., "events": [...], "apply": true}. LocalService validates and applies those events like ok events (bad_path / cannot_afford still refuse everything) and still returns ok == false and the error to the caller. Only the events of the handler are applied; the returned events are what was applied.
 - Extra result fields: any key of a handler result other than ok / error / events / apply (a "puzzle", a "wait" in seconds) is passed to the caller as it is, on ok and on refusals.
 - Time: svc.now.call() is unix seconds (GameService.now); tests set svc.now to fake it. Real-time locks use it; day rules use the core day.
