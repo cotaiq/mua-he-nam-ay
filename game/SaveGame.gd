@@ -15,7 +15,14 @@ const PATH := "user://save.json"
 const VERSION := 6
 
 
+# K7 (R2-G6): a real player's previous save is kept as <path>.bak before
+# every overwrite (ADR-05 rule 4), so a bug in a newer build can never be
+# the thing that destroyed the last good save. Best-effort: a backup that
+# cannot be written must not block the save itself. Same name and meaning
+# as the .bak the unreadable-read path keeps - what was there before.
 static func write(data: Dictionary, path: String = PATH) -> bool:
+	if FileAccess.file_exists(path):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + ".bak"))
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
