@@ -364,7 +364,11 @@ func _run() -> void:
 		await physics_frame
 	var dog_gone: bool = not is_instance_valid(dog) or not dog.visible or Vector2(dog.global_position.x - dog_from.x, dog.global_position.z - dog_from.z).length() > 5.0
 	_check(dog_gone, "A dog with no Lì left runs away (more than 5 m after 3 s)")
-	# plan 5 P4: no attack of the player ever touches a villager
+	# SkillForces._react (363-377): a light tap only startles a villager (a
+	# dodge line, a hop); a real blast (s >= 0.85 — kame push 8) throws them
+	# into npc_knocked and they get up again (VillageLife 306-311). Neither
+	# ever costs affinity: _aff_hit is gone. The old plan-5-P4 check ("no
+	# attack of the player ever touches a villager") was ruled outdated.
 	var victim: Node3D = null
 	for person in scene.people:
 		if person.visible:
@@ -376,13 +380,15 @@ func _run() -> void:
 		var fwd := Vector3(sin(scene.heading_angle), 0.0, cos(scene.heading_angle))
 		victim.position = scene.player.position + fwd * 1.0
 		scene._stick_swing()
-		scene._fire_kame()
-		_check(not scene.npc_knocked.has(victim) and scene.affinity.value(str(victim.name)) == aff0, "A stick swing and a Kamehameha never knock a villager down or cost affinity")
+		_check(not scene.npc_knocked.has(victim) and scene.affinity.value(str(victim.name)) == aff0, "A stick swing never knocks a villager down or costs affinity")
 		var line: Node = victim.get_node_or_null("DodgeLine")
-		_check(line != null and (line as Label3D).text in preload("res://game/player/PlayerRig.gd").DODGE_LINES, "...the villager only says a line (%s)" % ("none" if line == null else (line as Label3D).text))
-		victim.position = home_pos
+		_check(line != null and (line as Label3D).text in preload("res://game/player/PlayerRig.gd").DODGE_LINES, "...the stick swing only makes the villager say a line (%s)" % ("none" if line == null else (line as Label3D).text))
 		if line != null:
 			line.queue_free()
+		scene._fire_kame()
+		_check(scene.npc_knocked.has(victim) and scene.affinity.value(str(victim.name)) == aff0, "A Kamehameha throws the villager off their feet yet never costs affinity")
+		scene.npc_knocked.erase(victim)
+		victim.position = home_pos
 		scene.kame_beam_left = 0.0
 	st.add_xp(20000)
 	_check(st.points > 0, "Levels grant skill points")
