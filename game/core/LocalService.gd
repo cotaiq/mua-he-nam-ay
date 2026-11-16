@@ -15,9 +15,11 @@ const DailyRules = preload("res://game/core/DailyRules.gd")
 const WRITABLE := ["quests/", "story/", "daily/counters/", "profile/pity/", "season/claimed/", "profile/flags/", "profile/mailbox/", "world/", "profile/album/"]
 # Exact paths a handler may write besides the prefixes: the character fields
 # (profile_set), the diary's two whole-state paths (W1.14: they are exactly
-# as long as a prefix would be, so they cannot ride the prefix rule) and the
-# base camp's whole state (R2-G1: base_upgrade puts {level, built_day}).
-const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender", "profile/diary", "profile/diary_day", "profile/base"]
+# as long as a prefix would be, so they cannot ride the prefix rule), the
+# base camp's whole state (R2-G1: base_upgrade puts {level, built_day}) and
+# the workshop ledger (R2-G2: base_craft puts {made: {recipe id: count}};
+# G4's display pointer will join the same object).
+const WRITABLE_EXACT := ["profile/reputation", "profile/name", "profile/gender", "profile/diary", "profile/diary_day", "profile/base", "profile/crafts"]
 
 var _handlers: Dictionary = {} # action -> Callable(service, params) -> Dictionary
 var history: Array = [] # the last 50 requests: [action, ok, error]
